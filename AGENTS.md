@@ -32,8 +32,20 @@ python3 mac/serve.py        # http://localhost:8765/, has to keep running
 - A change is done when it has been seen working in the game, not when it compiles. For art, check idle, moving,
   firing, a second team colour, what covers the unit, and that the game still runs at about 60 fps.
 - How to get into a level quickly: see "Checking in the game" in [mac/README.md](mac/README.md).
-- Say plainly what was not checked. Windows and Linux builds cannot be compiled on this Mac.
+- Say plainly which platforms and scenarios were checked and which remain untested.
 - Escape skips a video, but quits the game in the main menu and leaves a black page. Reload to start again.
+
+## macOS development and Windows playtesting
+
+- Develop and preview with the macOS WebAssembly build. Verify native Windows behaviour separately with a
+  32-bit (x86) build of the same revision. Report the two results separately and identify any local patches.
+- For each commit that changes the game or its assets, record the Windows checks in `DEVLOG.md`. Include the
+  scene, steps, expected result and anything still untested. Mark Windows checks as pending until run on Windows.
+- On Windows, launch from the game data directory, click New Game, enter Survivors level 1, issue a move order
+  and return to the main menu. Also exercise the changed feature. For menu changes, check button edges and
+  pressed states. For HD loading changes, repeat with a separate data directory without `HD/` to check fallback.
+- When reporting a failure, include the revision, build configuration, reproduction steps and crash location
+  if known. Recheck the fix on both platforms.
 
 ## Code
 
@@ -42,6 +54,12 @@ python3 mac/serve.py        # http://localhost:8765/, has to keep running
 - Keep each file's line endings: some use CRLF, others LF. If `git diff --stat` shows far more lines than you
   changed, restore the line endings before going on.
 - New source files must also be listed in `src/CMakeLists.txt`.
+- Validate indices and optional pointers before accessing level or sprite data. In `hd_prepare_main_menu()`,
+  a button frame can lack `ptr_10`. Skip the hitbox adjustment when the frame, `ptr_10` or `pstru0` is missing.
+- Include the headers that declare the functions and types each file uses, such as `<cstdio>` for `fprintf`
+  and `stderr`. Avoid relying on headers supplied implicitly by one toolchain.
+- Match the exact case of paths under `bin/HD/`. Load HD data on demand and release unused buffers to keep
+  memory use within the 32-bit address space.
 
 ## Art
 
