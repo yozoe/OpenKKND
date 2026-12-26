@@ -16,7 +16,7 @@
 #include "src/Application/Scripts/MainMenu.h"
 
 #define SCRIPT_DESC_HANDLER(x) (void(*)(Script *))x, #x
-#define MAKE_HANDLER_PTR(x) { (x), #x }
+#define MAKE_HANDLER_PTR(x) { (void *)(x), #x }
 
 std::list<Script*> script_execute_list;
 

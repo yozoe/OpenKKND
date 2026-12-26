@@ -8,6 +8,8 @@
 
 #include <SDL2/SDL_syswm.h>
 
+#include "src/Config.h"
+
 #include "src/Infrastructure/Window/SdlWindow.h"
 
 #include "src/Infrastructure/KeyboardInputEnum.h"
@@ -69,6 +71,13 @@ std::map<char, int> char_scancode_map =
     { '9', SDL_SCANCODE_9 }
 };
 
+#ifdef __EMSCRIPTEN__
+// the page decides how large the canvas is; use every pixel of a Retina display
+static const Uint32 HIGH_DPI = SDL_WINDOW_ALLOW_HIGHDPI;
+#else
+static const Uint32 HIGH_DPI = 0;
+#endif
+
 bool SdlWindow::Initialize() {
     window = SDL_CreateWindow(
         config->title.c_str(),      // window title
@@ -76,7 +85,7 @@ bool SdlWindow::Initialize() {
         SDL_WINDOWPOS_UNDEFINED,    // initial y position
         config->width,              // width, in pixels
         config->height,             // height, in pixels
-        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE   // flags - see below
+        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | HIGH_DPI   // flags - see below
     );
 
     if (window == nullptr) {
@@ -356,24 +365,34 @@ void SdlWindow::AddObserver(std::shared_ptr<KeyboardObserver> observer) {
     keyboardObservers.push_back(observer);
 }
 
+// The window can be larger than the image the game draws, which is then stretched to fill it.
+static int ToImage(int position, int windowSize, int imageSize) {
+    if (!Config::vga_stretch || windowSize <= 0 || windowSize == imageSize) return position;
+    return position * imageSize / windowSize;
+}
+
 int SdlWindow::GetMouseX() const {
     int x, y;
     SDL_GetMouseState(&x, &y);
-    return x;
+    return ToImage(x, GetWidth(), config->width);
 }
 
 int SdlWindow::GetMouseY() const {
     int x, y;
     SDL_GetMouseState(&x, &y);
-    return y;
+    return ToImage(y, GetHeight(), config->height);
 }
 
 void SdlWindow::SetMousePos(int x, int y) {
-    unsigned short cw;
+    if (Config::vga_stretch) {
+        x = x * GetWidth() / config->width;
+        y = y * GetHeight() / config->height;
+    }
+    unsigned short cw = 0;
 #ifdef _MSC_VER
     __asm { fnstcw cw }
     __asm { fnclex }
-#else
+#elif defined(__i386__) || defined(__x86_64__)
     __asm__ __volatile__ ("fnstcw %0" : "=m" (cw) : : "memory");
     __asm__ __volatile__ ("fnclex" : : : "memory");
 #endif
@@ -382,10 +401,12 @@ void SdlWindow::SetMousePos(int x, int y) {
     __asm { fldcw safe_cw }
     SDL_WarpMouseInWindow(window, x, y);
     __asm { fldcw cw }
-#else
+#elif defined(__i386__) || defined(__x86_64__)
     __asm__ __volatile__ ("fldcw %0" : : "m" (safe_cw) : "memory");
     SDL_WarpMouseInWindow(window, x, y);
     __asm__ __volatile__ ("fldcw %0" : : "m" (cw) : "memory");
+#else
+    SDL_WarpMouseInWindow(window, x, y);
 #endif
 }
 

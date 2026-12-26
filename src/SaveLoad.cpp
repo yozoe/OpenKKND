@@ -338,8 +338,8 @@ LABEL_9:
         return 0;
     }
     v4->entity_task_event = v9->script_type;
-    v4->entity_task_handler_idx = get_handler_id(v9->handler);
-    v4->entity_task_message_handler_idx = get_handler_id(v9->event_handler);
+    v4->entity_task_handler_idx = get_handler_id((void *)v9->handler);
+    v4->entity_task_message_handler_idx = get_handler_id((void *)v9->event_handler);
     v4->entity_task_field_20 = v9->flags_20;
     v4->entity_task_field_14 = v9->num_runs_to_skip;
     v4->entity_task_field_24 = v9->flags_24;
@@ -358,8 +358,8 @@ LABEL_9:
             return 0;
         }
         v4->turret_sprite_task_event = v21->script_type;
-        v4->turret_sprite_task_handler_idx = get_handler_id(v21->handler);
-        v4->turret_sprite_task_message_handler_idx = get_handler_id(v21->event_handler);
+        v4->turret_sprite_task_handler_idx = get_handler_id((void *)v21->handler);
+        v4->turret_sprite_task_message_handler_idx = get_handler_id((void *)v21->event_handler);
         v4->turret_sprite_task_field_20 = v21->flags_20;
         v4->turret_sprite_task_field_14 = v21->num_runs_to_skip;
         v4->turret_sprite_task_field_24 = v21->flags_24;
@@ -373,7 +373,7 @@ LABEL_9:
         if (!v29 || (v31 = v29->entity_id, v30 != -1) && (!v31 || v31 != v30 || v29->destroyed))
             v31 = -1;
         v4->turret_C_entity_id = v31;
-        v4->turret_mode = get_handler_id(v128->handler);
+        v4->turret_mode = get_handler_id((void *)v128->handler);
         if (v4->turret_mode < 0)
         {
             sprintf(byte_479EF8, aUnitDS, v3->unit_id, "unknown turret mode");
@@ -401,42 +401,42 @@ LABEL_9:
         goto LABEL_224;
     }
 
-    v4->entity_mode_idle = v3->mode_idle ? get_handler_id(v3->mode_idle) : 0;
+    v4->entity_mode_idle = v3->mode_idle ? get_handler_id((void *)v3->mode_idle) : 0;
     if (v4->entity_mode_idle < 0)
     {
         sprintf(byte_479EF8, "unit %d %s", v3->unit_id, "unknown idle mode");
         goto LABEL_224;
     }
 
-    v4->entity_mode_arrive = v3->mode_arrive ? get_handler_id(v3->mode_arrive) : 0;
+    v4->entity_mode_arrive = v3->mode_arrive ? get_handler_id((void *)v3->mode_arrive) : 0;
     if (v4->entity_mode_arrive < 0)
     {
         sprintf(byte_479EF8, aUnitDS, v3->unit_id, "unknown arrive mode");
         goto LABEL_224;
     }
 
-    v4->entity_mode_attacked = v3->mode_attacked ? get_handler_id(v3->mode_attacked) : 0;
+    v4->entity_mode_attacked = v3->mode_attacked ? get_handler_id((void *)v3->mode_attacked) : 0;
     if (v4->entity_mode_attacked < 0)
     {
         sprintf(byte_479EF8, aUnitDS, v3->unit_id, "unknown attacked mode");
         goto LABEL_224;
     }
 
-    v4->entity_mode_return = v3->mode_return ? get_handler_id(v3->mode_return) : 0;
+    v4->entity_mode_return = v3->mode_return ? get_handler_id((void *)v3->mode_return) : 0;
     if (v4->entity_mode_return < 0)
     {
         sprintf(byte_479EF8, aUnitDS, v3->unit_id, "unknown return mode");
         goto LABEL_224;
     }
 
-    v4->entity_mode_turn_return = v3->mode_turn_return ? get_handler_id(v3->mode_turn_return) : 0;
+    v4->entity_mode_turn_return = v3->mode_turn_return ? get_handler_id((void *)v3->mode_turn_return) : 0;
     if (v4->entity_mode_turn_return < 0)
     {
         sprintf(byte_479EF8, aUnitDS, v3->unit_id, "unknown turn-return mode");
         goto LABEL_224;
     }
 
-    v4->entity_message_handler_idx = v3->event_handler ? get_handler_id(v3->event_handler) : 0;
+    v4->entity_message_handler_idx = v3->event_handler ? get_handler_id((void *)v3->event_handler) : 0;
     if (v4->entity_message_handler_idx < 0)
     {
         sprintf(byte_479EF8, aUnitDS, v3->unit_id, "unknown message handler");
@@ -3406,7 +3406,7 @@ void *GAME_Save_PackAiPlayers(size_t *size)
     i19 = (char *)i19 + 284;
     v93 = v37;
 
-    *(_DWORD *)v38 = get_handler_id(task_ai_players[v35]->handler);
+    *(_DWORD *)v38 = get_handler_id((void *)task_ai_players[v35]->handler);
     {
         for (i9 = (stru24 *)v37->enemy_list_108; (stru24_EnemyNode **)i9 != &v37->enemy_list_108; i9 = i9->next)
         {

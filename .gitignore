@@ -6,3 +6,8 @@ build/vs2017/Debug
 build/vs2017/x64
 
 bin/
+
+build-mac/
+art/design/maps/*/work/
+__pycache__/
+art/prototype/out/

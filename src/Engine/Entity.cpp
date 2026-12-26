@@ -30,7 +30,7 @@ log("ExecMode: %s", get_handler_name((void *)mode));
 }
 int Entity::ModeHandlerId() const {
     extern int get_handler_id(void *function);
-    return get_handler_id(mode);
+    return get_handler_id((void *)mode);
 }
 
 void Entity::SetReturnModeFromMode() {

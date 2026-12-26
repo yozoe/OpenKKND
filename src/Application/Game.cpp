@@ -54,7 +54,7 @@ bool is_mission_running = false;
 
 #include <signal.h>
 #include <stdlib.h>
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 #include <execinfo.h>
 static void crash_handler(int sig) {
     void *array[64];

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>OpenKKND</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { outline: none; width: min(100vw, 133.333vh); height: min(75vw, 100vh); }
+</style>
+</head>
+<body>
+<canvas id="canvas" width="640" height="480" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<script>
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    preRun: [() => {
+      // ?OPENKKND_LOAD=1 and similar are passed on as environment variables
+      for (const [key, value] of new URLSearchParams(location.search)) ENV[key] = value;
+    }],
+  };
+</script>
+<script src="openkknd.js"></script>
+</body>
+</html>

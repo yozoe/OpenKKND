@@ -12,6 +12,12 @@
 
 #include "src/Infrastructure/PlatformSpecific/OsTools.h"
 
+#ifdef __EMSCRIPTEN__
+// no threads in this build: music streams from a cooperative worker instead
+#include "mac/worker.h"
+#define SDL_Delay worker_sleep
+#endif
+
 
 /* 262 */
 struct Sound
@@ -659,8 +665,12 @@ int sound_play_threaded(const char *name_, int a2, int sound_volume_offset, int 
             strcpy(sound->filename, file_name_2);
 
             //start new thread
+#ifdef __EMSCRIPTEN__
+            worker_start([sound] { _439C10_sound_thread(sound); });
+#else
             std::thread sound_worker(_439C10_sound_thread, sound); 
             sound_worker.detach();
+#endif
 
             sound_id = sound->id;
             //sound->hthread = thread_ptr;

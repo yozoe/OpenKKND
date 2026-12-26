@@ -74,17 +74,17 @@ struct IDirectSoundBuffer
                             int volume_dsb, int wBitsPerSample)
     {
         if (volume_dsb >= 0) return;
-        unsigned short cw, safe_cw;
+        unsigned short cw = 0, safe_cw;
 #ifdef _MSC_VER
         __asm { fnstcw cw }
-#else
+#elif defined(__i386__) || defined(__x86_64__)
         __asm__ __volatile__ ("fnstcw %0" : "=m" (cw) : : "memory");
 #endif
         safe_cw = cw | 0x3F; // mask all x87 exceptions
 #ifdef _MSC_VER
         __asm { fnclex }
         __asm { fldcw safe_cw }
-#else
+#elif defined(__i386__) || defined(__x86_64__)
         __asm__ __volatile__ ("fnclex" : : : "memory");
         __asm__ __volatile__ ("fldcw %0" : : "m" (safe_cw) : "memory");
 #endif
@@ -116,7 +116,7 @@ struct IDirectSoundBuffer
 #ifdef _MSC_VER
         __asm { fnclex }
         __asm { fldcw cw }
-#else
+#elif defined(__i386__) || defined(__x86_64__)
         __asm__ __volatile__ ("fnclex" : : : "memory");
         __asm__ __volatile__ ("fldcw %0" : : "m" (cw) : "memory");
 #endif

@@ -10,6 +10,10 @@
 
 #include <SDL2/SDL.h>
 
+#ifdef __EMSCRIPTEN__
+#include "mac/worker.h"
+#endif
+
 #include "src/Infrastructure/PlatformSpecific/OsTools.h"
 
 
@@ -75,7 +79,12 @@ void OsShowCursor(bool show) {
 }
 
 void OsThreadSleep(int ms) {
+#ifdef __EMSCRIPTEN__
+    // hands control back to the browser; blocking here would freeze the page
+    worker_sleep(ms);
+#else
     std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+#endif
 }
 
 void OsGetApplicationConfig(

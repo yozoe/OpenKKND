@@ -3,7 +3,17 @@
 #include <cstdlib>
 #include <iterator>
 
-#if defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
+#if defined(__EMSCRIPTEN__)
+#include <cstdint>
+#include <emscripten/fiber.h>
+#include <map>
+struct CoroutineFiber {
+    emscripten_fiber_t fiber;
+    void (*function)();
+    alignas(16) char asyncify_stack[65536];
+};
+static std::map<Coroutine*, CoroutineFiber*> g_coro_fibers;
+#elif defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
 #include <cstdint>
 #include <ucontext.h>
 #include <map>
@@ -79,7 +89,13 @@ void coroutine_list_remove(Coroutine *coroutine)
         free(coroutine->context);
     }
 
-#if defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
+#if defined(__EMSCRIPTEN__)
+    auto it = g_coro_fibers.find(coroutine);
+    if (it != g_coro_fibers.end()) {
+        delete it->second;
+        g_coro_fibers.erase(it);
+    }
+#elif defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
     g_coro_ctx.erase(coroutine);
 #elif defined(__MINGW32__) || defined(__MINGW64__)
     auto it = g_coro_fibers.find(coroutine);
@@ -103,7 +119,13 @@ void coroutine_list_clear(Coroutine *coroutine)
         free(coroutine->context);
     }
 
-#if defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
+#if defined(__EMSCRIPTEN__)
+    auto it = g_coro_fibers.find(coroutine);
+    if (it != g_coro_fibers.end()) {
+        delete it->second;
+        g_coro_fibers.erase(it);
+    }
+#elif defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
     g_coro_ctx.erase(coroutine);
 #elif defined(__MINGW32__) || defined(__MINGW64__)
     auto it = g_coro_fibers.find(coroutine);
@@ -127,7 +149,70 @@ Coroutine *coroutine_list_get_head()
 
 void nullsub() {}
 
-#if defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
+#if defined(__EMSCRIPTEN__)
+
+// WebAssembly cannot switch stacks itself, so Emscripten fibers (Asyncify) do it.
+static CoroutineFiber *get_main_fiber() {
+    static CoroutineFiber *main_fiber = nullptr;
+    if (!main_fiber) {
+        main_fiber = new CoroutineFiber();
+        emscripten_fiber_init_from_current_context(
+            &main_fiber->fiber, main_fiber->asyncify_stack, sizeof(main_fiber->asyncify_stack)
+        );
+    }
+    return main_fiber;
+}
+
+static void fiber_entry(void *arg) {
+    ((CoroutineFiber *)arg)->function();
+}
+
+Coroutine *couroutine_create(void(*function)(), const char *debug_handler_name)
+{
+    Coroutine *coroutine = new Coroutine();
+    coroutine_list.push_back(coroutine);
+
+    const size_t stack_size = 262144;
+    void *stack = malloc(stack_size);
+    if (stack == nullptr) {
+        return nullptr;
+    }
+
+    auto fiber = new CoroutineFiber();
+    fiber->function = function;
+    emscripten_fiber_init(
+        &fiber->fiber, fiber_entry, fiber, stack, stack_size,
+        fiber->asyncify_stack, sizeof(fiber->asyncify_stack)
+    );
+
+    coroutine->context = (int *)stack;
+    coroutine->stack = (intptr_t)stack;
+    coroutine->debug_handler_name = debug_handler_name;
+
+    g_coro_fibers[coroutine] = fiber;
+    return coroutine;
+}
+
+int Coroutine::resume()
+{
+    Coroutine *prev = coroutine_current;
+    auto prev_it = g_coro_fibers.find(prev);
+    CoroutineFiber *from = prev_it != g_coro_fibers.end() ? prev_it->second : get_main_fiber();
+
+    // the idle coroutine has no fiber of its own and stands for the main stack
+    auto it = g_coro_fibers.find(this);
+    CoroutineFiber *to = it != g_coro_fibers.end() ? it->second : get_main_fiber();
+    if (from == to) {
+        return 0;
+    }
+
+    this->yield_to = prev;
+    coroutine_current = this;
+    emscripten_fiber_swap(&from->fiber, &to->fiber);
+    return 0;
+}
+
+#elif defined(__GNUC__) && !defined(__MINGW32__) && !defined(__MINGW64__)
 
 static ucontext_t g_main_ctx;
 static bool g_main_ctx_ready = false;

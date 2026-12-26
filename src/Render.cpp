@@ -2,6 +2,7 @@
 #include <cmath>
 
 #include "src/Render.h"
+#include "src/HdSprites.h"
 
 #include "src/kknd.h"
 #include "src/_unsorted_functions.h"
@@ -233,6 +234,7 @@ void render_draw_list(DrawJobList *list)
 
         memset(pixels_8bpp, 0, render_width * render_height);
 
+        hd_begin_frame(pixels_8bpp, render_width, render_height);
         render_execute_draw_list(list);
 
 
@@ -257,12 +259,16 @@ void render_draw_list(DrawJobList *list)
                 }
 
                 pixels_32bpp[y * render_width + x] = 0xFF000000 | b | (g << 8) | (r << 16);
+                if (hd_is_replaced(y * render_width + x))
+                    pixels_32bpp[y * render_width + x] = 0;
 
             }
         }
 
         gRenderer->ClearTarget(0, 0, 0);
+        hd_draw_ground();
         gRenderer->DrawImageCentered(render_width, render_height, pixels_32bpp);
+        hd_end_frame();
         gRenderer->Present();
 
 
@@ -367,6 +373,13 @@ int render_sprt_draw_handler(DrawJobDetails *data, int mode)
     {
         current_drawing_params = v4;
         p_render_set_clip(v4->clip_x, v4->clip_y, v4->clip_z, v4->clip_w);
+    }
+    if (hd_draw_sprite(
+            v5, image->flags & 1, (v2->flags & 0x10000000) ? v2->palette : nullptr, v2->x, v2->y,
+            v4->clip_x, v4->clip_y, v4->clip_x + v4->clip_z, v4->clip_y + v4->clip_w))
+    {
+        render_first_drawing_item = 0;
+        return 0;
     }
     if (v5->type == 0)
     {
@@ -764,6 +777,14 @@ int render_scrl_draw_handler(DrawJobDetails *data, int mode)
         {
             current_drawing_params = data_params;
             p_render_set_clip(data_params->clip_x, data_params->clip_y, data_params->clip_z, data_params->clip_w);
+        }
+        if (!debug_outline_tiles
+            && hd_draw_map(
+                data_draw_handler, data_x, data_y, data_params->clip_x, data_params->clip_y,
+                data_params->clip_x + data_params->clip_z, data_params->clip_y + data_params->clip_w))
+        {
+            render_first_drawing_item = 0;
+            return 0;
         }
         if (data_x < 0)
         {
@@ -3939,6 +3960,7 @@ void _431C40_on_WM_ACTIVATEAPP_software_render(void *result)
 void _40E400_set_palette(Palette *palette)
 {
     render_current_palette = palette;
+    hd_set_dimmed(false);
 
     ppalette_4785C0 = palette;
     SetSysPalette(palette);
@@ -4083,6 +4105,7 @@ void _408410_dim_palette()
     }
 
     _40E400_set_palette(&palette_477490);
+    hd_set_dimmed(true);
 }
 
 

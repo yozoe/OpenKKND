@@ -3421,6 +3421,10 @@ void TimedMessagePump()
 		v0 = OsGetPrecisionTime();
 		if ((int)(timer_time - v0) > 0)
 			OsThreadSleep(timer_time - v0);
+#ifdef __EMSCRIPTEN__
+		else
+			OsThreadSleep(0); // the browser must get control every frame
+#endif
 		timer_time += timer_delta_ms;
         gWindow->PeekMessageAll();
 	}

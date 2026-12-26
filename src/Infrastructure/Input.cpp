@@ -209,6 +209,7 @@ int input_get_type() {
     if (input_char_is_alpha() || input_char_is_numeric()) {
         return INPUT_KEYBOARD_CHAR;
     }
+    return 0;
 }
 bool input_char_is_alpha() {
     return input_combo_pressed_vk >= VK_A && input_combo_pressed_vk <= VK_Z;
