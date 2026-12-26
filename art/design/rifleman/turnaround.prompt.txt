@@ -1,0 +1,7 @@
+Use the built-in image_gen tool to create ONE image, then copy it to ./turnaround.png in the current directory. Do nothing else.
+The attached image is a reference: tiny 1997 pixel-art sprites of a rifleman from a post-apocalyptic real-time strategy game, seen in 8 directions (idle, firing, running). Redesign him as a modern high resolution game character.
+Asset type: orthographic character model sheet that a 3D artist will trace and project onto a mesh.
+Subject: lean muscular wasteland militia rifleman. Saturated cobalt blue sleeveless combat vest/shirt and slightly darker blue cargo trousers (blue is the team colour and must dominate), bare muscular arms, dark leather fingerless gloves, short dark hair with a rugged bandana or no helmet, weathered face, worn black combat boots, tan-brown leather belt and chest webbing with ammo pouches, scuffed dark metal knee pads, one small blue bedroll on the back. No weapon in this image.
+Composition: exactly three full-body figures side by side with equal height, feet on the same baseline, aligned: FRONT view, LEFT SIDE view (facing left), BACK view. Strict orthographic, no perspective. Neutral A-pose, arms about 35 degrees away from the body, legs slightly apart, open space between arms and torso. Identical outfit in all three.
+Style: painterly realistic game art, crisp readable large shapes, strong value separation, visible cloth folds, stitching, dirt and wear. Flat even diffuse lighting, no cast shadows. Plain light grey background.
+Avoid: text, labels, logos, flags, extra figures, props, weapon.
