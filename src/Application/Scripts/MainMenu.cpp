@@ -1,7 +1,12 @@
 #include <time.h>
+#include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
 
 #include "src/Application/Scripts/MainMenu.h"
 
+#include "src/HdSprites.h"
 #include "src/_unsorted_functions.h"
 #include "src/_unsorted_data.h"
 #include "src/kknd.h"
@@ -13,6 +18,7 @@
 #include "src/ScriptEvent.h"
 #include "src/Sprite.h"
 
+#include "src/Infrastructure/Input.h"
 #include "src/Infrastructure/PlatformSpecific/OsTools.h"
 
 
@@ -28,6 +34,177 @@ int menu_offset_y = 0;
 #define MOBD_79_PLAY_MISSION    416
 #define MOBD_79_LOAD            448
 #define MOBD_79_BUTTON_PRESSED  464
+
+
+// The current value of a setting: one picture from the HD pack if it has one, else letter by letter.
+static void render_menu_value(RenderString *string, const char *text)
+{
+    MobdSprtImage *letter = string->mobd_font__see_sub405A60->_[33]->sprt;
+    std::string name = text;
+    name.erase(name.find_last_not_of(" \n") + 1);
+    MobdSprtImage *image = hd_text_image(name.c_str(), letter);
+    if (!image)
+    {
+        render_string_443D80(string, text, 0);
+        return;
+    }
+    render_string_445AE0(string);
+    stru8 *first = string->pstru8, *cell = first;
+    for (int i = 0; i <= string->field_C; ++i)
+        cell = cell->next;
+    cell->drawjob->job_details.image = image;
+    cell->drawjob->job_details.x = first->drawjob->job_details.x + 14;
+    cell->drawjob->job_details.y = first->drawjob->job_details.y + 16;
+}
+
+extern Palette *render_current_palette;
+static bool menu_list_open = false;    // the list gets all clicks and keys, the menu behind it none
+
+static int nearest_color(int r, int g, int b)
+{
+    int best = 1, best_distance = 1 << 30;
+    for (int i = 1; i < 256; ++i)      // 0 is transparent
+    {
+        const PaletteEntry &e = render_current_palette->entires[i];
+        int dr = e.peRed - r, dg = e.peGreen - g, db = e.peBlue - b;
+        int distance = dr * dr + dg * dg + db * db;
+        if (distance < best_distance)
+        {
+            best = i;
+            best_distance = distance;
+        }
+    }
+    return best;
+}
+
+// A part of the list that is not text: the picture called name from the HD pack, else a plain box.
+// Removed like a string.
+static RenderString *render_menu_box(const char *name, int x, int y, int width, int height, int fill, int border, int z)
+{
+    static std::map<std::string, std::pair<MobdSprtImage, std::vector<unsigned char>>> boxes;
+    DataMobdItem *font = currently_running_lvl_mobd[MOBD_FONT_ITALIC].items;
+    RenderString *string = render_string_create(0, font, x, y, 1, 1, z, 14, 16);
+    if (!string)
+        return nullptr;
+    MobdSprtImage *letter = font->_[33]->sprt, *image = hd_text_image(name, letter);
+    if (!image)
+    {
+        auto &box = boxes[name];
+        box.second.assign(sizeof(DrawHandlerData_Units) + width * height, 0);
+        auto data = (DrawHandlerData_Units *)box.second.data();
+        data->width = width;
+        data->height = height;
+        for (int i = 0; i < width * height; ++i)
+        {
+            int column = i % width, row = i / width;
+            bool edge = !column || !row || column == width - 1 || row == height - 1;
+            data->sprite_data[i] = edge ? border : fill;
+        }
+        box.first = *letter;
+        box.first.flags = 0;
+        box.first.data = data;
+        image = &box.first;
+    }
+    string->pstru8->drawjob->job_details.image = image;
+    string->pstru8->drawjob->job_details.x = x;
+    string->pstru8->drawjob->job_details.y = y;
+    return string;
+}
+
+// True when the left button has just been pressed inside of this part of the menu.
+static bool menu_clicked(int x, int y, int width, int height)
+{
+    MouseInput mouse;
+    input_get_mouse_state(&mouse);
+    int mx = (mouse.cursor_x_x256 >> 8) - menu_offset_x - x, my = (mouse.cursor_y_x256 >> 8) - menu_offset_y - y;
+    return mouse.just_pressed_buttons_mask & INPUT_MOUSE_LBUTTON_MASK
+        && mx >= 0 && mx < width && my >= 0 && my < height && !menu_list_open && !dword_47C6C4 && !dword_4778A0;
+}
+
+// Opens a list below a setting and waits for a choice. Returns current if it is closed without one.
+static int choose_from_menu_list(Script *a1, const char *const *names, int count, int current, int x, int y)
+{
+    static const int WIDTH = 176, ROW = 16, MARGIN = 4;
+    static const int Z = 0x20000000 + 100;    // above the menu, below the cursor
+    std::vector<RenderString *> parts;
+    int left = x + menu_offset_x, top = y + menu_offset_y + MARGIN;
+
+    menu_list_open = true;
+    parts.push_back(render_menu_box("#list", left, top - MARGIN, WIDTH, count * ROW + 2 * MARGIN,
+        nearest_color(20, 20, 34), nearest_color(130, 100, 70), Z));
+    parts.push_back(render_menu_box("#list current", left + MARGIN, top + current * ROW, WIDTH - 2 * MARGIN, ROW,
+        nearest_color(70, 40, 30), nearest_color(70, 40, 30), Z + 1));
+    RenderString *bar = render_menu_box("#list row", left + MARGIN, top + current * ROW, WIDTH - 2 * MARGIN, ROW,
+        nearest_color(130, 50, 30), nearest_color(130, 50, 30), Z + 2);
+    parts.push_back(bar);
+    for (int i = 0; i < count; ++i)
+    {
+        RenderString *text = render_string_create(0, currently_running_lvl_mobd[MOBD_FONT_ITALIC].items,
+            left + 12 - 14, top + i * ROW + 1 - 16, 20, 3, Z + 3, 14, 16);
+        parts.push_back(text);
+        if (text)
+            render_menu_value(text, names[i]);
+    }
+
+    int row = current, last_x = -1, last_y = -1;
+    bool done = false;
+    while (!done)
+    {
+        script_yield_any_trigger(a1, 1);
+        while (ScriptEvent *event = script_get_next_event(a1))
+            script_discard_event(event);
+
+        MouseInput mouse;
+        KeyboardInput keyboard;
+        input_get_mouse_state(&mouse);
+        input_get_keyboard_state(&keyboard);
+        int mx = mouse.cursor_x_x256 >> 8, my = mouse.cursor_y_x256 >> 8;
+        int below = mx >= left && mx < left + WIDTH && my >= top && my < top + count * ROW ? (my - top) / ROW : -1;
+        if (below >= 0 && (mx != last_x || my != last_y))    // a resting mouse leaves the choice to the keys
+            row = below;
+        last_x = mx;
+        last_y = my;
+
+        int keys = keyboard.just_pressed_keys_mask;
+        if (keys & INPUT_KEYBOARD_UP_MASK)
+            row = (row + count - 1) % count;
+        if (keys & INPUT_KEYBOARD_DOWN_MASK)
+            row = (row + 1) % count;
+        if (bar)
+            bar->pstru8->drawjob->job_details.y = top + row * ROW;
+
+        if (keys & INPUT_KEYBOARD_ESCAPE_MASK)
+            done = true;
+        else if (keys & INPUT_KEYBOARD_RETURN_MASK)
+        {
+            current = row;
+            done = true;
+        }
+        else if (mouse.just_pressed_buttons_mask & INPUT_MOUSE_LBUTTON_MASK)
+        {
+            if (below >= 0)
+                current = below;
+            // the frame around the rows does nothing
+            done = below >= 0 || mx < left || mx >= left + WIDTH || my < top - MARGIN || my >= top + count * ROW + MARGIN;
+        }
+    }
+    for (RenderString *part : parts)
+        if (part)
+            render_string_list_remove(part);
+
+    // the same click or key must not reach the menu
+    MouseInput mouse;
+    do
+    {
+        script_yield_any_trigger(a1, 1);
+        while (ScriptEvent *event = script_get_next_event(a1))
+            script_discard_event(event);
+        input_get_mouse_state(&mouse);
+    } while (mouse.pressed_buttons_mask & INPUT_MOUSE_LBUTTON_MASK);
+    script_yield_any_trigger(a1, 1);
+    menu_list_open = false;
+    return current;
+}
 
 
 
@@ -392,6 +569,7 @@ void script_mobd79__main_menu_mouse_handler(Script *a1)
 
     v1 = a1;
     _47C6E0_task = a1;
+    menu_list_open = false;
     v2 = a1->sprite;
     v14 = 18000;
     v17 = v2;
@@ -456,7 +634,7 @@ void script_mobd79__main_menu_mouse_handler(Script *a1)
             v2->y = _47C380_mapd.mapd_cplc_render_y + v16.cursor_y_x256;
             input_get_keyboard_state(&out);
             v9 = out.just_pressed_keys_mask;
-            if (!dword_4778A0)
+            if (!dword_4778A0 && !menu_list_open)
             {
                 if (out.just_pressed_keys_mask)
                 {
@@ -498,9 +676,9 @@ void script_mobd79__main_menu_mouse_handler(Script *a1)
             {
                 if (i->event == EVT_MOUSE_HOVER)
                 {
-                    if (mouse_lbutton_just_pressed() && i->param && !dword_4778A0)
+                    if (mouse_lbutton_just_pressed() && i->param && !dword_4778A0 && !menu_list_open)
                         script_trigger_event(v1, EVT_MSG_SELECTED, 0, (Script *)i->param);
-                    if (mouse_lbutton_just_released() && i->param && !dword_4778A0)
+                    if (mouse_lbutton_just_released() && i->param && !dword_4778A0 && !menu_list_open)
                         script_trigger_event(v1, EVT_MSG_DESELECTED, 0, (Script *)i->param);
                 }
                 script_discard_event(i);
@@ -1184,7 +1362,7 @@ void script_main_menu_kaos_difficulty(Script *a1)
             sprintf(a2, aS_0, difficulties[i]);
             v1->field_18 = 0;
             v1->num_lines = 0;
-            render_string_443D80(v1, a2, 0);
+            render_menu_value(v1, a2);
             script_43BA40(a1, 1680, nullsub_3, 0);
         }
     }
@@ -1325,7 +1503,7 @@ void script_main_menu_kaos_color(Script *a1)
                 render_string_445AE0(v1);
                 v1->field_18 = 0;
                 v1->num_lines = 0;
-                render_string_443D80(v1, player_colors[byte_47C654], 0);
+                render_menu_value(v1, player_colors[byte_47C654]);
                 if (netz_47C6C0_mapd_idx != 15)
                     break;
                 while (!script_443780(a1, 2056, 1, 2))
@@ -1343,7 +1521,7 @@ void script_main_menu_kaos_color(Script *a1)
                 render_string_445AE0(v1);
                 v1->field_18 = 0;
                 v1->num_lines = 0;
-                render_string_443D80(v1, player_colors[byte_47C654], 0);
+                render_menu_value(v1, player_colors[byte_47C654]);
             } while (!v11);
             if (v11 == 300)
             {
@@ -1402,8 +1580,6 @@ void script_main_menu_kaos_map(Script *a1)
     RenderString *v1; // edi@3
     Sprite *v2; // esi@3
     Sprite *v3; // eax@3
-    bool v4; // sf@6
-    unsigned __int8 v5; // of@6
     char a2[256]; // [sp+10h] [bp-14h]@4
 
     if (netz_47C6C0_mapd_idx == 15)
@@ -1424,13 +1600,12 @@ void script_main_menu_kaos_map(Script *a1)
         v1->field_18 = 0;
         v1->num_lines = 0;
         render_string_445AE0(v1);
-        render_string_443D80(v1, a2, 0);
-        while (!script_443780(a1, 2156, 1, 0))
+        render_menu_value(v1, a2);
+        // the button or the name next to it
+        while (!script_443780(a1, 2156, 1, 0) && !menu_clicked(404, 125, 168, 32))
             ;
-        v5 = __OFSUB__(BYTE3(_46E420_starting_cash_idx) + 1, 15);
-        v4 = (char)(BYTE3(_46E420_starting_cash_idx)++ - 14) < 0;
-        if (!(v4 ^ v5))
-            BYTE3(_46E420_starting_cash_idx) = 0;
+        BYTE3(_46E420_starting_cash_idx) = choose_from_menu_list(
+            a1, off_46C358, 15, SBYTE3(_46E420_starting_cash_idx), 400, 157);
         if (netz_47C6C0_mapd_idx != 15)
             netz_44A2A0(64, (int)&_46E420_starting_cash_idx, 5);
     }
@@ -1505,7 +1680,7 @@ void script_main_menu_kaos_bunkers_toggle(Script *a1)
         v4 = "ON ";
         if (!BYTE2(_46E420_starting_cash_idx))
             v4 = "OFF";
-        render_string_443D80(v1, v4, 0);
+        render_menu_value(v1, v4);
         while (!script_443780(a1, 2096, 1, 2))
             ;
         BYTE2(_46E420_starting_cash_idx) ^= 1u;
@@ -1549,7 +1724,7 @@ void script_main_menu_kaos_team(Script *a1)
             v4 = aEvol_0;
             if (!_47C658_faction_index)
                 v4 = a2;
-            render_string_443D80(v1, v4, 0);
+            render_menu_value(v1, v4);
             if (netz_47C6C0_mapd_idx != 15)
                 break;
             while (!script_443780(a1, 2032, 1, 2))

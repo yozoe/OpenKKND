@@ -22,8 +22,10 @@ using Infrastructure::GroundChunk;
 extern Palette *render_current_palette;
 extern std::shared_ptr<Infrastructure::Renderer> gRenderer;
 
-static const char *const pack_names[] = { "rifleman", "pickup", "dirtbike" };
-static const char *const map_names[] = { "surv_01" };
+static const char *const pack_names[] = { "rifleman", "pickup", "dirtbike", "menu" };
+static const char *const map_names[] = {
+    "surv_01", "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode"
+};
 static const int SCALE = 4;
 static const int TILE = 32;
 static const int CHUNK = 128;             // original pixels per side of a piece of the ground
@@ -605,4 +607,40 @@ void hd_end_frame() {
 
 void hd_set_dimmed(bool value) {
     dimmed = value;
+}
+
+MobdSprtImage *hd_text_image(const char *text, const MobdSprtImage *letter) {
+    // the replacement is found like any other: the text itself takes the place of the original pixels
+    struct TextImage {
+        MobdSprtImage image;
+        std::vector<unsigned char> data;
+    };
+    static const int WIDTH = 32;
+    static std::map<std::string, TextImage> images;
+    if (!loaded) load_packs();
+    if (strlen(text) > WIDTH) return nullptr;
+    TextImage &t = images[text];
+    if (t.data.empty()) {
+        t.data.resize(sizeof(DrawHandlerData_Units) + WIDTH);
+        auto original = (DrawHandlerData_Units *)t.data.data();
+        original->width = WIDTH;
+        original->height = 1;
+        memcpy(original->sprite_data, text, strlen(text));
+    }
+    auto original = (DrawHandlerData_Units *)t.data.data();
+    t.image = *letter;
+    t.image.flags = 0;
+    t.image.data = original;
+    return find_sprite(original, false) ? &t.image : nullptr;
+}
+
+void hd_prepare_main_menu() {
+    if (!loaded) load_packs();
+    for (auto &pack : packs) {
+        if (pack.path.find("/menu.hds") == std::string::npos) continue;
+        // the pictures of a plate, normal and pressed; its box only began at x = 20
+        for (int i : { 4, 7 }) {
+            currently_running_lvl_mobd[MOBD_79].items->_[i]->ptr_10->pstru0->x = 3 * 256;
+        }
+    }
 }

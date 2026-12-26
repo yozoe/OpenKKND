@@ -40,3 +40,16 @@ def png(fn,w,h,rgb):
 def mapitem(l,i=0):
     o=l.tab('MAPD')[i]; n=l.u(o); im=[l.u(o+4+4*k) for k in range(n)]; p=o+4+4*n; c=l.u(p)
     return im,[tuple(l.d[p+4+4*k:p+7+4*k]) for k in range(min(c,256))]
+def raw_hash(l, image):
+    """FNV-1a over the run-length encoded pixels, exactly as stored."""
+    p = l.u(image + 8)
+    w, h, t = struct.unpack_from("<iib", l.d, p)
+    p, v = p + 9, 0x811C9DC5
+    e = p + w * h
+    if t:
+        e = p
+        for _ in range(h):
+            e += l.d[e]
+    for c in l.d[p:e]:
+        v = (v ^ c) * 0x01000193 & 0xFFFFFFFF
+    return w, h, v

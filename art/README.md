@@ -86,6 +86,38 @@ Add the level's name to `map_names` in `src/HdSprites.cpp`. Maps are recognised 
 tiles; a level without a pack looks as before. With a replaced map, the border of the explored area is
 drawn soft instead of dithered.
 
+## Menus
+
+The background is a map (the first in `SUPER.LVL`), the buttons are sprites (`MOBD_79` in `SUPSPR.LVL`). Codex drew
+three directions from `art/design/main_menu/original.png`; `a-remaster` was chosen. From that drawing it made the
+background without buttons and two blank plates, in `final/`. `menu.py` cuts out the plates, writes the labels in Chinese
+and makes `bin/HD/menu.hdm` and `menu.hds`:
+
+```sh
+$PY art/prototype/menu.py            # optionally a folder for previews of the backgrounds
+```
+
+To change a label, edit `BUTTONS` in `menu.py`. Text is drawn with a font, never by the image generator, so that it is
+always spelled correctly; the font (Lantinghei SC Heavy) comes with macOS. The original label only changes its brightness
+under the mouse, so the highlighted label brings its own orange plate. `hd_prepare_main_menu` widens the area that
+reacts to the mouse to the new plates.
+
+The screens behind it work the same way. Codex repainted each background from the original screen and the main menu as
+a style sample (`final/<screen>/background/`), without any text and with the exact layout. In `menu.py`:
+
+- `SCREENS`: backgrounds with their titles, packed as `bin/HD/menu_<screen>.hdm`
+- `LABELS`: buttons (`MOBD_45`), on slanted plates from `final/small_buttons/`
+- `MISSION_NAMES`: the names in the mission lists (`MOBD_46`)
+- `VALUES`: texts the game writes letter by letter. `hd_text_image` finds the picture by the original English text, so
+  the text in the code has to stay as it is. Only the values in Kaos Mode use it.
+- `dialog`: the list for loading a game. Its original plates are also used in the levels, so these labels bring the
+  plate and the background around it.
+
+- `drop_down_list`: panel and bars of the map list in Kaos Mode. The game asks for them by the names `#list`,
+  `#list current` and `#list row`; their size must match `choose_from_menu_list` in `MainMenu.cpp`.
+
+The italic letters (`LETTERS`) and the bar behind the selected line are also used in the levels.
+
 ## Adding a pack
 
 `hdpack.py` writes the files. To add a unit, write another pack and list its name in `pack_names` in `src/HdSprites.cpp`.

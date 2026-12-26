@@ -30,21 +30,6 @@ def load(path, vivid=1.40, contrast=1.3, blue=1.0):
     return np.round(px * 255).astype(np.uint8)
 
 
-def raw_hash(l, image):
-    """FNV-1a over the run-length encoded pixels, exactly as stored."""
-    p = l.u(image + 8)
-    w, h, t = struct.unpack_from("<iib", l.d, p)
-    p, v = p + 9, 0x811C9DC5
-    e = p + w * h
-    if t:
-        e = p
-        for _ in range(h):
-            e += l.d[e]
-    for c in l.d[p:e]:
-        v = (v ^ c) * 0x01000193 & 0xFFFFFFFF
-    return w, h, v
-
-
 class Pack:
     def __init__(s):
         s.L = K.L(K.R + "bin/LEVELS/640/SPRITES.LVL")
@@ -57,7 +42,7 @@ class Pack:
         frame = L.u(L.u(L.tab("MOBD")[mobd] + table) + 4 + 4 * f)
         ox, oy = struct.unpack_from("<ii", L.d, frame)
         image = L.u(frame + 12)
-        ow, oh, v = raw_hash(L, image)
+        ow, oh, v = K.raw_hash(L, image)
         key = (v, ow, oh, L.u(image + 4) & 1)
         s.mine.add(L.u(image + 8))
         y, x = row * CH * SCALE, col * CW * SCALE
@@ -82,7 +67,7 @@ class Pack:
         # another unit with identical pixels would turn into this one
         for o, k in L.h.items():
             if k == b"TRPS" and L.u(o + 8) not in s.mine:
-                ow, oh, v = raw_hash(L, o)
+                ow, oh, v = K.raw_hash(L, o)
                 assert not any(key[:3] == (v, ow, oh) for key in s.found), "hash collision"
         head = 20 + 36 * len(s.found)
         c = s.pal[TEAM_INDEX]

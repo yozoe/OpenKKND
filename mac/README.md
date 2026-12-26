@@ -22,3 +22,15 @@ original game files are never modified.
 - `worker.cpp`: cooperative replacement for the background music thread
 
 Multiplayer does not work.
+
+## Checking in the game
+
+For agents that control the browser. Positions are in the game's 640x480 picture; scale them to the canvas.
+
+1. Load the page, click the canvas and wait until the first video plays.
+2. Press Escape, wait 3 seconds, press Escape again: the main menu appears. One Escape too many quits the game.
+3. Survivors level 1: New Game (332, 255), wait, Survivors (235, 210), wait, Escape to skip the video.
+   Kaos mode, for other team colours and maps without HD art: (332, 405), wait, (130, 433).
+4. In a level: menu (624, 80), quit to the main menu (325, 236), confirm (290, 196).
+
+Leave about 4 seconds between menu clicks. Take a screenshot before relying on a position.

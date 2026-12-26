@@ -3,6 +3,7 @@
 struct DrawHandlerData_Units;
 struct MapdScrlImage;
 struct Palette;
+struct MobdSprtImage;
 
 // High resolution true colour replacements for original sprites.
 //
@@ -39,3 +40,9 @@ void hd_end_frame();
 
 // The palette is halved while the in-game menu is open; replacements follow.
 void hd_set_dimmed(bool dimmed);
+
+// The new main menu has wider buttons: makes all of them react to the mouse. Call when it is loaded.
+void hd_prepare_main_menu();
+
+// A picture that replaces a whole text in the menus, null if there is none. letter is any picture of its font.
+MobdSprtImage *hd_text_image(const char *text, const MobdSprtImage *letter);

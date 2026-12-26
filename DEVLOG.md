@@ -12,6 +12,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | Rifleman, dirt bike, pickup |
 | HD maps | Survivors level 1 |
+| Menus | Main menu, New Game, Load Game, mission lists, Kaos Mode and the first multiplayer screen: HD, in Chinese |
 | Everything else | Original art, mixed freely with the HD art |
 
 ### Known gaps
@@ -23,7 +24,11 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 - The Evolved monster truck shares the pickup's gun and therefore gets the HD one on its old body; not looked at yet.
 - Not tested: a full playthrough, building and oil, units passing under the bridge in level 1, HD vehicles firing seen
   close up, Safari.
-- Multiplayer does not work in the Mac build.
+- The bar behind the selected mission is missing the first time the mission list is opened. The original art does the
+  same, so it is not caused by the HD files.
+- Multiplayer does not work in the Mac build. Its inner screens got the new buttons but keep their old backgrounds;
+  they have not been looked at.
+- The menu inside a level (Options, Save Game, ...) is still original and English, except for the letters in its lists.
 
 ### Next
 
@@ -34,6 +39,34 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
 ## 2026-12-26
+
+### Drop-down list for the map in Kaos Mode
+
+- The map button, or the name next to it, opens a list of all 15 maps instead of stepping to the next one. A click or
+  Return selects, a click outside or Escape closes the list without a change; the arrow keys work too.
+- This changes how the game works, not only its art. It is an exception to the scope in `AGENTS.md`, made at the
+  user's request. The code is `choose_from_menu_list` in `MainMenu.cpp`; colour and starting RUs could use it as well.
+- Without the HD files the list has the original letters on a plain panel.
+- Checked: selecting by mouse and keyboard, closing without a change, opening it more than 20 times, buttons behind it
+  do not react, the selected map is the one that loads, 62 fps with the list open, and the look without the HD files.
+  Not checked: the same button when hosting a network game.
+
+### HD screens behind the main menu, in Chinese
+
+- Codex repainted five backgrounds without text. They match the original layout, so nothing had to be moved.
+- Titles are written into the backgrounds; buttons and mission names are sprites.
+- The game writes the values in Kaos Mode letter by letter. `hd_text_image` now swaps a whole known text for one
+  picture; numbers and names typed by the player use a new HD version of the italic letters, also inside levels.
+- Checked: all six screens, highlighting, changing values, typing a name, starting a Kaos game and a mission from the
+  list, saving, loading from the main menu, and the original look without the HD files. About 63 fps in the menus.
+
+### HD main menu in Chinese
+
+- Codex drew three directions (faithful remaster, wasteland scene, war room console). The remaster was chosen.
+- The existing replacements for maps and sprites were enough; the engine only needed a wider click area.
+- The frame was moved down 13 original pixels to where the game expects the buttons.
+- Checked: hover, all buttons, coming back from every screen, the load dialog, starting level 1 and returning to
+  the menu. A frame takes about 3.4 ms, like in a level.
 
 ### HD map for Survivors level 1
 

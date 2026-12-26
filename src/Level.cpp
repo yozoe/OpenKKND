@@ -11,6 +11,7 @@
 #include <unistd.h>
 #endif
 
+#include "src/HdSprites.h"
 #include "src/Infrastructure/Log.h"
 #include "src/Infrastructure/PlatformSpecific/OsTools.h"
 #include <malloc.h>
@@ -272,6 +273,7 @@ void GAME_PrepareSuperLvl(int mapd_idx)
         log("LVL_RunLevel() failed\n");
         exit(0);
     }
+    hd_prepare_main_menu();
     v18 = LVL_FindMapd();
     _40E400_set_palette(v18[mApd_idx].items->GetPalette());
     render_default_stru1->field_8 &= 0xBFFFFFFF;

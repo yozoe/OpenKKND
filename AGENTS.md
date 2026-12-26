@@ -14,6 +14,14 @@ touching art, [mac/README.md](mac/README.md) for the build, [UPDATES.md](UPDATES
   work without the files in `bin/HD/`.
 - HD art changes only the picture: size, speed, collisions and AI of units stay as they are.
 
+## Sessions
+
+- For a separate batch of art (another unit, another map), suggest a new session, because a long history is read
+  again at every step. The user decides; staying in the same session is fine. Follow-up changes stay where they are.
+- After finishing a batch, write what the next one needs into the repository: state and next steps in `DEVLOG.md`,
+  changes of the workflow in `art/README.md`.
+- Keep command output short. Write long logs to a file and read only the part that matters.
+
 ## Build and check
 
 ```sh
@@ -23,6 +31,7 @@ python3 mac/serve.py        # http://localhost:8765/, has to keep running
 
 - A change is done when it has been seen working in the game, not when it compiles. For art, check idle, moving,
   firing, a second team colour, what covers the unit, and that the game still runs at about 60 fps.
+- How to get into a level quickly: see "Checking in the game" in [mac/README.md](mac/README.md).
 - Say plainly what was not checked. Windows and Linux builds cannot be compiled on this Mac.
 - Escape skips a video, but quits the game in the main menu and leaves a black page. Reload to start again.
 
