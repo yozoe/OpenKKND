@@ -31,7 +31,8 @@ def page(name):
 
 
 if __name__ == "__main__":
-    names = [f"mlti_{n:02}" for n in range(1, 16)]      # as in the list
+    names = [f"mlti_{n:02}" for n in range(1, 17)       # as in the list; the last one is made by make_map.py
+             if os.path.exists(m.K.R + f"bin/LEVELS/640/MLTI_{n:02}.LVL")]
     pages = [page(n) for n in names]
     path = m.K.R + "bin/HD/map_previews.hdg"
     with open(path, "wb") as f:
@@ -39,5 +40,5 @@ if __name__ == "__main__":
         f.write(b"KHDG" + struct.pack("<7I", 2, S, len(pages), X, Y, W, H) + bytes(8 * len(pages)))
         for a, _ in pages: f.write(encode_blocks(a).tobytes())
     if len(sys.argv) > 1:
-        m.write_image(sys.argv[1], np.concatenate([np.concatenate([a for a, _ in pages[r:r + 5]], 1) for r in (0, 5, 10)])[::2, ::2])
+        m.write_image(sys.argv[1], np.concatenate([np.concatenate([a for a, _ in pages[r:r + 5]], 1) for r in range(0, len(pages) // 5 * 5, 5)])[::2, ::2])
     print(path, os.path.getsize(path) // 1024, "KB, HD:", *[n for n, (_, hd) in zip(names, pages) if hd])

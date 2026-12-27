@@ -118,6 +118,12 @@ others can use it. The engine finds packs named like the levels (`surv_`, `mute_
 tiles; a level without a pack keeps its original ground. As soon as any HD pack is loaded, the border of
 the explored area is drawn soft instead of dithered, on every map.
 
+### A new map
+
+`art/prototype/make_map.py` builds `bin/LEVELS/640/MLTI_16.LVL` and `bin/HD/mlti_16.hdm` from landscape of the canyon maps. `LAYOUT` places the
+pieces in cells of 64 x 64 pixels, `BASES`, `OILS` and `BUNKERS` are in pixels; places move to the nearest free ground. It writes a plan to
+`art/prototype/out/maps/`. Afterwards run `map_previews.py` and the tests `map16`, `cliffs` and `computer`.
+
 ## Menus
 
 The background is a map (the first in `SUPER.LVL`), the buttons are sprites (`MOBD_79` in `SUPSPR.LVL`). Codex drew

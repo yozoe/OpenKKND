@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <time.h>
 #include <string.h>
+#include <cstdio>
+#include <string>
 #include <stdlib.h>
 
 #include "src/HdSprites.h"
@@ -5601,6 +5603,18 @@ bool LVL_SysInit()
 	}
 
 	return false;
+}
+
+// False for a level that is not installed, such as the map of art/prototype/make_map.py, and for a wrong number.
+bool level_file_exists(int level)
+{
+	if (level < 0 || level >= (int)(sizeof(levels) / sizeof(levels[0])))
+		return false;
+	std::string path = std::string(game_data_installation_dir) + "/LEVELS/" + get_resource_res_subfolder() + "/" + levels[level].lvl_filename;
+	FILE *file = fopen(path.c_str(), "rb");
+	if (file)
+		fclose(file);
+	return file != nullptr;
 }
 
 //----- (0041B140) --------------------------------------------------------

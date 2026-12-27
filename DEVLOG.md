@@ -153,11 +153,21 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - All 15 Kaos Mode maps are finished and were looked at as a whole in the browser (`map01` to `map15`; No Future earlier): no seams, 62 fps. In the ruins
   landscape short grey or yellow lines stood at the borders of some plain tiles; `art/prototype/clean_joints.py` removed them in mlti_01, 05 and 13,
   a few faint ones are left in the water of mlti_05. Next are the campaign maps; `reuse_map.py` for a large map needs up to 16 GB, so run it alone.
-- Idea of the user, not started: own Kaos Mode maps, made after real maps the user will supply. What is known of a level file: `MAPD` has two layers of
+- A new Kaos Mode map, "Oil Basin" (中央油田), made by `art/prototype/make_map.py`: most of the oil in the middle, a broken ring of cliffs
+  around it, three sides above and three below. Only the idea is taken from classic maps of other games. It is `MLTI_16.LVL`, number 45 of the level
+  table, which was a spare copy of `MLTI_10`. The file holds original art and is not in Git, only its HD pack is: run the script, or copy
+  `bin/LEVELS/640/MLTI_16.LVL` to the other computer. Without the file the list shows the 15 maps of the game.
+  Seen in the browser: whole map without seams, 62 fps; a soldier walks around a cliff; the other sides build and move during the first minute.
+  Not checked: a whole game to the end, playing it as the Evolved. Kaos Mode has no saved games. Windows: pending, copy the file, choose the map
+  at the end of the list, start, walk around a cliff; then again without the file.
+- A saved game of a level that is not installed is refused, the list stays open; before, the game ended. Checked in the browser, together with
+  saving and loading in Survivors level 1. Windows: pending, save and load once in Survivors level 1.
+- The list of maps shows 8 rows and scrolls: wheel, arrow keys, or the bar at its right. With 16 rows it nearly left the screen. Checked in the browser
+  with all three. Windows: pending, the same, and that the wheel turns the right way. The wheel is new in `SdlWindow.cpp`; only this list uses it.
+- Idea of the user: maps made after real places the user will supply, with the same script. A level file: `MAPD` has two layers of
   32 x 32 tiles (ground, and what covers units); `BOXD` has cells of 64 x 64 pixels with rectangles in 1/256 pixel, type 6 blocked, 7 obstructed;
   `CPLC` is a list of about 190 places (kind, x, y): kinds 77 to 84 and 7, 8, 39, 72, 75 are interface, the others buildings, oil (123) and units of six sides.
-  Terrain can be copied from existing maps in cells of 64 pixels with its passability, an HD pack then needs only references. The palettes of
-  the canyon maps are the same except for a few entries. River, roads and houses exist only in the ruins landscape.
+  The palettes of the canyon maps are the same except for a few entries. River, roads and houses exist only in the ruins landscape.
 - The first screen and the picture before a new mission were at the left edge of wide displays; they and the text are in the middle now, also with a resolution in `config.txt`.
   Windows: pending, New Missions, choose one, OK.
 
@@ -374,7 +384,7 @@ other work running, so only rough. Frames per second, standing units:
 
 ### Drop-down list for the map in Kaos Mode
 
-- The map button, or the name next to it, opens a list of all 15 maps instead of stepping to the next one. A click or
+- The map button, or the name next to it, opens a list of all maps instead of stepping to the next one. A click or
   Return selects, a click outside or Escape closes the list without a change; the arrow keys work too.
 - This changes how the game works, not only its art. It is an exception to the scope in `AGENTS.md`, made at the
   user's request. The code is `choose_from_menu_list` in `MainMenu.cpp`; colour and starting RUs could use it as well.

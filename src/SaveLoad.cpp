@@ -1,3 +1,4 @@
+#include "src/Infrastructure/Log.h"
 #include "src/HdSprites.h"
 #include "src/kknd.h"
 #include "src/_unsorted_data.h"
@@ -1403,6 +1404,11 @@ bool _438740_update_save_lst_and_gamestate()
     v0 = _47C050_current_savegame_idx;
     if (_47C050_savegames[_47C050_current_savegame_idx].name[0]) {
         sprintf(byte_47C230, aSGameD_sav, game_data_installation_dir, _47C050_current_savegame_idx);
+        // without the level the game would end; the list of saved games stays open instead
+        if (!level_file_exists(_47C050_savegames[v0].level_id)) {
+            log("saved game %d needs a level that is not installed\n", v0);
+            return false;
+        }
         if (_41CAE0_prepare_to_load_level(byte_47C230, _47C050_savegames[v0].level_id)) {
             game_state = GAME_STATE::Mission;
             sprintf(byte_47C230, aSSave_lst, game_data_installation_dir);

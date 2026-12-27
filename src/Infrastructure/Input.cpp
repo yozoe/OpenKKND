@@ -528,3 +528,15 @@ void DebugMouseInput(const MouseInput *m) {
         m->cursor_dy_x256 / 256
     );
 }
+
+static int wheel_steps = 0;
+
+void input_add_wheel(int steps) {
+    wheel_steps += steps;
+}
+
+int input_take_wheel() {
+    int steps = wheel_steps;
+    wheel_steps = 0;
+    return steps;
+}

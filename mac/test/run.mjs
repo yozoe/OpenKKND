@@ -66,7 +66,7 @@ async function startChrome() {
 
 // One page with the game in it.
 class Game {
-    static async open(name, port, { width = 1280, height = 960, query = '?window=1', config = '' } = {}) {
+    static async open(name, port, { width = 1280, height = 960, query = '?window=1', config = '', files = {} } = {}) {
         const g = new Game();
         Object.assign(g, { name, width, height, errors: [], log: [], calls: new Map(), next: 1, start: Date.now() });
         const target = await (await fetch(`${devtools}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -88,6 +88,12 @@ class Game {
         // config.txt of the player
         if (config) await g.send('Page.addScriptToEvaluateOnNewDocument', { source: `const load = window.fetch;
             window.fetch = (url, ...a) => String(url).endsWith('config.txt') ? Promise.resolve(new Response(${JSON.stringify(config)})) : load(url, ...a);` });
+        // other contents for files of the game, null for a file that is missing; what the game writes to them is not kept
+        await g.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const load = window.fetch, files = ${JSON.stringify(files)};
+            window.fetch = (url, options) => {
+                const name = Object.keys(files).find(f => String(url).endsWith('/' + f));
+                return name ? Promise.resolve(files[name] === null && options?.method !== 'PUT' ? new Response('', { status: 404 }) : new Response(files[name])) : load(url, options);
+            }; }` });
         await g.send('Page.navigate', { url: `http://localhost:${port}/${query}` });
         return g;
     }
@@ -182,9 +188,9 @@ class Game {
         const s = await this.state();
         const scale = Math.min(this.width / s.width, this.height / s.height);
         if (x < 0) x += s.width;
+        this.at = { x: (this.width - s.width * scale) / 2 + x * scale, y: (this.height - s.height * scale) / 2 + y * scale };
         await this.send('Input.dispatchMouseEvent', {
-            type, buttons, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1,
-            x: (this.width - s.width * scale) / 2 + x * scale, y: (this.height - s.height * scale) / 2 + y * scale,
+            type, buttons, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1, ...this.at,
         });
         await this.frames(5);
     }
@@ -193,6 +199,15 @@ class Game {
         await this.mouse('mouseMoved', x, y);
         await this.mouse('mousePressed', x, y, 1);
         await this.mouse('mouseReleased', x, y);
+    }
+
+    // Turn the wheel where the mouse is, one step after the other, positive is up
+    async wheel(steps) {
+        const at = this.at ?? { x: 0, y: 0 };
+        for (let i = 0; i < Math.abs(steps); ++i) {
+            await this.send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...at, deltaX: 0, deltaY: steps > 0 ? -100 : 100 });
+            await this.frames(3);
+        }
     }
 
     // Position in the 640x480 of a menu, which is in the middle of a wide picture

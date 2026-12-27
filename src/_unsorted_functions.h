@@ -302,6 +302,7 @@ bool _41B020_stru7_handler(Sprite *a1, Sprite *a2, int a3, void *a4, void *a5);
 bool _41B070_stru7_handler(Sprite *a1, Sprite *a2, int a3, void *a4, void *a5);
 bool LVL_SysInit();
 DataHunk *LVL_LoadLevel(const char *filename);
+bool level_file_exists(int level);
 bool LVL_RunLevel(DataHunk *lvl);
 void LVL_Deinit();
 void GAME_Deinit();

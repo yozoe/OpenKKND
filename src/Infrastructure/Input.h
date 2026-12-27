@@ -29,6 +29,10 @@ struct KeyboardInput
 #define INPUT_MOUSE_MBUTTON_MASK 0x80
 
 /* 356 */
+// Steps of the mouse wheel since the last call, positive is up. Only lists in menus use it.
+void input_add_wheel(int steps);
+int input_take_wheel();
+
 struct MouseInput
 {
     int pressed_buttons_mask;

@@ -4,6 +4,7 @@
 
 #include <SDL2/SDL_syswm.h>
 
+#include "src/Infrastructure/Input.h"
 #include "src/Config.h"
 
 #include "src/Infrastructure/Window/SdlWindow.h"
@@ -244,6 +245,11 @@ void SdlWindow::MessageProcessor(SDL_Event &e) {
                     }
                 }
             }
+            break;
+        }
+
+        case SDL_MOUSEWHEEL: {
+            input_add_wheel(e.wheel.y);
             break;
         }
 

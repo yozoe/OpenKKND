@@ -28,6 +28,15 @@ const own = (s, unit) => s.units.filter(u => u.side === s.side && u.unit === uni
 
 const NO_FUTURE = 5;    // row of a map in the list of Kaos Mode, mlti_06.lvl
 
+// The open list of maps shows 8 of them, the wheel moves it by one
+async function chooseMap(g, map) {
+    await g.mouse('mouseMoved', 450 + ((await g.state()).width - 640) / 2, 169);
+    await g.wheel(20);
+    const first = Math.max(0, map - 7);
+    await g.wheel(-first);
+    await g.menu(450, 169 + 16 * (map - first));
+}
+
 async function startKaos(g, evolved = false, map = NO_FUTURE, inMenu = false) {
     if (!inMenu) await g.mainMenu();
     await g.menu(320, 409);
@@ -36,7 +45,7 @@ async function startKaos(g, evolved = false, map = NO_FUTURE, inMenu = false) {
     if (map !== false) {
         await g.menu(368, 140);    // list of maps
         await g.frames(30);
-        await g.menu(450, 169 + 16 * map);
+        await chooseMap(g, map);
         await g.frames(30);
     }
     if (evolved) {
@@ -164,6 +173,22 @@ async function wholeMap(g, map, width, height) {
     g.note(`${lowest} fps`);
 }
 
+// Survivors level 1, past the briefing
+async function startCampaign(g) {
+    await g.mainMenu();
+    await g.menu(320, 257);
+    await g.until('New Game opens', s => s.page !== PAGE.main);
+    await g.frames(60);
+    await g.menu(235, 210);
+    await g.until('briefing', s => s.screen === 'other');
+    for (let i = 0; i < 20 && (await g.state()).screen !== 'level'; ++i) {
+        await g.key('Escape', 27).catch(() => {});
+        await new Promise(r => setTimeout(r, 1500));
+    }
+    await g.until('level starts', s => s.screen === 'level' && s.units.length > 5, 120);
+    await g.frames(60);
+}
+
 async function leaveLevel(g) {
     await g.click(-15, 47);
     await g.until('menu opens', s => s.paused);
@@ -272,18 +297,7 @@ export default {
     campaign: {
         about: 'Survivors level 1: start, move a soldier, leave',
         async run(g) {
-            await g.mainMenu();
-            await g.menu(320, 257);
-            await g.until('New Game opens', s => s.page !== PAGE.main);
-            await g.frames(60);
-            await g.menu(235, 210);
-            await g.until('briefing', s => s.screen === 'other');
-            for (let i = 0; i < 20 && (await g.state()).screen !== 'level'; ++i) {
-                await g.key('Escape', 27).catch(() => {});
-                await new Promise(r => setTimeout(r, 1500));
-            }
-            await g.until('level starts', s => s.screen === 'level' && s.units.length > 5, 120);
-            await g.frames(60);
+            await startCampaign(g);
             await g.picture('start');
             check((await g.state()).level === 0, 'another level started');
             await move(g, UNIT.rifleman, 60, 40);
@@ -490,22 +504,35 @@ export default {
             await g.menu(368, 140);
             await g.frames(30);
             await g.picture('open');
-            for (const row of [3, 6, 9]) {
-                await g.mouse('mouseMoved', 450 + ((await g.state()).width - 640) / 2, 169 + 16 * row);
-                await g.frames(20);
-                await g.picture(`row-${row}`);
-            }
-            await g.key('ArrowDown', 40);
+            const middle = ((await g.state()).width - 640) / 2, row = n => 169 + 16 * n;
+            await g.mouse('mouseMoved', 450 + middle, row(3));
             await g.frames(20);
-            await g.picture('key-down');
+            await g.picture('row-3');
+            await g.wheel(-20);
+            await g.picture('wheel-end');
+            // the bar at the right: up to the start and half way down
+            await g.mouse('mouseMoved', 568 + middle, row(7));
+            await g.frames(10);
+            await g.mouse('mousePressed', 568 + middle, row(7), 1);
+            await g.frames(10);
+            await g.mouse('mouseMoved', 568 + middle, row(0) - 10, 1);
+            await g.frames(20);
+            await g.picture('dragged');
+            await g.mouse('mouseReleased', 568 + middle, row(0) - 10);
+            for (let i = 0; i < 10; ++i) await g.key('ArrowDown', 40);
+            await g.frames(20);
+            await g.picture('keys-down');
             await g.menu(600, 460);    // closes the list, the choice stays
             await g.frames(30);
             await g.picture('cancelled');
             await g.menu(368, 140);
             await g.frames(30);
-            await g.menu(450, 169 + 16 * 7);
+            await chooseMap(g, 15);
             await g.frames(30);
             await g.picture('chosen');
+            await g.menu(368, 140);
+            await g.frames(30);
+            await g.picture('open-again');
         },
     },
     screens: {
@@ -642,6 +669,104 @@ export default {
     map15: {
         about: 'as map04, mlti_15', slow: true,
         run: g => wholeMap(g, 14, 3200, 2880),
+    },
+    saveload: {
+        about: 'save in Survivors level 1 and load it again', slow: true,
+        files: { 'save.lst': null, 'game0.sav': null },
+        async run(g) {
+            await startCampaign(g);
+            await g.click(-15, 47);
+            await g.until('menu opens', s => s.paused);
+            await g.frames(30);
+            await g.click(325, 142);    // save
+            await g.frames(40);
+            await g.picture('save-list');
+            await g.click(300, 230);    // the button, then the name for the first line
+            await g.frames(20);
+            for (const c of 'ABC') {
+                for (const type of ['rawKeyDown', 'keyUp']) {
+                    await g.send('Input.dispatchKeyEvent', { type, key: c.toLowerCase(), code: 'Key' + c, windowsVirtualKeyCode: c.charCodeAt(0) });
+                    await g.frames(20);
+                }
+            }
+            await g.picture('named');
+            await g.key('Enter', 13);
+            await g.frames(90);
+            const saved = await g.state();
+            await g.picture('saved');
+            if (!saved.paused) await g.click(-15, 47);
+            await g.frames(30);
+            await g.click(325, 118);    // load
+            await g.frames(40);
+            await g.picture('load-list');
+            await g.click(300, 230);
+            await g.until('the level is loaded again', () => g.log.filter(l => /GAME_PrepareLevel: enter/.test(l)).length > 1, 30);
+            const s = await g.until('units are back', s => s.screen === 'level' && s.units.length > 5, 60);
+            await g.frames(60);
+            await g.picture('loaded');
+            check(s.level === 0 && s.units.length === saved.units.length, `${s.units.length} units in level ${s.level}, ${saved.units.length} were saved`);
+        },
+    },
+    missinglevel: {
+        about: 'a saved game of a level that is not installed is refused, the game goes on to the main menu', slow: true,
+        query: '?window=1&OPENKKND_LOAD=0', files: { 'save.lst': 'ActiveSlot=0\nSlot 0 = TEST 45\n', 'MLTI_16.LVL': null },
+        async run(g) {
+            await g.mainMenu();
+            check(g.log.some(l => l.includes('level that is not installed')), 'the saved game was not looked at');
+            await g.picture('end');
+        },
+    },
+    map16: {
+        about: 'as map04, the map of make_map.py', slow: true,
+        run: g => wholeMap(g, 15, 3200, 2880),
+    },
+    cliffs: {
+        about: 'map of make_map.py: a soldier has to walk around a cliff', slow: true,
+        async run(g) {
+            const start = await startKaos(g, false, 15);
+            await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, 700, 1040)`);
+            await g.js('Module._test_look(420, 960)');
+            await g.frames(60);
+            const near = s => s.units.filter(u => u.side === s.side && u.unit === UNIT.rifleman).sort((a, b) => Math.hypot(a.mapX - 700, a.mapY - 1040) - Math.hypot(b.mapX - 700, b.mapY - 1040))[0];
+            const u = near(await g.state());
+            for (let i = 0; i < 3; ++i) {      // a click can miss a soldier who still turns or walks
+                const now = (await g.state()).units.find(o => o.id === u.id);
+                if (Math.hypot(now.mapX - u.mapX, now.mapY - u.mapY) > 20) break;
+                await g.click(now.x, now.y);
+                await g.frames(10);
+                await g.click(850 - 420, 1400 - 960);
+                await g.frames(60);
+            }
+            const way = [];
+            for (let i = 0; i < 110; ++i) {
+                const now = (await g.state()).units.find(o => o.id === u.id);
+                if (!now) break;
+                way.push(`${now.mapX},${now.mapY}`);
+                if (Math.hypot(now.mapX - 850, now.mapY - 1400) < 40) break;
+                await g.frames(20);
+            }
+            await g.picture('end');
+            const [x, y] = way.at(-1).split(',');
+            check(Math.hypot(x - 850, y - 1400) < 40, `stopped at ${x}, ${y}`);
+            g.note(way.filter((p, i) => i % 6 === 0 || i === way.length - 1).join(' '));
+        },
+    },
+    computer: {
+        about: 'map of make_map.py: what the other sides do in the first minute', slow: true,
+        async run(g) {
+            const start = await startKaos(g, false, 15), count = s => Object.entries(s.units.reduce((n, u) => ({ ...n, [u.side]: (n[u.side] ?? 0) + 1 }), {})).map(e => e.join(':')).join(' ');
+            g.note(`sides ${count(start)}`);
+            for (let i = 0; i < 3; ++i) {
+                await new Promise(r => setTimeout(r, 18000));
+                const s = await g.state();
+                const old = new Map(start.units.map(u => [u.id, u]));
+                const moved = s.units.filter(u => u.side !== s.side && old.has(u.id) && Math.hypot(u.mapX - old.get(u.id).mapX, u.mapY - old.get(u.id).mapY) > 100).length;
+                const mine = start.units.find(u => u.side === start.side);
+                const nearest = Math.min(...s.units.filter(u => u.enemy).map(u => Math.hypot(u.mapX - mine.mapX, u.mapY - mine.mapY)));
+                g.note(`${count(s)}, moved ${moved}, nearest enemy ${nearest | 0}`);
+            }
+            await g.picture('end');
+        },
     },
     map04: {
         about: 'the whole of mlti_04, with soldiers everywhere to see what covers them', slow: true,

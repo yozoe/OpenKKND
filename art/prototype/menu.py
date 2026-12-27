@@ -65,10 +65,10 @@ VALUES = {"Blue": "蓝色", "Red": "红色", "Orange": "橙色", "Yellow": "黄�
           "Bridge Too Far": "遥远的桥", "Napalm Death": "凝固汽油弹", "No Future": "没有未来",
           "Seas of Blood": "血海", "Crabs of Fury": "狂怒之蟹", "Scorched Earth": "焦土", "Desert Storm": "沙漠风暴",
           "Ground Zero": "归零地", "No Mans Land": "无人区", "City State": "城邦", "Hardware War": "硬件战争",
-          "Black Ice": "黑冰"}
+          "Black Ice": "黑冰", "Oil Basin": "中央油田"}
 VALUE_W, TEXT = 32, 56          # length of the key, size of values and mission names in HD pixels
 
-LIST_W, LIST_ROW, LIST_MARGIN, LIST_ROWS = 176, 16, 4, 15   # choose_from_menu_list() in MainMenu.cpp
+LIST_W, LIST_ROW, LIST_MARGIN, LIST_ROWS = 176, 16, 4, 8   # choose_from_menu_list() in MainMenu.cpp
 
 LETTERS = 80                    # the italic letters, frame of a character at 4 * (code + 1)
 BARS = (1032, 1048, 1064)       # behind the selected line, in the same MOBD
@@ -304,16 +304,17 @@ def text_key(text):
 
 def drop_down_list(p):
     """The list of maps in Kaos Mode: its panel, and the bars behind the current and the selected row."""
-    w, h = LIST_W * S, (LIST_ROWS * LIST_ROW + 2 * LIST_MARGIN) * S
     steel = np.clip(resize(read_image(ART + "load_missions/background/background.png"), H, W), 0, 255)
-    px = steel[112 * S:112 * S + h, 250 * S:250 * S + w].copy()
-    yy, xx = np.mgrid[:h, :w]
-    inside = np.minimum(np.minimum(yy, h - 1 - yy), np.minimum(xx, w - 1 - xx))
-    px *= (.62 - .35 * np.exp(-np.maximum(inside - 8, 0) / 16))[..., None]
-    light = np.where((yy <= inside) | (xx <= inside), 1, .55)[..., None]
-    px = np.where((inside < 8)[..., None], np.array([168, 124, 78]) * light, px)
-    px = np.where((inside < 2)[..., None], 12, px)
-    p.put(text_key("#list"), np.dstack([px, np.full((h, w), 255.)]), 0, 0)
+    for name, w, h in ("#list", LIST_W, LIST_ROWS * LIST_ROW + 2 * LIST_MARGIN), ("#list bar", 8, 40):
+        w, h = w * S, h * S
+        px = steel[112 * S:112 * S + h, 250 * S:250 * S + w].copy()
+        yy, xx = np.mgrid[:h, :w]
+        inside = np.minimum(np.minimum(yy, h - 1 - yy), np.minimum(xx, w - 1 - xx))
+        px *= 2 if name == "#list bar" else (.62 - .35 * np.exp(-np.maximum(inside - 8, 0) / 16))[..., None]
+        light = np.where((yy <= inside) | (xx <= inside), 1, .55)[..., None]
+        px = np.where((inside < 8)[..., None], np.array([168, 124, 78]) * light, px)
+        px = np.where((inside < 2)[..., None], 12, px)
+        p.put(text_key(name), np.dstack([px, np.full((h, w), 255.)]), 0, 0)
 
     w, h = (LIST_W - 2 * LIST_MARGIN) * S, LIST_ROW * S
     yy, xx = np.mgrid[:h, :w]

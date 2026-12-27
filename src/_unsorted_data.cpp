@@ -1644,7 +1644,7 @@ LevelDesc levels[68] =
 		0
 	},
 	{
-		"MLTI_10.LVL",
+		"MLTI_16.LVL",
 		"MUTE3.WAV",
 		NULL,
 		5000,
@@ -2540,7 +2540,7 @@ const char *player_colors[15] =
 	"Gold",
 	"Bronze"
 };
-char *off_46C358[15] =
+char *off_46C358[16] =
 {
 	"Urbane Assault",
 	"War is Heck",
@@ -2556,7 +2556,8 @@ char *off_46C358[15] =
 	"No Mans Land",
 	"City State",
 	"Hardware War",
-	"Black Ice"
+	"Black Ice",
+	"Oil Basin"     // made by art/prototype/make_map.py, listed if the file is there
 }; // weak
 const char *difficulties[3] = { "EASY  ", "NORMAL", "HARD  " };
 char aAreYouSureYo_0[34] = "Are you sure\nYou want to\n   quit?"; // weak

@@ -125,27 +125,61 @@ static bool menu_clicked(int x, int y, int width, int height)
 // preview gets the selected row whenever it changes, at the end the result.
 static int choose_from_menu_list(Script *a1, const char *const *names, int count, int current, int x, int y, void (*preview)(int))
 {
-    static const int WIDTH = 176, ROW = 16, MARGIN = 4;
+    static const int WIDTH = 176, ROW = 16, MARGIN = 4, VISIBLE = 8, BAR = 8, THUMB = 40;
     static const int Z = 0x20000000 + 100;    // above the menu, below the cursor
     std::vector<RenderString *> parts;
     int left = x + menu_offset_x, top = y + menu_offset_y + MARGIN;
+    const int rows = std::min(count, VISIBLE), hidden = count - rows;    // the rest is reached by scrolling
+    const int bar_left = left + WIDTH - MARGIN - BAR, track = rows * ROW - THUMB;
+    int first = std::max(0, std::min(hidden, current - rows / 2));
 
     menu_list_open = true;
-    parts.push_back(render_menu_box("#list", left, top - MARGIN, WIDTH, count * ROW + 2 * MARGIN,
+    parts.push_back(render_menu_box("#list", left, top - MARGIN, WIDTH, rows * ROW + 2 * MARGIN,
         nearest_color(20, 20, 34), nearest_color(130, 100, 70), Z));
-    parts.push_back(render_menu_box("#list current", left + MARGIN, top + current * ROW, WIDTH - 2 * MARGIN, ROW,
-        nearest_color(70, 40, 30), nearest_color(70, 40, 30), Z + 1));
+    RenderString *mark = render_menu_box("#list current", left + MARGIN, top + current * ROW, WIDTH - 2 * MARGIN, ROW,
+        nearest_color(70, 40, 30), nearest_color(70, 40, 30), Z + 1);
+    parts.push_back(mark);
+    void *mark_image = mark ? mark->pstru8->drawjob->job_details.image : nullptr;
     RenderString *bar = render_menu_box("#list row", left + MARGIN, top + current * ROW, WIDTH - 2 * MARGIN, ROW,
         nearest_color(130, 50, 30), nearest_color(130, 50, 30), Z + 2);
     parts.push_back(bar);
-    for (int i = 0; i < count; ++i)
+    RenderString *thumb = hidden ? render_menu_box("#list bar", bar_left, top, BAR, THUMB,
+        nearest_color(130, 100, 70), nearest_color(168, 124, 78), Z + 3) : nullptr;
+    parts.push_back(thumb);
+    std::vector<RenderString *> texts;
+    for (int i = 0; i < rows; ++i)
     {
-        RenderString *text = render_string_create(0, currently_running_lvl_mobd[MOBD_FONT_ITALIC].items,
-            left + 12 - 14, top + i * ROW + 1 - 16, 20, 3, Z + 3, 14, 16);
-        parts.push_back(text);
-        if (text)
-            render_menu_value(text, names[i]);
+        texts.push_back(render_string_create(0, currently_running_lvl_mobd[MOBD_FONT_ITALIC].items,
+            left + 12 - 14, top + i * ROW + 1 - 16, 20, 3, Z + 3, 14, 16));
+        parts.push_back(texts.back());
     }
+    auto place = [&](RenderString *box, void *image, int item) {
+        if (!box)
+            return;
+        bool visible = item >= first && item < first + rows;
+        box->pstru8->drawjob->job_details.image = visible ? image : nullptr;
+        if (visible)
+            box->pstru8->drawjob->job_details.y = top + (item - first) * ROW;
+    };
+    void *bar_image = bar ? bar->pstru8->drawjob->job_details.image : nullptr;
+    auto show_rows = [&] {
+        for (int i = 0; i < rows; ++i)
+        {
+            if (!texts[i])
+                continue;
+            texts[i]->field_18 = 0;
+            texts[i]->num_lines = 0;
+            render_string_445AE0(texts[i]);
+            render_menu_value(texts[i], names[first + i]);
+        }
+        place(mark, mark_image, current);
+        if (thumb)
+            thumb->pstru8->drawjob->job_details.y = top + track * first / hidden;
+    };
+    show_rows();
+    place(bar, bar_image, current);
+    input_take_wheel();
+    bool dragging = false;
 
     int row = current, shown = current, last_x = -1, last_y = -1;
     bool done = false;
@@ -160,8 +194,18 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
         input_get_mouse_state(&mouse);
         input_get_keyboard_state(&keyboard);
         int mx = mouse.cursor_x_x256 >> 8, my = mouse.cursor_y_x256 >> 8;
-        int below = mx >= left && mx < left + WIDTH && my >= top && my < top + count * ROW ? (my - top) / ROW : -1;
-        if (below >= 0 && (mx != last_x || my != last_y))    // a resting mouse leaves the choice to the keys
+        int old_first = first;
+        bool on_bar = hidden && mx >= bar_left - 4 && mx < left + WIDTH && my >= top && my < top + rows * ROW;
+        if (!(mouse.pressed_buttons_mask & INPUT_MOUSE_LBUTTON_MASK))
+            dragging = false;
+        else if (on_bar && (mouse.just_pressed_buttons_mask & INPUT_MOUSE_LBUTTON_MASK))
+            dragging = true;
+        if (dragging)
+            first = (std::max(0, std::min(track, my - top - THUMB / 2)) * hidden + track / 2) / track;
+        first = std::max(0, std::min(hidden, first - input_take_wheel()));
+        bool on_rows = mx >= left && mx < left + WIDTH && my >= top && my < top + rows * ROW && !on_bar && !dragging;
+        int below = on_rows ? first + (my - top) / ROW : -1;
+        if (below >= 0 && (mx != last_x || my != last_y || first != old_first))    // a resting mouse leaves the choice to the keys
             row = below;
         last_x = mx;
         last_y = my;
@@ -171,8 +215,11 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
             row = (row + count - 1) % count;
         if (keys & INPUT_KEYBOARD_DOWN_MASK)
             row = (row + 1) % count;
-        if (bar)
-            bar->pstru8->drawjob->job_details.y = top + row * ROW;
+        if (keys & (INPUT_KEYBOARD_UP_MASK | INPUT_KEYBOARD_DOWN_MASK))
+            first = std::max(row - rows + 1, std::min(first, row));
+        if (first != old_first)
+            show_rows();
+        place(bar, bar_image, row);
         if (row != shown)
             preview(row);
         shown = row;
@@ -189,7 +236,7 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
             if (below >= 0)
                 current = below;
             // the frame around the rows does nothing
-            done = below >= 0 || mx < left || mx >= left + WIDTH || my < top - MARGIN || my >= top + count * ROW + MARGIN;
+            done = !dragging && (below >= 0 || mx < left || mx >= left + WIDTH || my < top - MARGIN || my >= top + rows * ROW + MARGIN);
         }
     }
     if (shown != current)
@@ -1581,8 +1628,18 @@ void script_main_menu_kaos_color(Script *a1)
 
 
 //----- (00441050) --------------------------------------------------------
+// The 15 maps of the game and one more, if its file is there
+static int kaos_map_count()
+{
+    return level_file_exists(30 + 15) ? 16 : 15;
+}
+
 void script_main_menu_kaos_map(Script *a1)
 {
+    const int count = kaos_map_count();
+    if (SBYTE3(_46E420_starting_cash_idx) >= count)
+        BYTE3(_46E420_starting_cash_idx) = 0;
+
     RenderString *v1; // edi@3
     Sprite *v2; // esi@3
     Sprite *v3; // eax@3
@@ -1612,7 +1669,7 @@ void script_main_menu_kaos_map(Script *a1)
         while (!script_443780(a1, 2156, 1, 0) && !menu_clicked(404, 125, 168, 32))
             ;
         BYTE3(_46E420_starting_cash_idx) = choose_from_menu_list(
-            a1, off_46C358, 15, SBYTE3(_46E420_starting_cash_idx), 400, 157, hd_show_map_preview);
+            a1, off_46C358, count, SBYTE3(_46E420_starting_cash_idx), 400, 157, hd_show_map_preview);
         if (netz_47C6C0_mapd_idx != 15)
             netz_44A2A0(64, (int)&_46E420_starting_cash_idx, 5);
     }

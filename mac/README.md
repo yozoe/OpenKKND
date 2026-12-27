@@ -44,6 +44,9 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 - `buildings` runs only when named too: five buildings while they are made. Look at its pictures.
 - `tanker` and `mutetanker` run only when named too: a tanker at the drill rig and at the power station. Look at their pictures.
 - `recruit`, `muterecruit` (soldiers leave the base) and `sidecar` (Evolved bikes) run only when named too. Look at their pictures.
+- `saveload` saves in Survivors level 1 and loads it again; `missinglevel` starts with a saved game of a level that is not installed.
+  Neither touches your own saves. Only when named.
+- `cliffs` and `computer` check the map of `make_map.py`: a soldier has to get around a cliff, and what the other sides do in a minute.
 - `map04`, `map08`, `map10` and `map11` save pictures of a whole Kaos Mode map, without fog and with soldiers everywhere; `maplist`
   saves the menu where a map is chosen. Only when named, the pictures have to be looked at.
 - `seams` (no black lines around units at 1080p) and `flamethrower` (points a tower loses) run only when named too.
