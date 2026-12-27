@@ -204,3 +204,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_low_memory() {
     }
     return text;
 }
+
+// While the briefing of a new campaign is shown: go to another level instead, 0 is Survivors level 1
+extern "C" EMSCRIPTEN_KEEPALIVE void test_set_level(int level) {
+    current_level_idx = (LEVEL_ID)level;
+}

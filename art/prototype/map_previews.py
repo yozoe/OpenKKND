@@ -31,7 +31,7 @@ def page(name):
 
 
 if __name__ == "__main__":
-    names = [f"mlti_{n:02}" for n in range(1, 17)       # as in the list; the last one is made by make_map.py
+    names = [f"mlti_{n:02}" for n in range(1, 18)       # as in the list; those after 15 are made by make_map.py
              if os.path.exists(m.K.R + f"bin/LEVELS/640/MLTI_{n:02}.LVL")]
     pages = [page(n) for n in names]
     path = m.K.R + "bin/HD/map_previews.hdg"

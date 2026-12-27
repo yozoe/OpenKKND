@@ -5,6 +5,8 @@
 A tile that was painted beside a road or a shore can bring a little of it along where it is used again. Such a tile is exchanged
 for another plain one of the same colour from the same map. Only the references in the pack change, not the painted pictures, so
 other maps that use them are not affected.
+
+    python clean_joints.py surv_04 shade  also exchanges tiles with a dark spot, such as the shadow of a cliff, which shows when it repeats
 """
 import os, struct, subprocess, sys
 import numpy as np
@@ -37,7 +39,13 @@ def scores(c, H, W):
     return np.max(edge, 0), np.max(middle, 0)
 
 
-def clean(name):
+def shades(c, H, W):
+    """How much darker than the rest of the tile its darkest part is, an eighth of the tile high and wide."""
+    parts = c.mean(-1).reshape(H, 8, h // 8, W, 8, h // 8).mean((2, 5)).transpose(0, 2, 1, 3).reshape(H, W, 64)
+    return np.median(parts, -1) - parts.min(-1)
+
+
+def clean(name, shade=False):
     m, path = R.Map(name), K.R + "bin/HD/%s.hdm" % name
     H, W = m.ny, m.nx
     data = bytearray(open(path, "rb").read())
@@ -58,17 +66,22 @@ def clean(name):
 
     original = m.rgb.astype(np.float32).reshape(H, 32, W, 32, 3).transpose(0, 2, 1, 3, 4)
     parts = original.reshape(H, W, 4, 8, 4, 8, 3).mean((3, 5))
-    plain = ((parts.max((2, 3)) - parts.min((2, 3))).max(-1) < 14) & (original.std((2, 3)).max(-1) < 16)
+    plain = ((parts.max((2, 3)) - parts.min((2, 3))).max(-1) < (19 if shade else 14)) & (original.std((2, 3)).max(-1) < 16)
     colour = original.mean((2, 3))
     random = np.random.default_rng(1)
     canvas = picture()
     for step in range(4):
-        edge, middle = scores(canvas.reshape(H * h, 2, W * h, 2, 3).mean((1, 3), dtype=np.float32), H, W)
+        small = canvas.reshape(H * h, 2, W * h, 2, 3).mean((1, 3), dtype=np.float32)
+        edge, middle = scores(small, H, W)
+        dark = shades(small, H, W) if shade else np.zeros((H, W))
+        if shade: print(name, "dark spots", np.percentile(dark[plain], [25, 50, 75, 90, 98]).round(1))
         changed = 0
         for y, x in np.argwhere(plain):
             like = plain & (np.abs(colour - colour[y, x]).max(-1) < 5)
-            if like.sum() < 12 or edge[y, x] <= 8: continue
-            good = np.argwhere(like & (np.maximum(edge, middle) <= max(np.percentile(np.maximum(edge, middle)[like], 25), 5)))
+            limit = np.percentile(dark[like], 40) if like.any() else 0
+            if like.sum() < 12 or edge[y, x] <= 8 and dark[y, x] <= max(limit * 1.3, 9): continue
+            good = np.argwhere(like & (np.maximum(edge, middle) <= max(np.percentile(np.maximum(edge, middle)[like], 25), 5)) & (dark <= limit))
+            if not len(good): continue
             refs[y, x] = refs[tuple(random.choice(good))]
             changed += 1
         if not step: print(name, "edge", np.percentile(edge[plain], [50, 90, 95, 98]).round(1), "middle", np.percentile(middle[plain], [50, 90, 95, 98]).round(1))
@@ -86,4 +99,4 @@ def clean(name):
 
 
 if __name__ == "__main__":
-    clean(sys.argv[1])
+    clean(sys.argv[1], "shade" in sys.argv[2:])

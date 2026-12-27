@@ -65,7 +65,7 @@ VALUES = {"Blue": "蓝色", "Red": "红色", "Orange": "橙色", "Yellow": "黄�
           "Bridge Too Far": "遥远的桥", "Napalm Death": "凝固汽油弹", "No Future": "没有未来",
           "Seas of Blood": "血海", "Crabs of Fury": "狂怒之蟹", "Scorched Earth": "焦土", "Desert Storm": "沙漠风暴",
           "Ground Zero": "归零地", "No Mans Land": "无人区", "City State": "城邦", "Hardware War": "硬件战争",
-          "Black Ice": "黑冰", "Oil Basin": "中央油田"}
+          "Black Ice": "黑冰", "Oil Basin": "中央油田", "Hunter Valley": "猎人谷"}
 VALUE_W, TEXT = 32, 56          # length of the key, size of values and mission names in HD pixels
 
 LIST_W, LIST_ROW, LIST_MARGIN, LIST_ROWS = 176, 16, 4, 8   # choose_from_menu_list() in MainMenu.cpp

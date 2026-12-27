@@ -107,7 +107,7 @@ $PY art/prototype/reuse_map.py make mlti_06     # keeps finished pieces, writes 
 ```
 
 Look at plain ground and water afterwards. If thin lines stand at the borders of tiles, `$PY art/prototype/clean_joints.py mlti_05` exchanges those tiles
-for clean ones of the same colour.
+for clean ones of the same colour. With `shade` after the name it also exchanges tiles with a dark spot, which shows when it repeats.
 
 `LIBRARY` in that script is the order in which maps are made; add a new one at the end of its line. Make maps of one landscape one after
 the other, not at the same time.
@@ -120,9 +120,12 @@ the explored area is drawn soft instead of dithered, on every map.
 
 ### A new map
 
-`art/prototype/make_map.py` builds `bin/LEVELS/640/MLTI_16.LVL` and `bin/HD/mlti_16.hdm` from landscape of the canyon maps. `LAYOUT` places the
-pieces in cells of 64 x 64 pixels, `BASES`, `OILS` and `BUNKERS` are in pixels; places move to the nearest free ground. It writes a plan to
-`art/prototype/out/maps/`. Afterwards run `map_previews.py` and the tests `map16`, `cliffs` and `computer`.
+`art/prototype/make_map.py mlti_17` builds `bin/LEVELS/640/MLTI_17.LVL` and `bin/HD/mlti_17.hdm` from landscape of finished maps, canyon or meadow. An entry of
+`MAPS` names a base file of the same landscape and places the pieces in cells of 64 x 64 pixels; bases, oil and bunkers are in pixels and move to the
+nearest free ground. The script writes a plan to `art/prototype/out/maps/` and stops when a rig has no oil or the map is too much like another one.
+
+For one more map: add the entry, a line in `levels[]` and in `off_46C358[]` (`src/_unsorted_data.cpp`, size also in the header), the Chinese name in `menu.py` and the number in
+`map_previews.py`. Run these two scripts and tests like `map17`, `huntervalley`, `computer17` and `maplist`. Both files of the map belong into Git (`git add -f`).
 
 ## Menus
 

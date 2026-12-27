@@ -243,7 +243,7 @@ extern char aNoTowersAvaila[]; // idb
 extern char aCommencingUpgrade[]; // idb
 extern char aUpgradeComplete[]; // idb
 extern const char *player_colors[15];
-extern char *off_46C358[16]; // weak
+extern char *off_46C358[17]; // weak
 extern const char *difficulties[3];
 extern char aAreYouSureYo_0[34]; // weak
 extern char aAreYouSureYouW[35]; // weak

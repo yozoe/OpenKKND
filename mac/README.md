@@ -44,7 +44,10 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 - `buildings` runs only when named too: five buildings while they are made. Look at its pictures.
 - `tanker` and `mutetanker` run only when named too: a tanker at the drill rig and at the power station. Look at their pictures.
 - `recruit`, `muterecruit` (soldiers leave the base) and `sidecar` (Evolved bikes) run only when named too. Look at their pictures.
-- `oilbasin` starts the map of `make_map.py` without readable music, checks that every drill rig stands on oil and leaves the level. Only when named.
+- `lists` and `listsoriginal` choose starting money and colour from their lists, with and without `HD/`. Only when named.
+- `oilbasin` and `huntervalley` start a map of `make_map.py` without readable music, check that every drill rig stands on oil and leave the level. Only when named.
+- `surv02` to `surv05` save pictures of a whole campaign level like `map04`; `test_set_level()` leads there from the first briefing. Only when named.
+- `map17` and `computer17` are `map16` and `computer` for Hunter Valley.
 - Every scenario fails at its end when something was written below address 1024, which means through a null pointer. That crashes on Windows, but not here.
 - `saveload` saves in Survivors level 1 and loads it again; `missinglevel` starts with a saved game of a level that is not installed.
   Neither touches your own saves. Only when named.

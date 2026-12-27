@@ -1663,13 +1663,13 @@ LevelDesc levels[68] =
 		0
 	},
 	{
-		"MLTI_10.LVL",
+		"MLTI_17.LVL",
 		"SURV1.WAV",
 		NULL,
 		5000,
 		5000,
 		0,
-		304,
+		256,
 		5,
 		0,
 		0u,
@@ -2540,7 +2540,7 @@ const char *player_colors[15] =
 	"Gold",
 	"Bronze"
 };
-char *off_46C358[16] =
+char *off_46C358[17] =
 {
 	"Urbane Assault",
 	"War is Heck",
@@ -2557,7 +2557,8 @@ char *off_46C358[16] =
 	"City State",
 	"Hardware War",
 	"Black Ice",
-	"Oil Basin"     // made by art/prototype/make_map.py, listed if the file is there
+	"Oil Basin",    // this one and those after it are made by art/prototype/make_map.py, listed if the file is there
+	"Hunter Valley"
 }; // weak
 const char *difficulties[3] = { "EASY  ", "NORMAL", "HARD  " };
 char aAreYouSureYo_0[34] = "Are you sure\nYou want to\n   quit?"; // weak

@@ -73,6 +73,9 @@ node mac/test/run.mjs       # automatic test, see mac/README.md; run it after ev
 - Maps: Codex repaints them directly in pieces with `art/prototype/repaint_map.py`, without Blender.
 - New maps (`make_map.py`): what belongs together in the original stays together. Every drill rig placed in a level needs an oil deposit of its own
   under it, and nothing may stand on blocked ground. The script stops when a rig has no oil. Leave the level in the test as well, not only enter it.
+- A new map must not look too much like one that is there. Before making it, compare its landscape, layout and main pieces with all Kaos Mode maps
+  and choose something different: another landscape than the last new map, no arrangement of cliffs, bases and oil taken over from another map.
+  `make_map.py` compares the obstacles and stops when they are too similar. Look at the previews side by side as well.
 - Keep every drawing Codex makes, including rejected ones, with its prompt, in `art/design/<unit>/` (map pieces in
   `art/design/maps/<level>/work/`). Never overwrite or delete one: rename the older version to `<name>-v1.png` first.
 - Blue is the team colour in the drawings and has to dominate; the engine recolours it for other teams.

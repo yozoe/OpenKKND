@@ -12,7 +12,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and the new Oil Basin; Survivors level 1. Survivors levels 2 to 5 are being made |
+| HD maps | 15 of 15 Kaos Mode maps and two new ones, Oil Basin and Hunter Valley; Survivors levels 1 to 5 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
 | Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
 
@@ -58,6 +58,30 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
 ## 2026-12-27
+
+### HD maps for Survivors levels 2 to 5
+
+- Made with `reuse_map.py`; level 3 has the ground of level 2. In level 4 dark spots repeated on plain ground: `clean_joints.py surv_04 shade` exchanges such tiles too.
+- Checked in the browser (`surv02` to `surv05`): the whole maps without fog, no seams in the pictures looked at, units, buildings and oil in place, 63 fps. Not checked: playing a level to its end. A faint
+  line is left beside a road in level 4. Windows: pending, saved games or winning level 1 lead there; look at the ground, water and what covers units, repeat without `HD/`.
+
+### Lists for money and colour
+
+- In Kaos Mode the starting money and the colour are chosen from a list like the map, by the button or the value next to it, instead of stepping to the next one. The money is
+  sorted; 15 colours scroll. A change of how the menu works at the user's request, like the list of maps.
+- Checked in the browser with and without `HD/` (`lists`, `listsoriginal`): both values arrive in the level, Escape changes nothing. Windows: pending, same steps.
+
+### Hunter Valley, a second new map
+
+- "Hunter Valley" (猎人谷), `MLTI_17.LVL`, number 46 of the level table, also a spare copy of `MLTI_10` before. The idea comes from The Hunters of StarCraft: every base in a bay
+  at the edge, an open middle. A first version was canyon; the user asked for another landscape, so it is meadow now, the first new map of it: long
+  ridges and hills of `mlti_15` between the bases, the hollow of `mlti_12` in the middle. Two free deposits at each base, five in the hollow.
+- `make_map.py` makes several maps now (`MAPS`), of the landscapes canyon and meadow. It compares the obstacles with all other Kaos Mode maps and stops above
+  30%. Hunter Valley has at most 23% in common (with Oil Basin); the most alike of the original maps, 10 and 14, have 32%.
+- The list shows the new maps whose files are there, up to the first that is missing.
+- Checked in the browser as the Survivors: whole map without seams, 63 fps, all bases and deposits can be reached, nothing on blocked ground, every rig on oil, other sides move and
+  build, back to the main menu without music files. Not checked: a whole game, the Evolved. Windows: pending, choose it at the end of the list, play some
+  minutes, go back to the main menu; repeat without `HD/`.
 
 ### Oil Basin on Windows
 
@@ -191,7 +215,7 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
   Anaconda shell (1), bomber's bomb with parachute (8).
 - Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them).
-- Screens: loading, briefing frames, the picture before a new mission. Maps: 49 of 50 campaign levels. Videos: all.
+- Screens: loading, briefing frames, the picture before a new mission. Maps: 45 of 50 campaign levels. Videos: all.
 - Walls have no art and no handler: the game does not use them.
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for

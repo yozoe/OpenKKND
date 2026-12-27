@@ -37,11 +37,13 @@ async function chooseMap(g, map) {
     await g.menu(450, 169 + 16 * (map - first));
 }
 
-async function startKaos(g, evolved = false, map = NO_FUTURE, inMenu = false) {
+async function startKaos(g, evolved = false, map = NO_FUTURE, inMenu = false, open = false) {
     if (!inMenu) await g.mainMenu();
-    await g.menu(320, 409);
-    await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
-    await g.frames(60);
+    if (!open) {
+        await g.menu(320, 409);
+        await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
+        await g.frames(60);
+    }
     if (map !== false) {
         await g.menu(368, 140);    // list of maps
         await g.frames(30);
@@ -154,8 +156,11 @@ async function recruit(g, evolved) {
 }
 
 // Pictures of the whole map, width x height original pixels, named by the place of their upper left corner
-async function wholeMap(g, map, width, height) {
-    const start = await startKaos(g, false, map);
+async function wholeMap(g, map, width, height, campaign = false) {
+    if (campaign) await startCampaign(g, map);
+    else await startKaos(g, false, map);
+    const start = await g.state();
+    if (campaign) check(start.level === map, `level ${start.level} started`);
     for (let y = 80; y < height; y += 150) {
         for (let x = 80; x < width; x += 150) await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${x}, ${y})`);
     }
@@ -174,13 +179,14 @@ async function wholeMap(g, map, width, height) {
 }
 
 // Survivors level 1, past the briefing
-async function startCampaign(g) {
+async function startCampaign(g, level = 0) {
     await g.mainMenu();
     await g.menu(320, 257);
     await g.until('New Game opens', s => s.page !== PAGE.main);
     await g.frames(60);
     await g.menu(235, 210);
     await g.until('briefing', s => s.screen === 'other');
+    if (level) await g.js(`Module._test_set_level(${level})`);
     for (let i = 0; i < 20 && (await g.state()).screen !== 'level'; ++i) {
         await g.key('Escape', 27).catch(() => {});
         await new Promise(r => setTimeout(r, 1500));
@@ -200,6 +206,64 @@ async function leaveLevel(g) {
     await g.click(s.width / 2 - 32, top + 197);
     await g.until('back in the main menu', s => s.screen === 'menu', 90);
     await g.frames(60);
+}
+
+const noMusic = Object.fromEntries(['M', 'S'].flatMap(side => Array.from({ length: 25 }, (_, i) => [`MB_${side}${String(i + 1).padStart(2, '0')}.WAV`, ''])));
+
+// A map of make_map.py: enter, look for rigs without oil, leave
+async function newMap(g, map) {
+    const s = await startKaos(g, false, map);
+    check(s.level === 30 + map, `level ${s.level} started`);
+    await g.frames(120);
+    const rigless = g.log.filter(l => l.includes('has no oil'));
+    check(!rigless.length, rigless[0]);
+    await g.picture('level');
+    await leaveLevel(g);
+}
+
+// What the other sides do in the first minute
+async function otherSides(g, map) {
+    const start = await startKaos(g, false, map), count = s => Object.entries(s.units.reduce((n, u) => ({ ...n, [u.side]: (n[u.side] ?? 0) + 1 }), {})).map(e => e.join(':')).join(' ');
+    g.note(`sides ${count(start)}`);
+    for (let i = 0; i < 3; ++i) {
+        await new Promise(r => setTimeout(r, 18000));
+        const s = await g.state();
+        const old = new Map(start.units.map(u => [u.id, u]));
+        const moved = s.units.filter(u => u.side !== s.side && old.has(u.id) && Math.hypot(u.mapX - old.get(u.id).mapX, u.mapY - old.get(u.id).mapY) > 100).length;
+        const mine = start.units.find(u => u.side === start.side);
+        const nearest = Math.min(...s.units.filter(u => u.enemy).map(u => Math.hypot(u.mapX - mine.mapX, u.mapY - mine.mapY)));
+        g.note(`${count(s)}, moved ${moved}, nearest enemy ${nearest | 0}`);
+    }
+    await g.picture('end');
+}
+
+// Starting money and colour in Kaos Mode
+async function lists(g) {
+    await g.mainMenu();
+    await g.menu(320, 409);
+    await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
+    await g.frames(60);
+    await g.menu(350, 98);             // money, by the button
+    await g.frames(30);
+    await g.picture('money');
+    await g.menu(480, 119 + 16 * 1 + 8);    // the second row, 4000
+    await g.frames(30);
+    await g.menu(210, 140);            // colour, by the name
+    await g.frames(30);
+    await g.picture('colour');
+    await g.wheel(-20);
+    await g.menu(210, 161 + 16 * 3 + 8);    // the eleventh of 15, brown
+    await g.frames(30);
+    await g.picture('chosen');
+    await g.menu(210, 140);            // open and close without a choice
+    await g.frames(30);
+    await g.key('Escape', 27);
+    await g.frames(30);
+    await g.picture('unchanged');
+    await startKaos(g, false, false, true, true);
+    await g.picture('level');
+    const { cash } = await g.state();
+    check(cash === 4000, `started with ${cash}`);
 }
 
 export default {
@@ -493,6 +557,8 @@ export default {
             }
         },
     },
+    lists: { about: 'Kaos Mode: starting money and colour are chosen from lists and arrive in the level', slow: true, run: lists },
+    listsoriginal: { about: 'the same without HD/', slow: true, withoutHd: true, run: lists },
     maplist: {
         about: 'the list of maps in Kaos Mode with a preview of each map', width: 1600, height: 900, slow: true,
         run: async g => {
@@ -510,6 +576,9 @@ export default {
             await g.picture('row-3');
             await g.wheel(-20);
             await g.picture('wheel-end');
+            await g.mouse('mouseMoved', 450 + middle, row(7));
+            await g.frames(20);
+            await g.picture('last');
             // the bar at the right: up to the start and half way down
             await g.mouse('mouseMoved', 568 + middle, row(7));
             await g.frames(10);
@@ -716,21 +785,25 @@ export default {
             await g.picture('end');
         },
     },
+    surv02: { about: 'as map04, Survivors level 2', slow: true, run: g => wholeMap(g, 1, 1600, 1280, true) },
+    surv03: { about: 'as map04, Survivors level 3', slow: true, run: g => wholeMap(g, 2, 1600, 1280, true) },
+    surv04: { about: 'as map04, Survivors level 4', slow: true, run: g => wholeMap(g, 3, 1408, 2240, true) },
+    surv05: { about: 'as map04, Survivors level 5', slow: true, run: g => wholeMap(g, 4, 2560, 2560, true) },
+    map17: {
+        about: 'as map04, Hunter Valley', slow: true,
+        run: g => wholeMap(g, 16, 3200, 2880),
+    },
     map16: {
         about: 'as map04, the map of make_map.py', slow: true,
         run: g => wholeMap(g, 15, 3200, 2880),
     },
     oilbasin: {
         about: 'map of make_map.py without music files: every rig stands on oil, then back to the main menu', slow: true,
-        files: Object.fromEntries(['M', 'S'].flatMap(side => Array.from({ length: 25 }, (_, i) => [`MB_${side}${String(i + 1).padStart(2, '0')}.WAV`, '']))),
-        async run(g) {
-            await startKaos(g, false, 15);
-            await g.frames(120);
-            const rigless = g.log.filter(l => l.includes('has no oil'));
-            check(!rigless.length, rigless[0]);
-            await g.picture('level');
-            await leaveLevel(g);
-        },
+        files: noMusic, run: g => newMap(g, 15),
+    },
+    huntervalley: {
+        about: 'as oilbasin', slow: true,
+        files: noMusic, run: g => newMap(g, 16),
     },
     cliffs: {
         about: 'map of make_map.py: a soldier has to walk around a cliff', slow: true,
@@ -764,21 +837,10 @@ export default {
         },
     },
     computer: {
-        about: 'map of make_map.py: what the other sides do in the first minute', slow: true,
-        async run(g) {
-            const start = await startKaos(g, false, 15), count = s => Object.entries(s.units.reduce((n, u) => ({ ...n, [u.side]: (n[u.side] ?? 0) + 1 }), {})).map(e => e.join(':')).join(' ');
-            g.note(`sides ${count(start)}`);
-            for (let i = 0; i < 3; ++i) {
-                await new Promise(r => setTimeout(r, 18000));
-                const s = await g.state();
-                const old = new Map(start.units.map(u => [u.id, u]));
-                const moved = s.units.filter(u => u.side !== s.side && old.has(u.id) && Math.hypot(u.mapX - old.get(u.id).mapX, u.mapY - old.get(u.id).mapY) > 100).length;
-                const mine = start.units.find(u => u.side === start.side);
-                const nearest = Math.min(...s.units.filter(u => u.enemy).map(u => Math.hypot(u.mapX - mine.mapX, u.mapY - mine.mapY)));
-                g.note(`${count(s)}, moved ${moved}, nearest enemy ${nearest | 0}`);
-            }
-            await g.picture('end');
-        },
+        about: 'Oil Basin: what the other sides do in the first minute', slow: true, run: g => otherSides(g, 15),
+    },
+    computer17: {
+        about: 'as computer, Hunter Valley', slow: true, run: g => otherSides(g, 16),
     },
     map04: {
         about: 'the whole of mlti_04, with soldiers everywhere to see what covers them', slow: true,

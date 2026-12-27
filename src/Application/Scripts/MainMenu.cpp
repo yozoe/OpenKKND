@@ -122,7 +122,7 @@ static bool menu_clicked(int x, int y, int width, int height)
 }
 
 // Opens a list below a setting and waits for a choice. Returns current if it is closed without one.
-// preview gets the selected row whenever it changes, at the end the result.
+// preview gets the selected row whenever it changes, at the end the result. It can be null.
 static int choose_from_menu_list(Script *a1, const char *const *names, int count, int current, int x, int y, void (*preview)(int))
 {
     static const int WIDTH = 176, ROW = 16, MARGIN = 4, VISIBLE = 8, BAR = 8, THUMB = 40;
@@ -220,7 +220,7 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
         if (first != old_first)
             show_rows();
         place(bar, bar_image, row);
-        if (row != shown)
+        if (row != shown && preview)
             preview(row);
         shown = row;
 
@@ -239,7 +239,7 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
             done = !dragging && (below >= 0 || mx < left || mx >= left + WIDTH || my < top - MARGIN || my >= top + rows * ROW + MARGIN);
         }
     }
-    if (shown != current)
+    if (shown != current && preview)
         preview(current);
     for (RenderString *part : parts)
         if (part)
@@ -1507,9 +1507,20 @@ void script_main_menu_kaos_starting_cash(Script *a1)
         v1->field_18 = 0;
         v1->num_lines = 0;
         render_string_443D80(v1, _46E420_starting_cash[(char)_46E420_starting_cash_idx], 0);
-        while (!script_443780(a1, 2140, 1, 0))
+        // the button or the number next to it
+        while (!script_443780(a1, 2140, 1, 0) && !menu_clicked(426, 82, 170, 32))
             ;
-        LOBYTE_HEXRAYS(_46E420_starting_cash_idx) = (_46E420_starting_cash_idx + 1) & 7;
+        // the table has the two smallest amounts at its end, the list shows them first
+        static const int order[8] = { 6, 7, 0, 1, 2, 3, 4, 5 };
+        const char *amounts[8];
+        int row = 0;
+        for (int i = 0; i < 8; ++i)
+        {
+            amounts[i] = _46E420_starting_cash[order[i]];
+            if (order[i] == (char)_46E420_starting_cash_idx)
+                row = i;
+        }
+        LOBYTE_HEXRAYS(_46E420_starting_cash_idx) = order[choose_from_menu_list(a1, amounts, 8, row, 420, 115, nullptr)];
         if (netz_47C6C0_mapd_idx != 15)
             netz_44A2A0(64, (int)&_46E420_starting_cash_idx, 5);
     }
@@ -1559,12 +1570,10 @@ void script_main_menu_kaos_color(Script *a1)
                 render_menu_value(v1, player_colors[byte_47C654]);
                 if (netz_47C6C0_mapd_idx != 15)
                     break;
-                while (!script_443780(a1, 2056, 1, 2))
+                // the button or the name next to it
+                while (!script_443780(a1, 2056, 1, 0) && !menu_clicked(163, 125, 110, 32))
                     ;
-                v5 = __OFSUB__(byte_47C654 + 1, 15);
-                v4 = (char)(byte_47C654++ - 14) < 0;
-                if (!(v4 ^ v5))
-                    byte_47C654 = 0;
+                byte_47C654 = choose_from_menu_list(a1, player_colors, 15, byte_47C654, 160, 157, nullptr);
             }
             if (netz_47A834)
                 break;
@@ -1628,10 +1637,13 @@ void script_main_menu_kaos_color(Script *a1)
 
 
 //----- (00441050) --------------------------------------------------------
-// The 15 maps of the game and one more, if its file is there
+// The 15 maps of the game and those of art/prototype/make_map.py whose files are there
 static int kaos_map_count()
 {
-    return level_file_exists(30 + 15) ? 16 : 15;
+    int count = 15;
+    while (count < (int)(sizeof(off_46C358) / sizeof(off_46C358[0])) && level_file_exists(30 + count))
+        ++count;
+    return count;
 }
 
 void script_main_menu_kaos_map(Script *a1)
