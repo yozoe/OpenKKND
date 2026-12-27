@@ -93,6 +93,55 @@ async function build(g, row, unit, x, y) {
     await g.picture('finished');
 }
 
+// A derrick opens on the oil, a tanker drives between it and the power station: pictures of both stops
+async function tanker(g, evolved) {
+    const [derrick, truck, station] = evolved ? [22, 24, 49] : [21, 23, 48];
+    const start = await startKaos(g, evolved), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    const oil = evolved ? { x: 507, y: 405 } : { x: 494, y: 422 }, home = evolved ? { x: 250, y: 100 } : { x: 250, y: 400 };
+    await g.js(`Module._test_spawn(${station}, ${start.side}, ${left + home.x}, ${top + home.y})`);
+    await g.js(`Module._test_spawn(${derrick}, ${start.side}, ${left + oil.x - 90}, ${top + oil.y})`);
+    await g.frames(60);
+    await select(g, derrick);
+    await g.click(oil.x, oil.y);
+    await g.until('drill rig', s => !own(s, derrick).length, 40);
+    await g.until('power station', s => own(s, station).some(b => !b.building), 40);
+    if (!own(await g.state(), truck).length) await g.js(`Module._test_spawn(${truck}, ${start.side}, ${left + 330}, ${top + 440})`);
+    const stops = [];
+    for (let i = 0, still = 0, last; i < 220 && stops.length < 2; ++i) {
+        await g.frames(12);
+        const t = own(await g.state(), truck)[0];
+        still = last && t && t.x === last.x && t.y === last.y ? still + 1 : 0;
+        last = t;
+        if (still !== 3) continue;
+        const name = Math.hypot(t.x - oil.x, t.y - oil.y) < 90 ? 'rig' : 'station';
+        if (stops.includes(name)) continue;
+        stops.push(name);
+        g.note(`${name}: tanker at ${t.x}, ${t.y}`);
+        await g.picture(name);
+    }
+    await g.picture('end');
+    check(stops.length === 2, 'the tanker does not reach both stops');
+}
+
+// The first soldier of the menu leaves the new base: a picture every few frames, his legs have to move
+async function recruit(g, evolved) {
+    await startKaos(g, evolved);
+    if (!evolved) await move(g, UNIT.anacondaTank, -180, 60);
+    await deploy(g, evolved ? UNIT.clanhallWagon : UNIT.mobileOutpost, evolved ? UNIT.clanhall : UNIT.outpost);
+    const known = new Set((await g.state()).units.map(u => u.id));
+    await g.click(-15, 80);
+    await g.frames(70);
+    await g.click(-48, 80);
+    const fresh = s => s.units.filter(u => u.side === s.side && !known.has(u.id) && !u.building);
+    await g.until('a soldier', s => fresh(s).length, 60);
+    for (let i = 0; i < 8; ++i) {
+        const u = fresh(await g.state())[0];
+        g.note(`${u.x},${u.y}`);
+        await g.picture(`${i}`);
+        await g.frames(5);
+    }
+}
+
 async function leaveLevel(g) {
     await g.click(-15, 47);
     await g.until('menu opens', s => s.paused);
@@ -298,6 +347,46 @@ export default {
                 await g.picture(`${i}`);
             }
             g.note((await g.state()).units.filter(u => kinds.includes(u.unit)).map(u => `${u.unit}${u.building ? ' (being made)' : ''}`).join(', '));
+        },
+    },
+    tanker: {
+        about: 'a tanker at the drill rig and at the power station', slow: true,
+        run: g => tanker(g, false),
+    },
+    mutetanker: {
+        about: 'the same for the Evolved', slow: true,
+        run: g => tanker(g, true),
+    },
+    recruit: {
+        about: 'soldiers leave the outpost', slow: true,
+        run: g => recruit(g, false),
+    },
+    muterecruit: {
+        about: 'the same for the Evolved', slow: true,
+        run: g => recruit(g, true),
+    },
+    sidecar: {
+        about: 'Evolved bikes with sidecar of two sides: standing, on their way, fighting', slow: true,
+        async run(g) {
+            const bike = 29, start = await startKaos(g, true), other = start.units.find(u => u.side && u.enemy)?.side;
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const spawn = (side, x, y) => g.js(`Module._test_spawn(${bike}, ${side}, ${left + x}, ${top + y})`);
+            for (let i = 0; i < 3; ++i) await spawn(start.side, 90 + i * 60, 90);
+            await g.frames(40);
+            await g.picture('standing');
+            const u = await select(g, bike);
+            await g.click(u.x - 90, u.y + 100);
+            for (let i = 0; i < 4; ++i) {
+                await g.frames(14);
+                await g.picture(`moving-${i}`);
+            }
+            await g.frames(80);
+            for (let i = 0; i < 3; ++i) await spawn(other, 200, 60 + i * 50);
+            for (let i = 0; i < 3; ++i) {
+                await g.frames(25);
+                await g.picture(`fight-${i}`);
+            }
+            g.note(own(await g.state(), bike).map(u => `${u.x},${u.y}`).join(' ') + `; ${await g.fps()} fps`);
         },
     },
     battle: {

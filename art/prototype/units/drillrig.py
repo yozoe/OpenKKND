@@ -227,7 +227,8 @@ def build(stage):
             box(s*12,-11,1.4,19,52,2.8,blue)
             box(s*12,-28,3,12,13,1,edge)
             box(s*12,-36,2,18,1.2,1,iron)
-    group = hinge((0,-18,7),[-95,-69,-28,0][phase],'X')
+    # The building stands at 28 degrees, but tankers stop at 45 degrees: the ramp turns by the rest while it folds down.
+    group = hinge((0,-18,7),-[0,6,12,17][phase],'Z') @ hinge((0,-18,7),[-95,-69,-28,0][phase],'X')
     for s in (-1,1):
         rod((s*7,-17,8),(s*7,-26,2),1.45,iron)
         rod((s*7,-17,8.5),(s*7,-26,2.5),.91,silver)

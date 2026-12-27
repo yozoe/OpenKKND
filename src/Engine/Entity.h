@@ -271,6 +271,7 @@ void entity_load_attack_mobd(Entity *entity);
 void entity_load_attack_mobd(Entity *entity, int idx);
 void entity_load_move_mobd(Entity *entity);
 void entity_load_move_mobd(Entity *entity, int idx);
+void entity_continue_move_mobd(Entity *entity, int idx);
 void entity_load_idle_mobd(Entity *entity);
 void entity_load_idle_mobd(Entity *entity, int idx);
 void entity_load_mobd_4(Entity *entity);

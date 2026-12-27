@@ -55,11 +55,12 @@ def biker(gun,bob):
     pipe((0,y,z+.25),(0,y,z+1),2.7,leather)
     # Rounded hide hump, with a scalloped trailing hem and stitched seam.
     w=4.35 if gun else 3.95
-    oval((0,sy+1,sz-.45),(w,3.68,3.91 if gun else 4.47),blue)
-    pipe((0,y,z+.7),(0,sy+.8,sz),[3.03,w-.3],blue)
+    vest=blue if gun else (.115,.066,.038)    # two blue backs would look like one body
+    oval((0,sy+1,sz-.45),(w,3.68,3.91 if gun else 4.47),vest)
+    pipe((0,y,z+.7),(0,sy+.8,sz),[3.03,w-.3],vest)
     for i in range(-2,3):
         pipe((1.33*i,sy+3.3,sz-.4),(1.24*i,y+2.81-.28*abs(i),z+.18+.61*(i%2)),
-             [1.23,.09],blue if i%2 else (.023,.189,.66))
+             [1.23,.09],vest if i%2 else tuple(.75*c for c in vest))
     for i in range(3):
         a=.35+i*.33
         h=3.91 if gun else 4.47
@@ -89,13 +90,14 @@ def biker(gun,bob):
             for depth,rad,col in [(1.82,r,black),(2.27,r*.83,iron),(2.47,r*.62,(.8,.29,.018))]:
                 oval((x,hy-depth,eye),(rad,.31,rad),col)
     for s in (-1,1):
-        knee=(s*3.25,.85,6.3) if gun else (s*3.84,-1.42,10+bob)
-        foot=(s*3.76,1.9,2.32) if gun else (s*3.65,.13,5.48)
-        pipe((s*1.65,y,z),knee,[2.02,1.45],leather)
-        oval(knee,(1.31,1.37,1.42),skin)
-        pipe(knee,foot,[1.22,1],skin)
-        pipe(foot,np.array(foot)*.47+np.array(knee)*.53,1.26,black)
-        oval(np.add(foot,(0,-.66,-.19)),(1.29,2.02,1.02),black)
+        if not gun:    # the sidecar hides the gunner's legs
+            knee=(s*3.84,-1.42,10+bob)
+            foot=(s*3.65,.13,5.48)
+            pipe((s*1.65,y,z),knee,[2.02,1.45],leather)
+            oval(knee,(1.31,1.37,1.42),skin)
+            pipe(knee,foot,[1.22,1],skin)
+            pipe(foot,np.array(foot)*.47+np.array(knee)*.53,1.26,black)
+            oval(np.add(foot,(0,-.66,-.19)),(1.29,2.02,1.02),black)
         big=gun and s==1
         shoulder=(s*3.82,sy-.4,sz+(.56 if big else -.49))
         elbow=(s*(5.13 if big else 4.84),-.52,13.51) if gun else (s*5.98,.44,12.13+bob)
@@ -112,21 +114,18 @@ def biker(gun,bob):
                 pipe((x,shoulder[1]+dy,shoulder[2]+dz),
                      (x+.86,shoulder[1]+dy+.81,shoulder[2]+dz+1.19),[.98,.19],bone,6)
         else:
-            oval((s*3.76,sy-.17,sz+.36),(1.33,1.78,1.09),blue)
+            oval((s*3.76,sy-.17,sz+.36),(1.33,1.78,1.09),vest)
         wrist=np.subtract(elbow,hand)
         for lo,hi,width,col in [(.14,.39,1,leather),(.23,.29,1.06,iron)]:
             pipe(hand+lo*wrist,hand+hi*wrist,width*(1.61 if big else 1.03),col)
         oval(hand,(1.21,1.08,1.03),skin)
 
+LOWER=3    # the gunner stands this much below the socket, inside the sidecar
+
 def gunner():
-    disc(0,0,0,1.31,5.89,iron)
-    disc(0,0,.32,.54,5.94,steel)
-    disc(0,0,1.29,.24,4.85,leather)
-    for a in np.arange(12)*math.pi/6:
-        disc(5.3*math.cos(a),5.3*math.sin(a),1.27,.31,.31,rust if a<2 else steel)
-    disc(0,-2.59,1.45,11,1.17,iron)
-    for z in (1.6,2.45,8.5,11):
-        disc(0,-2.59,z,.53,1.58,steel)
+    # Only what looks out of the sidecar: this layer is always in front of the driver.
+    disc(0,-2.59,9,3.45,1.17,iron)
+    disc(0,-2.59,11,.53,1.58,steel)
     box((0,-4.72,13.25),(1.64,3.17,1.5),steel)
     box((0,-4.52,14.84),(1.29,2.5,.27),iron)
     pipe((0,-7,13.31),(0,-13.55,13.31),.94,steel)
@@ -148,7 +147,7 @@ def bike(f,mount):
     bob=.42*f
     box((0,1,5.9),(2.51,4.1,2.64),black)
     oval((0,-2.56,10.47+bob),(2.74,4.18,1.84),iron)
-    oval((0,-2.68,11.52+bob),(1.93,3,.97),denim)
+    oval((0,-2.68,11.52+bob),(2.2,3.4,1.1),blue)
     oval((0,4,9+bob),(3.14,3.05,1.14),leather)
     for s in (-1,1):
         x=s*1.66
@@ -171,8 +170,16 @@ def bike(f,mount):
         box((x,0,4),( .36,1.79,1.18),rust)
         box((x+.53,.7,5.12),(.54,.67,.08),steel)
     x,y,z=mount
-    pipe((x,0,4),(x,y,z-.41),1.69,iron)
-    disc(x,y,z-.65,.65,3.42,leather)
+    # The sidecar: a tub around the gunner, part of the bike, so that the driver can hide it.
+    top=z-LOWER+9.4
+    pipe((x,0,4),(x,y,3.4),1.69,iron)
+    pipe((x,y,2.6),(x,y,top),[4.1,5.1],iron,32)
+    pipe((x,y,top-4.3),(x,y,top-1.1),[4.84,5.2],blue,32)
+    for h in (2.7,top-4.7,top-.8):
+        disc(x,y,h,.55,4.35 if h<3 else 5.3,rust if h<3 else steel)
+    disc(x,y,top-.1,.2,4.5,black)
+    for a in np.arange(12)*math.pi/6:
+        oval((x+5.25*math.cos(a),y+5.25*math.sin(a),top-2.6),(.33,.33,.33),steel)
     for s in (-1,1):
         oval((s*1.23,-3.7,12.04+bob),(.48,.82,.14),rust)
         oval((s*1.37,-3.33,12.12+bob),(.36,.49,.1),steel)
@@ -186,6 +193,7 @@ def build(row,mount=None):
     else: bike(row,mount)
     shift=0 if row==2 else -5.55
     W=Matrix.Scale(PX,4) @ Matrix.Translation((shift,0,0))
+    if row==2: W=W @ Matrix.Translation((0,0,-LOWER))
     soft.out('hide',W,.64,.08)
     hard.out('metal',W,.55,.25,False,.024)
 

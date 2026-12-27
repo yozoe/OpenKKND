@@ -123,6 +123,27 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
   menu picture, a missing HD map, units that move while the menu is open and a crash during construction were all found.
 - Ideas for later: fights and explosions, saving and loading, every map once, towers.
 
+### Tankers at the drill rig
+
+- The ramp of the Survivors' drill rig pointed 17 degrees too far down, so a tanker stood askew on it. Tankers always stop at 45 degrees (down left);
+  the ramp does now too. The other three stops (Evolved rig, both power stations) were right. Seen in the browser with `tanker` and `mutetanker` of the test.
+- Windows: pending. Let a tanker load at the rig: it stands straight on the ramp.
+
+### Soldiers walk out of the base
+
+- New soldiers glided out of the base without moving their legs, with the original art too. Not a fault of the HD packs: an earlier refactoring of the
+  engine had replaced `sprite_4273B0_load_mobd_item_sound()`, which keeps the step when the direction changes, by one that begins the walk again in every tick.
+- Six places in `Infantry.cpp` were affected (leaving a base or a repair bay, approaching a target or a building). They use `entity_continue_move_mobd()` now.
+- Seen in the browser with `recruit` and `muterecruit`, both sides. The other four places were not looked at one by one.
+- Windows: pending. Make a rifleman and a berserker: their legs move all the way out of the building.
+
+### Bike & Sidecar, version 3
+
+- Driver and gunner looked stacked: two blue backs, and the gunner stood on a plate in the air. The gunner is in a tub now that belongs to the bike,
+  and the driver wears a brown vest. The gunner's layer is always drawn in front, so it holds only what looks out of the tub.
+- Seen in the browser (`sidecar`): standing, moving, firing, a second team colour, 62 fps. The older check picture is `check-v2.jpg`.
+- Windows: pending. Drive one around in a circle and let it fight: gunner and tub stay together in every direction.
+
 ### Explosions, effects, last buildings
 
 - New packs: `explosions`, `effects` (muzzle flashes, flames, craters, oil, lightning), `debris`, `hut`, `tech_bunker`. All 21 buildings are made.

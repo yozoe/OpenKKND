@@ -2686,7 +2686,7 @@ void entity_mode_move_to_target_416790(Entity *a1)
     v1->field_124 = v21;
     if (v1->IsInfantry())
     {
-        entity_load_move_mobd(v1, v18);
+        entity_continue_move_mobd(v1, v18);
         goto LABEL_37;
     }
     v28 = v1->sprite;
@@ -2875,7 +2875,7 @@ void entity_mode_417100(Entity *a1)
 {
     if (abs(a1->sprite->x - a1->sprite_x) >= 1792 || abs(a1->sprite->y - a1->sprite_y) >= 1792)
     {
-        entity_load_move_mobd(
+        entity_continue_move_mobd(
             a1,
             _42D560_get_mobd_lookup_id_rotation(
                 a1->sprite_x - a1->sprite->x,
@@ -2956,7 +2956,7 @@ void entity_mode_417360_infantry(Entity *a1)
     {
         v16 = _42D560_get_mobd_lookup_id_rotation(v3 - v4, v1->sprite_y - v2->y);
         v17 = v1->stats;
-        entity_load_move_mobd(v1, v16);
+        entity_continue_move_mobd(v1, v16);
         v1->sprite->x_speed = v1->stats->speed * _4731A8_speeds[__47CFC4_mobd_lookup_speeds[v16 + 1]] >> 6;
         v1->sprite->y_speed = -entity_get_mobd_speed_y(v1);
     }
@@ -3437,7 +3437,7 @@ void entity_mode_417BD0(Entity *a1)
                         v1->mode_turn_return = entity_mode_417BD0;
                         return;
                     }
-                    entity_load_move_mobd(v1, v13);
+                    entity_continue_move_mobd(v1, v13);
                 }
             }
         }
@@ -4126,7 +4126,7 @@ void entity_mode_418B30(Entity *a1)
     if (v7 >= 512 || ((v8 = v1->sprite_y, v4->y - v8 <= 0) ? (v9 = v8 - v4->y) : (v9 = v4->y - v8), v9 >= 512))
     {
         v18 = _42D560_get_mobd_lookup_id_rotation(v5 - v6, v1->sprite_y - v4->y);
-        entity_load_move_mobd(v1, v18);
+        entity_continue_move_mobd(v1, v18);
         v1->sprite->x_speed = v1->stats->speed * _4731A8_speeds[__47CFC4_mobd_lookup_speeds[v18 + 1]] >> 6;
         v1->sprite->y_speed = -entity_get_mobd_speed_y(v1);
         return;
@@ -4209,7 +4209,7 @@ void entity_mode_418D20(Entity *a1)
         {
             v11 = _42D560_get_mobd_lookup_id_rotation(v5 - v6, v1->sprite_y - v4->y);
             v12 = v1->stats;
-            entity_load_move_mobd(v1, v11);
+            entity_continue_move_mobd(v1, v11);
             v1->sprite->x_speed = v1->stats->speed * _4731A8_speeds[__47CFC4_mobd_lookup_speeds[v11 + 1]] >> 6;
             v1->sprite->y_speed = -entity_get_mobd_speed_y(v1);
             return;

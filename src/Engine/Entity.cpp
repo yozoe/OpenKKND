@@ -157,6 +157,34 @@ void entity_load_move_mobd(Entity *entity)
     }
 }
 
+// For someone who is on his way already: the same step in another direction. entity_load_move_mobd() begins with the first
+// step, so with it in every tick he would glide. The original game uses sprite_4273B0_load_mobd_item_sound() here.
+void entity_continue_move_mobd(Entity *entity, int idx)
+{
+    Sprite *sprite = entity->sprite;
+    DataMobdItem_stru0 **before = sprite->_inside_mobd_item;
+    int step = before && sprite->_inside_mobd_item_2 ? sprite->_inside_mobd_item_2 - before : 0;
+    int offset = entity->stats->mobd_lookup_offset_move;
+    entity->SetCurrentAnimFrame(idx);
+    if (offset == -1)
+        return;
+
+    auto frames = *(DataMobdItem_stru0 ***)(
+        (char *)&currently_running_lvl_mobd[sprite->mobd_id].items->_ + offset + 4 * _47D3C4_entity_mobd_lookup_ids[idx + 1]
+        );
+    if (step > 0 && frames == before)
+        return;
+    for (int i = 1; frames && i <= step; ++i)    // the first entry is the speed, 0 or -1 the end
+    {
+        if (!frames[i] || frames[i] == (DataMobdItem_stru0 *)-1)
+            step = 0;
+    }
+    if (frames && step > 0)
+        sprite_4273B0_load_mobd_item_sound(sprite, offset, _47D3C4_entity_mobd_lookup_ids[idx + 1]);
+    else
+        entity_load_move_mobd(entity);
+}
+
 void entity_load_attack_mobd(Entity *entity)
 {
     if (entity->stats->mobd_lookup_offset_attack != -1)

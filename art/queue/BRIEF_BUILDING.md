@@ -64,3 +64,6 @@ x and y in ORIGINAL pixels from the point where the game places the sprite (the 
 negative); stage counted from 0 in the order in which the construction pictures appear. Compute the places by projecting points of the
 model, never by hand. You may write this file in addition to those listed above. Draw small coloured crosses at these places in the
 construction stages of `check.jpg`.
+
+If vehicles stop at the building (ramp, pad), compare the direction and the end of that part with the original, enlarged: a vehicle stands on it in a
+fixed direction, tankers at 45 degrees down left.
