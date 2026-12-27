@@ -17,7 +17,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 
 ### Known gaps
 
-- Windows and Linux builds have not been compiled since these changes. The checks to run on Windows are below.
+- Windows x86 has two open crashes. See [Oil Basin on Windows](#oil-basin-on-windows). Linux remains unverified.
 - Death animations, explosions, wrecks and buildings still use the original art.
 - The rifleman has 5 idle directions, like the original, so he faces due east or west when standing diagonally.
 - In other team colours, the rifleman's trousers stay greyish.
@@ -57,6 +57,48 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 - More maps
 
 Not planned: a Mac version. The browser build is enough to play and check the art.
+
+## 2026-12-27
+
+### Oil Basin on Windows
+
+**Open.** In Kaos Mode, choose Oil Basin (中央油田) at the bottom of the map list and press Start.
+The Windows game crashed while initialising level 45 (`bin/LEVELS/640/MLTI_16.LVL`).
+
+Tested `653389a` with the Windows x86 executable built from `5d06599` (MinGW, `-m32 -O2 -DNDEBUG`, SDL 2.32.10).
+The two revisions have identical engine source and HD packs. The later commit added the level file.
+The initial report was in full screen. GDB reproduced the crash in an 800×600 window with HD enabled.
+
+**Startup crash.** GDB stopped on `SIGSEGV` in `script_list_update → UNIT_Handler_DrillRig → Entity::ExecMode →
+entity_mode_408260_drillrig`. In [kknd.cpp](src/kknd.cpp#L3136-L3138), `oilspot_list_407040_find_by_coordinates`
+found no visible deposit on the rig's tile. The next instruction wrote the rig pointer to offset 16 of a null
+deposit (`EAX = 0`).
+
+The generator in [make_map.py](art/prototype/make_map.py) places rigs and oil independently. The earlier search
+in `oilspot_list_407090_find_by_sprite_coordinates` only considers deposits with Manhattan distance strictly
+below 81,920 internal units (320 pixels). The table compares the stored CPLC positions of rigs (96 and 129)
+and their nearest deposits (123), before the engine snaps sprites to tiles.
+
+| Level | Rigs | Deposits | Nearest oil, pixels | Rigs outside search range |
+|---|---:|---:|---:|---:|
+| Source map `MLTI_14.LVL` | 12 | 29 | 2–28 | 0 |
+| Oil Basin at `653389a` | 12 | 29 | 192–565 | 7 |
+| Local diagnostic copy | 12 | 29 | 0 | 0 |
+
+**Separate crash on leaving the level.** In a local copy, two outer deposits per base were moved onto the
+12 preplaced rigs. All 11 central deposits stayed in place. This run reached gameplay, then GDB caught a
+second `SIGSEGV` in `on_level_finished → sound_free_sounds → sound_cleanup`
+([Sound.cpp](src/Sound.cpp#L1300)). The cause of this second crash is unknown. The test used empty music and
+video placeholders. No level or executable changes are included in this report.
+
+**Next checks**
+
+- Pair each preplaced rig with a unique deposit when generating the map. Validate the pairs after tile snapping.
+  Handle a missing deposit safely in the engine before writing through the pointer.
+- On Windows x86 and macOS WebAssembly, check both factions and all six starts. Confirm that tankers collect
+  and deliver oil, units navigate around cliffs and the game returns to the menu. Repeat without HD packs.
+- Test leaving another Kaos map with the same audio setup to narrow down the cleanup failure.
+  The full playthrough and cross-platform checks remain pending.
 
 ## 2026-12-26
 
@@ -158,8 +200,8 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
   table, which was a spare copy of `MLTI_10`. The file is in Git like the levels of the game (`git add -f`, as `bin/` is ignored).
   Without it the list shows the 15 maps of the game.
   Seen in the browser: whole map without seams, 62 fps; a soldier walks around a cliff; the other sides build and move during the first minute.
-  Not checked: a whole game to the end, playing it as the Evolved. Kaos Mode has no saved games. Windows: pending, choose the map
-  at the end of the list, start, walk around a cliff; then again without the file.
+  A full game and the Evolved side remain untested. Kaos Mode has no saved games. See the
+  [Windows crash report](#oil-basin-on-windows). The 15-map fallback without the file still needs a Windows check.
 - A saved game of a level that is not installed is refused, the list stays open; before, the game ended. Checked in the browser, together with
   saving and loading in Survivors level 1. Windows: pending, save and load once in Survivors level 1.
 - The list of maps shows 8 rows and scrolls: wheel, arrow keys, or the bar at its right. With 16 rows it nearly left the screen. Checked in the browser
