@@ -1,0 +1,2 @@
+Make an orthographic modeling sheet of the exact supplied miniature. Four equally scaled isolated views in a 2x2 layout on plain light gray, no text or lines, even light. Front elevation, right side elevation, rear elevation, straight down top plan. Square animal bone palisade, four equal tall dark tree posts with bleached animal skulls and lashings, stitched cobalt blue ribbed arched shelter centered on front fence opening and extending halfway into yard. No hive, no props.
+References: gameview.png

@@ -1,0 +1,692 @@
+[mission 0]
+THE NEXT GENERATION
+The surface is currently owned by the
+mutants.   To start reclaiming the land,
+we must destroy all mutants in the
+surrounding area.
+
+[mission 1]
+    BUILD AN OUTPOST
+Protect the Outpost and build a Power
+Station.  Don't let any buildings fall.
+Establish a drill site with the Oil
+Derrick, and use the Power Station's
+tanker to collect at least 5000
+Resource Units.
+
+[mission 2]
+WITHSTAND THE RAIDING PARTY
+Recently built camp is targetted for
+enemy attack.  Protect all buildings,
+don't let any fall.
+
+[mission 3]
+    RESCUE THE SCOUT
+A scout has gone missing while
+mapping the area.  Locate him and
+bring him home, alive.
+
+[mission 4]
+        TOLL GATE
+A mutant base has been discovered on
+a ruined highway north of a ruined
+city.   The base protects a supply
+route along the road.  Set up a base
+to rupture the supply line, then
+destroy all mutants and their base.
+
+[mission 5]
+EXTERMINATE THE VILLAGE
+A Survivor force has drawn mutants
+away from their camp.  They will not be
+gone long. While they are away, get
+into their camp, destroy their 4 oil
+rigs and the surrounding buildings,
+then return to where you started.
+
+[mission 6]
+PROTECT THE CONVOY
+A convoy of six Survivor vehicles is
+making its way to another Survivor
+camp.   Protect them as they travel,
+and ensure that at least four of the
+six arrive at the other camp intact.
+
+[mission 7]
+   BACK TO THE BEACH
+Take the beach in the name of the
+Survivors.  Establish a base there,
+build it up, then destroy all mutants
+in the area.
+
+[mission 8]
+RESCUE THE COMMANDER
+A Survivor Commander has been
+captured and his regiment destroyed.
+We believe he's been taken to the
+mutant camp he was trying to destroy.
+Locate the camp, rescue the Commander,
+then destroy the camp entirely.
+Ensure his safety.
+
+[mission 9]
+     OCCUPATION FORCE
+The mutants have set up a stronghold in
+the H7 Hills.  The area is limited in 
+resources.  Secure the oil sites and
+break up the mutant supply lines, then
+destroy their stronghold.
+
+[mission 10]
+    GIVE ME LIBERTY
+A rich oil deposit has been discovered
+near the fallen city of Mareindad.
+Build up your forces and destroy
+all mutants and mutant buildings.
+
+[mission 11]
+   SURGICAL STRIKE
+The mutant chieftain is preparing to
+share his battle plans with the mutant
+warlords.  Kill the chieftain before
+the other leaders get there, and keep
+a low profile.
+
+[mission 12]
+   HOLD THE BRIDGE
+The mutants are headed over the
+bridges.  Prevent the mutants from
+crossing either bridge, kill any who
+make it through.  Then push forward
+and kill all remaining mutants in the
+area.
+
+[mission 13]
+   THE ROUT/RETREAT
+The mutants are spearheading their
+forces and headed towards our main
+bunker.  Hold off the mutants for half
+an hour from our left flank while we
+withdraw all forces to protect the
+bunker.
+
+[mission 14]
+      BESIEGED
+The mutants have our main bunker
+under siege, but have left their own
+bases virtually undefended.  Protect
+the base as you work your way through
+the enemy.  Then push through them and
+destroy their base.
+
+[mission 15]
+  RETURN OF THE SLUGS
+The Chieftain has a feeling the
+Symmetrics are actually alive and some
+may have broken through to the surface.
+Hunt them down and kill them.
+
+[mission 16]
+       REPEL THEM!
+The Symmetrics are congregating near
+one of our villages.  They are trying
+to establish themselves on the surface.
+Stop them.
+
+[mission 17]
+       BUBBLIN' CRUDE
+Our Mekaniks have reconstructed a rig.
+Take a mobile derrick to the hills and
+set it up over an Earth Blood deposit.
+Create a Power Station, and use its
+tanker to transport the Earth Blood.
+Clear all Symmetrics from the area.
+
+[mission 18]
+    RAID THE FORT
+Our raids have left a Symmetric
+supply post very much under-defended.
+Take a party and some Monster Trucks
+and steal their abandoned tankers.
+Escape west with at least two
+tankers.
+
+[mission 19]
+       AMBUSH
+A Symmetric attack party heads for
+the village of Granbretan.  We have
+lost contact with our original ambush
+party near the southern bridge.
+Regain contact with our ambush
+party, band together and prevent all
+Symmetrics from crossing the bridges.
+
+[mission 20]
+       SIEGE
+One of our camps has come under
+siege.  We are cut off from our
+supply of Earth Blood.  Clear a safe
+path through the Symmetrics for our
+Earth Blood, then wipe out all
+Symmetrics and their camp.
+
+[mission 21]
+  RELEASE THE PRISIONERS
+The Symmetrics have raided another
+village, taking our people to their
+nests.  Rescue the innocents, enlist
+their help, then destroy the Symmetric
+camp.
+
+[mission 22]
+  SMASH THE CONVOY
+A Symmetric convoy are protected and
+moving north.  We suspect they're
+heading for a Symmetric camp.  Stop
+them from getting anywhere near it.
+
+[mission 23]
+FIGHT FOR TERRITORY
+A leader of the Evolved is in trouble.
+His battle with a Symmetric base goes
+poorly, and his base will soon fall.
+Repair his base, then destroy the
+Symmetric base entirely.
+
+[mission 24]
+  CLOSE ENCOUNTERS
+The Symmetrics are headed towards
+one of our forbidden sites.  Find
+out if the Symmetrics have located
+old technology.  Whether they have
+or not, destroy them all.
+
+[mission 25]
+IT'S THE END OF THE WORLD
+The Symmetrics have a rich source of
+war materials, which we need. 
+Establish a base for the Evolved, take
+over or destroy their stealing of the
+Earth Blood, and eradicate them.
+
+[mission 26]
+  THE BIG ATTACK
+We have been blessed with fruitful
+breeding grounds.  Prevent a Symmetric
+war party from destroying what we have
+made, then destroy the Symmetrics
+themselves.
+
+[mission 27]
+BATTLE FOR THE ISLANDS
+We want to take the area around the
+Southern Barl river delta.  Take the
+ruined highway to the nearby Evolved
+camp. Build up your forces, then remove
+all Symmetrics from the area.
+
+[mission 28]
+  THE FINAL ASSAULT
+Six of our Warlords head to the hills
+to meet with our Chieftain and discuss
+the final battle.  The Symmetrics will
+try to break up the meeting.  Protect
+all seven leaders from Symmetric
+attack.
+
+[mission 29]
+    COUNTER ATTACK
+The Symmetrics have been forced back
+to their main base. Destroy them,
+destroy their base, and win the war
+for the surface.
+
+[added 0]
+FRESH MEAT
+Though it makes me shiver to my soul,
+I sense that the Symmetrics have made
+their presence felt near one of our
+camps.
+Clear their sorry, Symmetric selves
+from the land.
+
+[added 1]
+THE AMEOBA
+Our prosperous war camp is coming under
+threat - the Symmetrics are gathering
+their forces, and we fear the results.
+Our big camp, though prosperous, is too
+distant from the enemy, so you must set
+up another camp and deal with the enemy
+in close quarters.
+
+[added 2]
+THE GAUNTLET
+We have the Symmetrics backed into a
+defended valley.  They are cringing and
+will soon beg for mercy.  We need you
+to enter the valley through its only
+entrance and show the enemy none of
+this mercy.  Let them taste what a
+second Scourge would be like.
+
+[added 3]
+STAND AND FIGHT
+We keep weeding out the foul Symmetrics
+and, just like weeds, they keep
+returning.  This time they pester one
+of our camps like pests.
+Exterminate them.
+
+[added 4]
+THE PROPHECY
+I feel a disturbance in the... well,
+just a disturbance.  I fear that an
+enormous attack from the Symmetrics is
+in the making.  I cannot be sure.
+I feel that you should build up
+defenses that can withstand just such
+an attack, should it eventuate.
+
+[added 5]
+TRAITORS
+Alas, one of our Chieftains has fallen
+ill to the Scourge sickness.  His mind
+betrays him as it betrays us - he has
+made a pact with the Symmetrics!  His
+loyal clan follows him, and the two
+groups now fight as one.  He must be
+brought into alignment with his spirit
+once again.
+
+[added 6]
+THE PURSUIT
+We are a peaceful people.  All we wish
+is to set up our homes and help prevent
+the Earth from further damage.  But the
+Symmetrics won't let us.  Even now,
+they pursue and harass a convoy which
+only wants to set up a war camp.  Use
+our head start to complete the camp's
+set-up, then annihilate the enemy.
+
+[added 7]
+HIVE MIND
+The enemy is falling to its
+claustrophobic nature - they have set
+up their supply lines in a valley.
+It's time to attack from the heavens
+- use our glorious Thunder Wasps to
+accomplish this task.
+
+[added 8]
+BOMBARDMENT
+The creatures stir.  They hear sounds
+on the horizon, and I fear it is the
+Symmetric's own heavenly attack - the
+metal birds.  Or it could be a Wilbur
+Bomber Air Strike.  Whatever it is,
+prepare for it, survive it, then hunt
+down the enemy and destroy them for
+daring to use our skies for themselves.
+
+[added 9]
+HAND OF GOD
+As we speak, our glorious warriors and
+beasts surround a Symmetric base.  Our
+animals grow excited at the smell of
+soiled uniforms.  Using all of our
+forces, tighten your grip on the base
+and crush it, destroying everything.
+
+[added 10]
+SQUISH
+An unsightly Freaker village has sprung
+up near one of our pristine, high-tech
+encampments.  Even if it's just for the
+pure aesthetics of it all, go in there
+and take out the garbage.
+
+[added 11]
+COUNTER-ATTACK
+Those mutants failed at their ambush,
+and we want them to fail even more.
+We've traced them back to their pitiful
+camp.  You know what to do.
+
+[added 12]
+DISTRESS
+Our people in Communications have
+picked up a distress signal.
+The signal is coming from a bunker
+in the badlands.  I don't know
+exactly what some of our highest
+ranking leaders were doing in the
+badlands in the first place, but that's
+where you have to go to rescue them.
+
+[added 13]
+TRICKLE FEED
+What's happened is some joker changed
+everyone's watches, so instead of
+having a big force to trash a Freak
+camp, you've initially only got a
+little force.  Over the course of the
+mission, your reinforcements will
+trickle in as their watches catch up -
+hopefully, you won't be dead by then.
+
+[added 14]
+S.O.S.
+We've got a small base, and generally
+size doesn't count.  But not this time.
+This time, we've got a small base, the
+Freaks have got a large one, and we're
+in trouble.  Your mission is to hold off
+those freaky little dung people.
+Reinforcements are on the way from a
+Survivor camp 15 minutes away.
+
+[added 15]
+BUG HUNT
+We've lost communications with an
+isolated base, Commander, and we want
+you to deal with it.  Fix what
+needs to be fixed and deal with
+whatever needs to be dealt with.
+
+[added 16]
+THE INFILTRATOR
+The enemy know we're here, and they're
+going to expect a big, crushing attack
+which could easily wipe them off this
+part of our world.  But we're not going
+to play their little game.  We're going
+to send one single sniper with one gun
+and no armour to clear the whole damn
+area. That'll show 'em.
+
+[added 17]
+JAIL BREAK
+It's rescue time again, Commander.  One
+of our patrols was captured by a mutant
+ambush.  There's no telling how long
+it'll be before the Freaks start
+performing some crazy death ceremony or
+other.  We want you to get in there and
+rescue the captured patrol.
+
+[added 18]
+WAGONS HO
+Those filthy Freaks have taken to the
+high ground and they're stinking up all
+the valleys around them.  And they're
+killing people, which is a bad thing as
+well.  Hold your nose while you hunt
+them down and kill them.
+
+[added 19]
+TAG TEAM
+One of our little bases is under
+constant attack.  The base is in a
+tight position and it can't be expanded
+enough to eradicate those Freaks.  Take
+a Mobile Outpost and set it up
+somewhere spacious, then build up your
+army. Join forces with the original
+little camp and squash the Freaks.
+
+[scroll 0]
+%FRESH MEAT
+~Though it makes me shiver to my
+soul, I sense that the Symmetrics
+have made their presence felt near
+one of our camps.
+~Their vile buildings taint our
+sweeping view of the landscape and
+would lower property values if such
+things still existed.
+~Clear their sorry, Symmetric selves
+from the land.
+
+[scroll 1]
+%THE AMOEBA
+~Our prosperous war camp is coming
+under threat -- the Symmetrics are
+gathering their forces, and we fear
+the results.
+~Our big camp, though prosperous, is
+too distant from the enemy, so you
+must set up another camp and deal
+with the enemy in close quarters.
+
+[scroll 2]
+%THE GAUNTLET
+~We have the Symmetrics backed into
+a defended valley.
+~They are cringing and will soon beg
+for mercy.
+~We need you to enter the valley
+through its only entrance and show
+the enemy none of this mercy.
+~Let them taste what a second Scourge
+would be like.
+
+[scroll 3]
+%STAND AND FIGHT
+~We keep weeding out the foul
+Symmetrics and, just like weeds,
+they keep returning.
+~This time they pester one of our
+camps like pests.
+~Exterminate them.
+
+[scroll 4]
+%THE PROPHECY
+~I feel a disturbance in the ... well,
+just a disturbance.
+~I fear that an enormous attack from
+the Symmetrics is in the making.
+I cannot be sure.
+~I feel that you should build up
+defenses that can withstand just
+such an attack, should it eventuate.
+
+[scroll 5]
+%TRAITORS
+~Alas, one of our Chieftains has
+fallen ill to the Scourge sickness.
+His mind betrays him as it betrays
+us -- he has made a pact with the
+Symmetrics!
+~His loyal clan follows him, and the
+two groups now fight as one.
+~He must be brought into alignment
+with his spirit once again.
+~So kill him.
+~That should do it.
+
+[scroll 6]
+%THE PURSUIT
+~We are a peaceful people.
+All we wish is to set up our homes
+and help prevent the Earth from
+further damage.
+~But the Symmetrics won't let us.
+Even now, they pursue and harass a
+convoy which only wants to set up a
+war camp.
+~Use our head start to complete the
+camp's set-up, then, with much love,
+annihilate the enemy.
+
+[scroll 7]
+%HIVE MIND
+~The enemy is falling to its
+claustrophobic nature -- they have
+set up their supply lines in a
+valley.
+~It's time to attack from the
+heavens -- use our glorious
+Thunder Wasps to accomplish
+this task.
+
+[scroll 8]
+%BOMBARDMENT
+~The creatures stir.
+They hear sounds on the horizon,
+and I fear it is the Symmetric's own
+heavenly attack -- the metal birds.
+Or it could be a Wilbur Bomber Air
+Strike.
+~Whatever it is, prepare for it,
+survive it, then hunt down the enemy
+and destroy them for daring to use
+our skies for themselves.
+
+[scroll 9]
+%HAND OF GOD
+~As we speak, our glorious warriors
+and beasts surround a Symmetric base.
+Our animals grow excited at the smell
+of soiled uniforms.
+~Using all of our forces, tighten your
+grip on the base and crush it,
+destroying everything.
+
+[scroll 10]
+%SQUISH
+~An unsightly Freaker village has
+sprung up near one of our pristine,
+high-tech encampments. Even if it's
+just for the pure aesthetics of it
+all, go in there and take out the
+garbage.
+
+[scroll 11]
+%COUNTER - ATTACK
+~Those mutants failed at their ambush,
+and we want them to fail even more.
+We've traced them back to their
+pitiful camp.
+You know what to do.
+
+[scroll 12]
+%DISTRESS
+~Our people in Communications have
+picked up a distress signal.
+Sure, it could be an old-world mobile
+phone with really good batteries, but
+we'd best be sure.
+~The signal is coming from a bunker in
+the badlands.
+~I don't know exactly what some of our
+highest ranking leaders were doing in
+the badlands in the first place, but
+that's where you have to go to rescue
+them.
+~And if it is just a mobile phone,
+bring it back.
+~I feel so common without one. 
+
+[scroll 13]
+%TRICKLE FEED
+~Well, Commander, what we've got here
+is a SNAFU, and don't say
+'Gesundheit' -- I really tire of
+that gag.
+~What's happened is some joker
+changed everyone's watches, so
+instead of having a big force to
+trash a Freak camp, you've initially
+only got a little force.
+~Over the course of the mission, your
+reinforcements will trickle in as
+their watches catch up -- hopefully,
+you won't be dead by then.
+
+[scroll 14]
+%S.O.S.
+~We've got a small base, and generally
+size doesn't count.
+But not this time.
+~This time, we've got a small base,
+the Freaks have got a large one, and
+we're in trouble.
+~Your mission is to hold off those
+freaky little dung people.
+~Reinforcements are on the way from a
+Survivor camp 15 minutes away; wait
+until they arrive, then reduce the
+size of the Freak camp to nothing.
+~That'll learn them for overextending.
+
+[scroll 15]
+%BUG HUNT
+~We've lost communications with an
+isolated base, Commander, and we want
+you to deal with it.
+~It's probably nothing more than one
+of those dead-beat communications
+guys kicking the power out of the
+wall again, but fix what needs to be
+fixed and deal with whatever needs to
+be dealt with, and slap everyone's
+wrists for wasting our time while
+you're at it.
+
+[scroll 16]
+%THE INFILTRATOR
+~The enemy have set up a camp and
+sent stragglers all over the place.
+They know we're here, and they're
+going to expect a big, crushing
+attack which could easily wipe
+them off this part of our world.
+~But we're not going to play their
+little game. We're going to send
+one single sniper with one gun and
+no armour to clear the whole damn
+area. That'll show 'em.
+
+[scroll 17]
+%JAIL BREAK
+~It's rescue time again, Commander.
+One of our patrols was captured by a
+mutant ambush.
+~Our people are alive, but there's no
+telling how long it'll be before the
+Freaks start performing some crazy
+death ceremony or other.
+~We want you to get in there and
+rescue the captured patrol, then
+perform a religious ceremony of your
+own -- sacrifice all the Freaks to
+nothing in particular.
+
+[scroll 18]
+%WAGONS HO
+~Those filthy Freaks have taken to the
+high ground and they're stinking up
+all the valleys around them.
+And they are killing people, which is
+a bad thing as well.Hold your nose
+while you hunt them down and kill
+them.
+
+[scroll 19]
+%TAG TEAM
+~One of our little bases is under
+constant attack.
+~And that really ticks us off.
+~What's worse is that the base is in a
+tight position and it can't be
+expanded enough to eradicate those
+irritating little Freaks.
+~Take a Mobile Outpost and set it up
+somewhere spacious, then build up
+your army.
+~Join forces with the original little
+camp and squash the Freaks like the
+cockroaches they aspire to be.
+

@@ -1,0 +1,72 @@
+MOBD	offset	frame_address	width	height	origin_x	origin_y	hash	use
+30	0	2377980	448	203	220	-5	0xf9332de7	Pause and subdialogs
+30	12	2378008	438	241	218	-1	0x12dba1b7	Briefing
+30	24	2378036	202	128	92	-24	0xd80f90ff	Save/load list and input
+30	36	2378064	163	30	20	13	0x943a37f3	Options track
+30	48	2378092	32	25	16	11	0x76b8099a	Options thumb
+30	60	2378120	8	8	0	0	0xdfde6ac5	Hidden menu
+30	72	2378148	32	224	0	0	0xfac3884	Sidebar only (excluded)
+30	84	2378176	52	30	-19	0	0x2886d6fe	arrows plate raised table 720
+30	96	2378204	76	30	-21	0	0x79a76d26	dialog plate raised table 720
+30	108	2378232	189	28	-3	-1	0x67f3e93d	pause plate raised table 720
+30	120	2378260	52	28	-19	-2	0x5ab9e483	arrows plate pressed table 708
+30	132	2378288	76	28	-21	-2	0x75f0c7fb	dialog plate pressed table 708
+30	144	2378316	189	26	-3	-2	0x370ffccb	pause plate pressed table 708
+30	156	2378344	64	13	-63	-5	0xef776eab	pause 选项 hover table 864
+30	168	2378372	64	13	-63	-5	0x1a913105	pause 选项 normal table 864
+30	180	2378400	64	13	-63	-7	0xef776eab	pause 选项 pressed table 864
+30	192	2378428	86	14	-49	-5	0xd467cf7b	pause 保存游戏 hover table 900
+30	204	2378456	86	14	-49	-5	0x481e1b9	pause 保存游戏 normal table 900
+30	216	2378484	86	14	-49	-7	0xd467cf7b	pause 保存游戏 pressed table 900
+30	228	2378512	86	13	-49	-5	0xbfea5d54	pause 读取存档 hover table 888
+30	240	2378540	88	13	-47	-5	0xe47dea26	pause 读取存档 normal table 888
+30	252	2378568	86	13	-49	-7	0xbfea5d54	pause 读取存档 pressed table 888
+30	264	2378596	128	12	-31	-5	0x17f85920	pause 重新开始 hover table 876
+30	276	2378624	128	12	-31	-5	0xce9a1fcd	pause 重新开始 normal table 876
+30	288	2378652	128	12	-31	-7	0x17f85920	pause 重新开始 pressed table 876
+30	300	2378680	144	12	-23	-5	0xd015aa30	pause 返回主菜单 hover table 828
+30	312	2378708	144	13	-23	-5	0x8ff7300c	pause 返回主菜单 normal table 828
+30	324	2378736	144	12	-23	-7	0xd015aa30	pause 返回主菜单 pressed table 828
+30	336	2378764	128	13	-31	-5	0xe2fd7409	pause 返回游戏 hover table 840
+30	348	2378792	126	13	-31	-5	0xabab3132	pause 返回游戏 normal table 840
+30	360	2378820	128	13	-31	-7	0xe2fd7409	pause 返回游戏 pressed table 840
+30	372	2378848	136	12	-31	-6	0x77830f23	pause 任务简报 normal table 852
+30	384	2378876	136	12	-31	-6	0x7046d494	pause 任务简报 hover table 852
+30	396	2378904	136	12	-31	-8	0x7046d494	pause 任务简报 pressed table 852
+30	408	2378932	35	10	-41	-7	0x4437b1a4	options/briefing 完成 hover table 756
+30	420	2378960	34	10	-42	-7	0x3c34813d	options/briefing 完成 normal table 756
+30	432	2378988	35	10	-41	-9	0x4437b1a4	options/briefing 完成 pressed table 756
+30	444	2379016	23	10	-51	-7	0xb5bab118	restart/quit 是 normal table 780
+30	456	2379044	23	10	-51	-7	0xc8f9346a	restart/quit 是 hover table 780
+30	468	2379072	23	10	-51	-9	0xc8f9346a	restart/quit 是 pressed table 780
+30	480	2379100	20	10	-51	-7	0x88f817ba	restart/quit 否 normal table 768
+30	492	2379128	20	10	-51	-7	0xd91c22eb	restart/quit 否 hover table 768
+30	504	2379156	20	10	-51	-9	0xd91c22eb	restart/quit 否 pressed table 768
+30	516	2379184	14	13	-38	-4	0x1380730b	save/load ▲ normal table 744
+30	528	2379212	14	13	-38	-4	0xa7e69ccd	save/load ▲ hover table 744
+30	540	2379240	14	13	-38	-6	0xa7e69ccd	save/load ▲ pressed table 744
+30	552	2379268	14	13	-38	-5	0x6b8a9b7b	save/load ▼ normal table 732
+30	564	2379296	14	13	-38	-5	0x71cb304d	save/load ▼ hover table 732
+30	576	2379324	14	13	-38	-7	0x71cb304d	save/load ▼ pressed table 732
+30	588	2379352	43	10	-36	-7	0xb07ba0f3	save/load 取消 normal table 816
+30	600	2379380	43	10	-36	-7	0x35afde6d	save/load 取消 hover table 816
+30	612	2379408	43	10	-36	-9	0x35afde6d	save/load 取消 pressed table 816
+30	624	2379436	34	10	-41	-7	0xda217563	save/load 读取 normal table 804
+30	636	2379464	35	10	-40	-7	0x185615da	save/load 读取 hover table 804
+30	648	2379492	35	10	-40	-9	0x185615da	save/load 读取 pressed table 804
+30	660	2379520	33	10	-41	-7	0x4a6a0570	save/load 保存 normal table 792
+30	672	2379548	33	10	-41	-7	0xb6b2b09e	save/load 保存 hover table 792
+30	684	2379576	33	10	-41	-9	0xb6b2b09e	save/load 保存 pressed table 792
+30	696	2379604	8	8	0	15	0xdfde6ac5	Save/load row hit area
+15	0	1055827	190	176	188	93	0xc63a3063	Outcome left
+15	12	1055855	192	176	-1	93	0xc3e69df4	Outcome right
+15	24	1055883	56	40	94	43	0xe799732c	Outcome MISSION reveal 1/7
+15	28	1055911	80	40	94	43	0x418da111	Outcome MISSION reveal 2/7
+15	32	1055939	104	40	94	43	0x6af64d68	Outcome MISSION reveal 3/7
+15	36	1055967	136	40	94	43	0xd2d91d10	Outcome MISSION reveal 4/7
+15	40	1055995	152	40	94	43	0x81cfb793	Outcome MISSION reveal 5/7
+15	44	1056023	192	40	94	43	0x9f0533fa	Outcome MISSION reveal 6/7
+15	48	1056051	216	40	94	42	0xbe71e739	Outcome MISSION reveal 7/7
+15	60	1056079	255	32	145	2	0xc8f9105d	Complete
+15	72	1056107	176	32	86	2	0xc4d33f6f	Failed
+15	84	1056135	96	16	198	162	0x20089fb2	Winner (no call in Mission.cpp)

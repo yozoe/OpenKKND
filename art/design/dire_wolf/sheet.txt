@@ -1,0 +1,2 @@
+Reference: sheet-v2.png
+Precise correction to the upper left wolf side view ONLY. It has seven paws. Remove the third leg counting from left, the dark one just behind the grey middle leg (at 24 percent image width), filling that space with plain grey background. Keep the other six legs exactly where they are. Preserve all other views, the dwarf and outlines unchanged.
