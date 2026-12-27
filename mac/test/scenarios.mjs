@@ -334,6 +334,21 @@ export default {
             check(await g.detail() > 0, 'the units are not drawn in HD');
         },
     },
+    seams: {
+        about: 'no black lines around moving units on a map with its original art, full HD window', width: 1920, height: 1080, slow: true,
+        async run(g) {
+            const start = await startKaos(g, false, false);
+            await armies(g, start, 12);
+            await g.mouse('mouseMoved', 830, 300);    // the pointer has a black outline
+            const lines = [];
+            for (let i = 0; i < 8; ++i) {
+                await g.frames(7);
+                lines.push(await g.blackLines(`${i}`));
+            }
+            g.note(`black lines: ${lines.join(' ')}`);
+            check(lines.every(n => !n), 'black lines in the picture');
+        },
+    },
     buildings: {
         about: 'buildings while they are made and finished, to look at the pictures', slow: true,
         async run(g) {
@@ -387,6 +402,30 @@ export default {
                 await g.picture(`fight-${i}`);
             }
             g.note(own(await g.state(), bike).map(u => `${u.x},${u.y}`).join(' ') + `; ${await g.fps()} fps`);
+        },
+    },
+    flamethrower: {
+        about: 'how long an ATV Flamethrower needs for a tower, compared with other vehicles', slow: true,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            for (const [i, unit] of [32, 30, 34].entries()) {    // ATV Flamethrower, ATV, Anaconda tank
+                const known = new Set((await g.state()).units.map(u => u.id));
+                await g.js(`Module._test_spawn(57, ${other}, ${left + 470}, ${top + 90})`);
+                await g.frames(20);
+                await g.js(`Module._test_spawn(${unit}, ${start.side}, ${left + 420}, ${top + 90})`);
+                const log = [];
+                let last;
+                for (let f = 0; f < 200; ++f) {
+                    await g.frames(3);
+                    const s = await g.state(), t = s.units.find(u => !known.has(u.id) && u.unit === 57);
+                    if (last !== undefined && t?.hp !== last) log.push(`${f * 3}:${t?.hp ?? 'gone'}`);
+                    last = t?.hp;
+                    if (!t && f > 20) break;
+                    if (f === 30) await g.picture(`${unit}`);
+                }
+                g.note(`unit ${unit}: ${log.join(' ')}`);
+            }
         },
     },
     battle: {

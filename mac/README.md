@@ -41,6 +41,7 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 - `buildings` runs only when named too: five buildings while they are made. Look at its pictures.
 - `tanker` and `mutetanker` run only when named too: a tanker at the drill rig and at the power station. Look at their pictures.
 - `recruit`, `muterecruit` (soldiers leave the base) and `sidecar` (Evolved bikes) run only when named too. Look at their pictures.
+- `seams` (no black lines around units at 1080p) and `flamethrower` (points a tower loses) run only when named too.
 - `battle` runs only when named too: two armies on one screen, then other sizes of the window. Look at its pictures.
 - After a wanted change of a menu: look at the new picture in `build-mac/test/`, then run the scenario with `--update`.
 - Nothing waits for a fixed time where the state of the game can be asked, so a busy machine makes the test slower, not wrong. The

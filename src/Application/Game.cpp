@@ -32,6 +32,7 @@ using Application::GameWindowObserver;
 
 #include "src/Config.h"
 #include <SDL2/SDL.h>
+#include <cstdio>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
@@ -107,6 +108,9 @@ void Game::Run() {
         }
 #endif
         Config::fit_display(display_width, display_height);
+        // the first thing to ask for when somebody's picture has the wrong size
+        printf("Display %d x %d, picture %d x %d, full screen %s\n", display_width, display_height, Config::vga_width, Config::vga_height,
+            Config::vga_fullscreen ? "on" : "off");
     }
 
     int window_width = Config::vga_width;

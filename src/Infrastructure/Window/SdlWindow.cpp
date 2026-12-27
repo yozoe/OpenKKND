@@ -1,8 +1,4 @@
 #if defined(_WINDOWS)
-#define FIX_WINDOWS_BLOCKING_WINDOW
-#endif
-
-#if defined(FIX_WINDOWS_BLOCKING_WINDOW)
 #include <Windows.h>
 #endif
 
@@ -79,6 +75,11 @@ static const Uint32 HIGH_DPI = 0;
 #endif
 
 bool SdlWindow::Initialize() {
+#if defined(_DEBUG) && defined(SDL_HINT_ALLOW_TOPMOST)
+    // Older versions of SDL (2.0.10, no longer 2.32.10) keep a full screen window above all others: a debugger that stops
+    // the game would be hidden behind it.
+    SDL_SetHint(SDL_HINT_ALLOW_TOPMOST, "0");
+#endif
     window = SDL_CreateWindow(
         config->title.c_str(),      // window title
         SDL_WINDOWPOS_UNDEFINED,    // initial x position
@@ -122,33 +123,12 @@ void SdlWindow::SetHeight(int height) {
 
 void SdlWindow::SetFullscreen() {
     if (_isFullscreen) return;
-    _isFullscreen = true;
-#if !defined(_DEBUG) || defined(_RELEASE)
-    SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP);
-#else
-    {
-        SDL_MaximizeWindow(window);
-#if defined(FIX_WINDOWS_BLOCKING_WINDOW)
-        {
-            SDL_SysWMinfo info;
-            SDL_VERSION(&info.version);
-
-            if (SDL_GetWindowWMInfo(window, &info)) {
-                auto hwnd = info.info.win.window;
-
-                SetWindowLongPtrA(hwnd, GWL_STYLE, WS_VISIBLE | WS_POPUP | WS_SYSMENU | WS_GROUP);
-                SetWindowLongPtrA(hwnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
-
-                ShowWindow(hwnd, SW_MAXIMIZE);
-                SetWindowPos(
-                    hwnd, HWND_NOTOPMOST, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), SW_SHOW
-                );
-                UpdateWindow(hwnd);
-            }
-#endif
-        }
+    // a borderless window as large as the display, in debug builds too
+    if (SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0) {
+        log->Info("SdlWindow::SetFullscreen: %s", SDL_GetError());
+        return;
     }
-#endif
+    _isFullscreen = true;
 }
 
 void *SdlWindow::GetHwnd() const {

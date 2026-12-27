@@ -30,7 +30,9 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 
 ### Windows checks
 
-All pending: nothing has been run on Windows yet. Use a 32-bit (x86) build, started from the game data directory.
+A first game was played on Windows with `4045c0d` (build configuration and `config.txt` not known): it starts and plays. Found: no full screen at the
+start, black lines around moving units and debris, flamethrowers far too strong. See "First game on Windows" below for the fixes, which are not checked on
+Windows yet. The scenes of this table have not been gone through one by one. Use a 32-bit (x86) build, started from the game data directory.
 
 | Scene | Steps | Expected | State |
 |---|---|---|---|
@@ -128,6 +130,21 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - The ramp of the Survivors' drill rig pointed 17 degrees too far down, so a tanker stood askew on it. Tankers always stop at 45 degrees (down left);
   the ramp does now too. The other three stops (Evolved rig, both power stations) were right. Seen in the browser with `tanker` and `mutetanker` of the test.
 - Windows: pending. Let a tanker load at the rig: it stands straight on the ramp.
+
+### First game on Windows
+
+- Black lines: on maps with their original art, the ground behind a unit is cut out and drawn separately. At 1080p a pixel of the display can fall
+  between the two, and graphics cards round differently. The browser did not show it; with parts drawn 0.6 pixels smaller it had about 140 lines in each
+  picture. The parts overlap by one pixel now (`move_surface()`), and the same imitation shows none.
+- Flamethrowers: a flame has to end at its first hit. A refactoring had replaced that condition by a plain `script_sleep()`, so each flame did its damage in
+  every tick on its way through. A Rotary Cannon (2500 points) lost about 2000 in one burst, now about 290. Affects the Flamer too. All other waiting
+  conditions were compared with the first version of the engine; this was the only wrong one.
+- Full screen: debug builds went another way, which changed the window behind the back of SDL. All builds use `SDL_WINDOW_FULLSCREEN_DESKTOP` now. This is the
+  likely cause, not a proven one: `vga_fullscreen=0` in `config.txt` has the same effect. The console shows the size of the display, of the picture
+  and whether full screen is on.
+- Test: `seams` (black lines, 1080p) and `flamethrower`; all normal scenarios pass.
+- Windows: pending. Start without `config.txt`: full screen at once, the main menu fills a 16:9 display. Move and fight on a map without HD ground: no black
+  lines. An ATV Flamethrower needs many bursts for a tower.
 
 ### Soldiers walk out of the base
 

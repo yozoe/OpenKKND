@@ -535,6 +535,12 @@ static void move_surface(const Rect &r) {
         }
     }
     if (x0 < x1) {
+        // One pixel more on each side, a copy of what stays in the surface: where a pixel of the display falls between the
+        // two, graphics cards round differently, and the black background would show as a line.
+        x0 = std::max(x0 - 1, 0);
+        y0 = std::max(y0 - 1, 0);
+        x1 = std::min(x1 + 1, surface_width);
+        y1 = std::min(y1 + 1, surface_height);
         int width = x1 - x0, height = y1 - y0;
         if (patch_page >= 0 && patch_x + width > surface_width) {
             patch_x = 0;
@@ -546,21 +552,30 @@ static void move_surface(const Rect &r) {
             patch_x = patch_y = patch_height = 0;
         }
         PicturePage &page = pages[patch_page];
+        if (patch_y > 0) {    // the gap above: under a lower patch there are still pixels of an earlier picture
+            uint32_t *out = &page.argb[(patch_y - 1) * surface_width + patch_x];
+            std::fill(out, out + width, 0);
+        }
         for (int y = 0; y < height; ++y) {
             int i = (y0 + y) * surface_width + x0;
             uint32_t *out = &page.argb[(patch_y + y) * surface_width + patch_x];
             for (int x = 0; x < width; ++x, ++i) {
                 out[x] = surface[i] == MARK && moved[i] ? 0 : 0xFF000000 | palette_color(surface[i]);
             }
+            if (patch_x + width < surface_width) out[width] = 0;    // a gap to the next patch, for the same reason
+        }
+        if (patch_y + height < surface_height) {
+            uint32_t *out = &page.argb[(patch_y + height) * surface_width + patch_x];
+            std::fill(out, out + std::min(width + 1, surface_width - patch_x), 0);
         }
         Picture &p = add_picture(0, patch_page, page.width, page.height, x0, y0, width, height);
         p.left = patch_x;
         p.top = patch_y;
         p.right = patch_x + width;
         p.bottom = patch_y + height;
-        patch_x += width;
-        patch_height = std::max(patch_height, height);
-        page.rows = std::max(page.rows, patch_y + height);
+        patch_x += width + 1;
+        patch_height = std::max(patch_height, height + 1);
+        page.rows = std::min(std::max(page.rows, patch_y + height + 1), surface_height);
     }
     for (int y = r.y; y < r.y + r.height; ++y) {
         memset(surface + y * surface_width + r.x, MARK, r.width);

@@ -346,7 +346,8 @@ void script_436140_flamethrower_dmg_handler(Script *a1)
         - *(_DWORD *)(v3 + 16) * _4731A8_speeds[8 + __47CFC4_mobd_lookup_speeds[v8 + 1]]
         - 8;
     v9 = math_42D64D_vec_length_2d(v7, v6);
-    script_sleep(a1, v9 / *(_DWORD *)(v3 + 16));
+    // until it hits something (flag 2, see _41B070_stru7_handler), or it would do its damage again in every tick
+    script_yield(a1, SCRIPT_FLAGS_20_REPEATS_TRIGGER | SCRIPT_FLAGS_20_2, v9 / *(_DWORD *)(v3 + 16));
     sprite_list_remove(v1);
     --_47C048_num_attack_projectile_sprites;
 }

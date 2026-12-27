@@ -230,6 +230,19 @@ class Game {
         check(share <= allowed, `${name} looks different from the reference: ${share.toFixed(1)} % of the picture`);
     }
 
+    // Black lines one or two pixels wide with something brighter on both sides: gaps between the parts the picture is put together from.
+    async blackLines(name) {
+        const data = await this.picture(name);
+        return this.js(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${data}'; await i.decode();
+            const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d');
+            x.drawImage(i, 0, 0); const w = c.width, h = c.height, d = x.getImageData(0, 0, w, h).data; let lines = 0;
+            const light = (a, b) => { const p = (b * w + a) * 4; return d[p] + d[p + 1] + d[p + 2]; };
+            const thin = (a, b, dx, dy) => light(a, b) < 12 && light(a - 2 * dx, b - 2 * dy) > 60 && light(a + 2 * dx, b + 2 * dy) > 60;
+            for (const [dx, dy] of [[1, 0], [0, 1]]) for (let q = 4; q < (dx ? w * .9 : h) - 4; ++q) for (let r = 4, run = 0; r < (dx ? h : w * .9) - 4; ++r) {
+                run = thin(dx ? q : r, dx ? r : q, dx, dy) ? run + 1 : 0; if (run === 14) ++lines; }
+            return lines; })()`);
+    }
+
     // Share of the picture that is finer than the original pixels, in percent: high with HD art, low without. For a doubled picture.
     async detail() {
         const data = await this.picture('detail');
