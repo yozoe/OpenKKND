@@ -1,3 +1,4 @@
+#include "src/HdSprites.h"
 #include "src/_unsorted_data.h"
 #include "src/kknd.h"
 #include "src/Map.h"
@@ -263,7 +264,7 @@ void tower_attack(Entity *a1, int a2)
                         {
                             sprintf(
                                 netz_47CA30,
-                                aAllegianceBroken,
+                                hd_word(aAllegianceBroken),
                                 netz_47A740[v8 + 1].player_name,
                                 netz_47A740[v2->player_side + 1].player_name);
                             show_message_ex(0, netz_47CA30);

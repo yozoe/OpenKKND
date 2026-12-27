@@ -2,6 +2,7 @@
 
 using Infrastructure::SdlRenderer;
 
+#include "src/Config.h"
 #include "src/Infrastructure/Renderer/RendererConfigFactory.h"
 
 using Infrastructure::RendererConfigFactory;
@@ -72,7 +73,8 @@ SDL_Rect SdlRenderer::GetImageRect(int imageWidth, int imageHeight) const {
     int windowWidth, windowHeight;
     SDL_GetRendererOutputSize(renderer, &windowWidth, &windowHeight);
     if (config->stretch) {
-        return { 0, 0, windowWidth, windowHeight };
+        ImageArea area(windowWidth, windowHeight, imageWidth, imageHeight);
+        return { area.x, area.y, area.width, area.height };
     }
     return { windowWidth / 2 - imageWidth / 2, windowHeight / 2 - imageHeight / 2, imageWidth, imageHeight };
 }
@@ -139,81 +141,129 @@ bool SdlRenderer::DrawGround(
     return ok;
 }
 
-bool SdlRenderer::DrawDetails(
-    int width, int height, int scale, const void *argb, const std::vector<DetailRect> &rects
-) {
-    int textureWidth = width * scale, textureHeight = height * scale;
-    if (detailWidth != textureWidth || detailHeight != textureHeight) {
-        if (detailTexture) SDL_DestroyTexture(detailTexture);
-        detailTexture = SDL_CreateTexture(
-            renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, textureWidth, textureHeight
-        );
-        if (detailTexture == nullptr) {
-            log->Info("SdlRenderer::DrawDetails: Creating texture failed: %s", SDL_GetError());
-            detailWidth = detailHeight = 0;
-            return false;
-        }
-        detailWidth = textureWidth;
-        detailHeight = textureHeight;
-        auto premultiplied = SDL_ComposeCustomBlendMode(
-            SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD,
-            SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD
-        );
-        if (SDL_SetTextureBlendMode(detailTexture, premultiplied) != 0) {
-            log->Info("SdlRenderer::DrawDetails: No premultiplied alpha: %s", SDL_GetError());
-            SDL_DestroyTexture(detailTexture);
-            detailTexture = nullptr;
-            detailWidth = detailHeight = 0;
-            return false;
-        }
+SDL_Texture *SdlRenderer::CreatePictureTexture(int width, int height, bool smooth) {
+    auto texture = SDL_CreateTexture(
+        renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, width, height
+    );
+    if (texture == nullptr) {
+        log->Info("SdlRenderer::CreatePictureTexture: %d x %d: %s", width, height, SDL_GetError());
+        return nullptr;
+    }
+    auto premultiplied = SDL_ComposeCustomBlendMode(
+        SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD,
+        SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD
+    );
+    if (SDL_SetTextureBlendMode(texture, premultiplied) != 0) {
+        log->Info("SdlRenderer::CreatePictureTexture: No premultiplied alpha: %s", SDL_GetError());
+        SDL_DestroyTexture(texture);
+        return nullptr;
+    }
 #if SDL_VERSION_ATLEAST(2, 0, 12)
-        SDL_SetTextureScaleMode(detailTexture, SDL_ScaleModeLinear);
+    SDL_SetTextureScaleMode(texture, smooth ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
 #endif
-    }
+    return texture;
+}
 
-    for (auto &r : rects) {
-        SDL_Rect part = { r.x * scale, r.y * scale, r.width * scale, r.height * scale };
-        auto pixels = (const Uint32 *)argb + part.y * textureWidth + part.x;
-        SDL_UpdateTexture(detailTexture, &part, pixels, textureWidth * 4);
-    }
+bool SdlRenderer::DrawPictures(
+    int width, int height, int scale,
+    const std::vector<PicturePage> &pages, const std::vector<Picture> &pictures,
+    const std::function<void(uint64_t id, uint32_t *argb)> &load
+) {
+    static const size_t MAX_BYTES = 160 << 20;
 
     SDL_Rect image = GetImageRect(width, height);
     float scaleX = (float)image.w / width, scaleY = (float)image.h / height;
-    // every pixel once, or shadows would get darker where rects overlap
-    std::vector<SDL_Rect> parts;
-    for (auto &r : rects) {
-        // the outermost pixels are only there for smooth scaling, except along the image border
-        int left = r.x == 0 ? 0 : r.x + 1, top = r.y == 0 ? 0 : r.y + 1;
-        int right = r.x + r.width == width ? width : r.x + r.width - 1;
-        int bottom = r.y + r.height == height ? height : r.y + r.height - 1;
-        std::vector<SDL_Rect> rest = { { left, top, right - left, bottom - top } };
-        size_t earlier = parts.size();
-        for (size_t i = 0; i < earlier && !rest.empty(); ++i) {
-            std::vector<SDL_Rect> next;
-            for (auto &a : rest) {
-                SDL_Rect both;
-                if (!SDL_IntersectRect(&a, &parts[i], &both)) {
-                    next.push_back(a);
-                    continue;
-                }
-                int below = both.y + both.h, beside = both.x + both.w;
-                if (both.y > a.y) next.push_back({ a.x, a.y, a.w, both.y - a.y });
-                if (below < a.y + a.h) next.push_back({ a.x, below, a.w, a.y + a.h - below });
-                if (both.x > a.x) next.push_back({ a.x, both.y, both.x - a.x, both.h });
-                if (beside < a.x + a.w) next.push_back({ beside, both.y, a.x + a.w - beside, both.h });
-            }
-            rest.swap(next);
+    bool reduced = scaleX * 2 <= scale;
+    ++pictureFrame;
+
+    for (size_t i = 0; i < pages.size(); ++i) {
+        const PicturePage &page = pages[i];
+        if (i == pageTextures.size()) pageTextures.push_back({ nullptr, 0, 0, false });
+        PageTexture &t = pageTextures[i];
+        if (t.texture && (t.width != page.width || t.height != page.height || t.smooth != page.smooth)) {
+            SDL_DestroyTexture(t.texture);
+            t.texture = nullptr;
         }
-        parts.insert(parts.end(), rest.begin(), rest.end());
+        if (!t.texture) {
+            t = { CreatePictureTexture(page.width, page.height, page.smooth), page.width, page.height, page.smooth };
+            if (!t.texture) return false;
+        }
+        if (page.rows > 0) {
+            SDL_Rect used = { 0, 0, page.width, page.rows };
+            SDL_UpdateTexture(t.texture, &used, page.argb.data(), page.width * 4);
+        }
     }
-    for (auto &part : parts) {
-        SDL_Rect src = { part.x * scale, part.y * scale, part.w * scale, part.h * scale };
-        SDL_FRect dst = {
-            image.x + part.x * scaleX, image.y + part.y * scaleY, part.w * scaleX, part.h * scaleY
-        };
-        SDL_RenderCopyF(renderer, detailTexture, &src, &dst);
+
+    std::vector<uint32_t> pixels;
+    SDL_RenderSetClipRect(renderer, &image);
+    bool ok = true;
+    for (auto &p : pictures) {
+        SDL_Texture *texture;
+        int step = 1;
+        if (p.page >= 0) {
+            texture = pageTextures[p.page].texture;
+        } else {
+            step = reduced && p.detailed ? 2 : 1;
+            int w = p.width / step, h = p.height / step;
+            auto found = pictureTextures.find(p.id);
+            if (found != pictureTextures.end() && (found->second.width != w || found->second.height != h)) {
+                // the window has another size now
+                pictureBytes -= (size_t)found->second.width * found->second.height * 4;
+                SDL_DestroyTexture(found->second.texture);
+                pictureOrder.erase(found->second.order);
+                pictureTextures.erase(found);
+                found = pictureTextures.end();
+            }
+            if (found == pictureTextures.end()) {
+                texture = CreatePictureTexture(w, h, true);
+                if (!texture) {
+                    ok = false;
+                    break;
+                }
+                pixels.assign((size_t)p.width * p.height, 0);
+                load(p.id, pixels.data());
+                if (step == 2) {
+                    for (int y = 0; y < h; ++y) {
+                        const uint32_t *in = &pixels[(size_t)y * 2 * p.width];
+                        for (int x = 0; x < w; ++x, in += 2) {
+                            uint32_t a = in[0], b = in[1], c = in[p.width], d = in[p.width + 1], sum = 0;
+                            for (int k = 0; k < 32; k += 8) {
+                                sum |= ((a >> k & 255) + (b >> k & 255) + (c >> k & 255) + (d >> k & 255) + 2) / 4 << k;
+                            }
+                            pixels[(size_t)y * w + x] = sum;
+                        }
+                    }
+                }
+                SDL_UpdateTexture(texture, nullptr, pixels.data(), w * 4);
+                pictureOrder.push_front(p.id);
+                pictureTextures[p.id] = { texture, w, h, pictureFrame, pictureOrder.begin() };
+                pictureBytes += (size_t)w * h * 4;
+            } else {
+                PictureTexture &t = found->second;
+                texture = t.texture;
+                if (t.lastUsed != pictureFrame) {
+                    t.lastUsed = pictureFrame;
+                    pictureOrder.splice(pictureOrder.begin(), pictureOrder, t.order);
+                }
+            }
+        }
+        SDL_SetTextureColorMod(texture, p.red, p.green, p.blue);
+        SDL_SetTextureAlphaMod(texture, p.alpha);
+        SDL_Rect src = { p.left / step, p.top / step, (p.right - p.left) / step, (p.bottom - p.top) / step };
+        SDL_FRect dst = { image.x + p.x * scaleX, image.y + p.y * scaleY, p.w * scaleX, p.h * scaleY };
+        SDL_RenderCopyF(renderer, texture, &src, &dst);
     }
-    return true;
+    SDL_RenderSetClipRect(renderer, nullptr);
+
+    while (pictureBytes > MAX_BYTES) {
+        auto oldest = pictureTextures.find(pictureOrder.back());
+        if (oldest->second.lastUsed == pictureFrame) break;
+        pictureBytes -= (size_t)oldest->second.width * oldest->second.height * 4;
+        SDL_DestroyTexture(oldest->second.texture);
+        pictureTextures.erase(oldest);
+        pictureOrder.pop_back();
+    }
+    return ok;
 }
 
 void SdlRenderer::DrawImageCentered(int imageWidth, int imageHeight, const void *imagePixels) {

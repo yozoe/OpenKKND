@@ -1,6 +1,8 @@
 #pragma once
 
+#include <list>
 #include <map>
+#include <unordered_map>
 
 #include <SDL2/SDL.h>
 
@@ -25,12 +27,15 @@ namespace Infrastructure {
             const std::vector<GroundChunk> &chunks,
             const std::function<void(int id, int size, uint32_t *argb)> &load
         ) override;
-        virtual bool DrawDetails(
-            int width, int height, int scale, const void *argb, const std::vector<DetailRect> &rects
+        virtual bool DrawPictures(
+            int width, int height, int scale,
+            const std::vector<PicturePage> &pages, const std::vector<Picture> &pictures,
+            const std::function<void(uint64_t id, uint32_t *argb)> &load
         ) override;
 
     private:
         SDL_Rect GetImageRect(int imageWidth, int imageHeight) const;
+        SDL_Texture *CreatePictureTexture(int width, int height, bool smooth);
 
         std::shared_ptr<const RendererConfig> config = nullptr;
         std::shared_ptr<Log> log = nullptr;
@@ -44,8 +49,22 @@ namespace Infrastructure {
         std::map<int, GroundTexture> groundTextures;
         unsigned int groundFrame = 0;
 
-        SDL_Texture *detailTexture = nullptr;
-        int detailWidth = 0;
-        int detailHeight = 0;
+        struct PictureTexture {
+            SDL_Texture *texture;
+            int width, height;
+            unsigned int lastUsed;
+            std::list<uint64_t>::iterator order;
+        };
+        std::unordered_map<uint64_t, PictureTexture> pictureTextures;
+        std::list<uint64_t> pictureOrder;    // the last used first
+        size_t pictureBytes = 0;
+        unsigned int pictureFrame = 0;
+
+        struct PageTexture {
+            SDL_Texture *texture;
+            int width, height;
+            bool smooth;
+        };
+        std::vector<PageTexture> pageTextures;
     };
 };

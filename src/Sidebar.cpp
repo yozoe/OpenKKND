@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "src/Sidebar.h"
 
 #include "src/_unsorted_data.h"
@@ -6,6 +8,7 @@
 #include "src/ScriptEvent.h"
 #include "src/Sprite.h"
 #include "src/RenderDrawHandlers.h"
+#include "src/HdSprites.h"
 #include "src/Map.h"
 
 
@@ -61,6 +64,93 @@ SidebarButton *_47CA08_sidebar_buttons[2];
 SidebarButton *_47CA10_sidebar_button_minimap;
 SidebarButton *_47CA18_sidebar_production_buttons[5];
 int _47CA2C_should_airstrike_mess_with_sidebar; // weak
+
+// With the HD pictures of the sidebar, the oil is always visible in a box beside the strip and names appear in
+// tooltips, so the strip needs no buttons for oil and help. True if these pictures are there.
+static MobdSprtImage *hd_sidebar_picture(const char *name)
+{
+    return hd_text_image(name, currently_running_lvl_mobd[MOBD_FONT_27].items->_[33]->sprt);
+}
+
+static bool is_hd_sidebar()
+{
+    return hd_sidebar_picture("#oil") != 0;
+}
+
+// How much higher the other buttons are without these two.
+int sidebar_strip_shift()
+{
+    return is_hd_sidebar() ? 64 : 0;
+}
+
+static Sprite *hd_sidebar_empty_blocks;
+static RenderString *hd_oil_box, *hd_minimap_frame;
+
+static stru8 *hd_sidebar_place(stru8 *cell, const char *name, int x, int y, bool visible = true)
+{
+    auto image = visible ? hd_sidebar_picture(name) : 0;
+    if (image)
+    {
+        cell->drawjob->job_details.image = image;
+        cell->drawjob->job_details.x = x;
+        cell->drawjob->job_details.y = y;
+        cell->drawjob->flags &= ~0x40000000u;
+    }
+    else
+    {
+        cell->drawjob->flags |= 0x40000000u;
+    }
+    return cell->next;
+}
+
+// Called in every tick.
+static void hd_sidebar_update()
+{
+    static const int BOX_WIDTH = 78, DIGIT_WIDTH = 7, MAX_DIGITS = 8, FRAME = 6, EDGE = 8;
+    auto font = currently_running_lvl_mobd[MOBD_FONT_27].items;
+    int left = render_width - 32 - BOX_WIDTH;
+    if (!hd_oil_box)
+        hd_oil_box = render_string_create(0, font, left, 1, 1 + MAX_DIGITS, 1, 0x20000004, 8, 8);
+    if (hd_oil_box)
+    {
+        char oil[16];
+        int digits = snprintf(oil, sizeof(oil), "%d", std::max(game_globals_per_player.cash[player_side], 0));
+        auto cell = hd_sidebar_place(hd_oil_box->pstru8, "#oil", left, 1);
+        for (int i = 0; i < MAX_DIGITS && cell; ++i)
+        {
+            char name[3] = { '#', i < digits ? oil[i] : '0', 0 };
+            cell = hd_sidebar_place(cell, name, left + BOX_WIDTH - 7 - DIGIT_WIDTH * (digits - i), 5, i < digits);
+        }
+    }
+
+    if (!_47CB58_minimap_sprite)
+        return;
+    int across = (minimap_width + EDGE - 1) / EDGE, down = (minimap_height + EDGE - 1) / EDGE;
+    if (!hd_minimap_frame)
+        hd_minimap_frame = render_string_create(0, font, 0, 0, 4 + 2 * across + 2 * down, 1, 0x20000003, 8, 8);
+    if (!hd_minimap_frame)
+        return;
+    bool visible = _47CB58_minimap_sprite->pstru58 != 0;
+    int x0 = _47CB58_minimap_sprite->x >> 8, y0 = _47CB58_minimap_sprite->y >> 8;
+    int x1 = x0 + minimap_width, y1 = y0 + minimap_height;
+    auto cell = hd_minimap_frame->pstru8;
+    for (int i = 0; i < across; ++i)
+    {
+        int x = std::min(x0 + i * EDGE, x1 - EDGE);
+        cell = hd_sidebar_place(cell, "#map_n", x, y0 - FRAME, visible);
+        cell = hd_sidebar_place(cell, "#map_s", x, y1, visible);
+    }
+    for (int i = 0; i < down; ++i)
+    {
+        int y = std::min(y0 + i * EDGE, y1 - EDGE);
+        cell = hd_sidebar_place(cell, "#map_w", x0 - FRAME, y, visible);
+        cell = hd_sidebar_place(cell, "#map_e", x1, y, visible);
+    }
+    cell = hd_sidebar_place(cell, "#map_nw", x0 - FRAME, y0 - FRAME, visible);
+    cell = hd_sidebar_place(cell, "#map_ne", x1, y0 - FRAME, visible);
+    cell = hd_sidebar_place(cell, "#map_sw", x0 - FRAME, y1, visible);
+    hd_sidebar_place(cell, "#map_se", x1, y1, visible);
+}
 
 //----- (004469F0) --------------------------------------------------------
 bool sidebar_initialize()
@@ -165,7 +255,10 @@ bool sidebar_initialize()
         goto LABEL_17;
     }
 LABEL_17:
-    sidebar_add_button_2(
+    bool hd = is_hd_sidebar();
+    hd_oil_box = hd_minimap_frame = 0;
+    hd_sidebar_empty_blocks = 0;
+    if (!hd) sidebar_add_button_2(
         v6,
         _4704A8_per_sidebar_button_mobd_lookup_table_offsets[4 * v7 / 0x2Cu][0],
         sidebar_button_handler_cash_open,
@@ -181,13 +274,19 @@ LABEL_17:
     _47CA10_sidebar_button_minimap = v8;
     sidebar_add_button_1(_47C914_sidebar, v9, sidebar_button_handler_options_open, 0, (void *)0xFFFFFFFD);
     v10 = sidebar_add_button_3(
-        _47C914_sidebar,
+        hd ? 0 : _47C914_sidebar,
         _4704A8_per_sidebar_button_mobd_lookup_table_offsets[4 * v7 / 0x2Cu][3],
         sidebar_button_handler_help_open,
         sidebar_button_handler_help_close,
         (void *)0xFFFFFFFC);
     v11 = _4704A8_per_sidebar_button_mobd_lookup_table_offsets[4 * v7 / 0x2Cu][4];
     _47CA08_sidebar_buttons[0] = v10;
+    if (hd && v10)
+    {
+        // other code still sends messages to it
+        v10->sprite->pstru7 = _479D48_stru7;
+        v10->sprite->drawjob->flags |= 0x40000000u;
+    }
     v12 = sidebar_add_button_2(
         _47C914_sidebar,
         v11,
@@ -254,6 +353,17 @@ LABEL_17:
         _47C96C_mobd_1F_sidebar_empty_blocks->field_88_unused = 1;
         _47C96C_mobd_1F_sidebar_empty_blocks->y = 0x10000;
         _47C96C_mobd_1F_sidebar_empty_blocks->z_index = 0;
+        if (hd && (hd_sidebar_empty_blocks = sprite_create(MOBD_INGAME_MENU_CONTROLS, 0, 0)))
+        {
+            // the strip has two more empty places
+            auto more = hd_sidebar_empty_blocks;
+            more->drawjob->on_update_handler = (DrawUpdateHandler)drawjob_update_handler_4483E0_ui;
+            sprite_load_mobd(more, 72);
+            more->field_88_unused = 1;
+            more->x = v23->x;
+            more->y = v23->y - (32 << 8);
+            more->z_index = 0;
+        }
     }
     return 1;
 }
@@ -293,12 +403,14 @@ void sidebar_button_handler_cash_close(SidebarButton *a1)
 void sidebar_button_handler_minimap_open(SidebarButton *a1)
 {
     show_minimap_sprite();
+    sidebar_place_production_menus();
 }
 
 //----- (00446E80) --------------------------------------------------------
 void sidebar_button_handler_minimap_close(SidebarButton *a1)
 {
     hide_minimap_sprite();
+    sidebar_place_production_menus();
 }
 
 //----- (004469D0) --------------------------------------------------------
@@ -323,6 +435,80 @@ void sidebar_button_handler_help_close(SidebarButton *a1)
     script_trigger_event(0, EVT_MSG_1516, 0, game_cursor_script);
 }
 
+// Several production menus can be open at a time, side by side. A long one continues in the column to its left.
+static int production_columns(int row, int count)
+{
+    int rows = std::max((render_height - row) / 32, 1);
+    return std::max((count + rows - 1) / rows, 1);
+}
+
+// True if one of them is at this place.
+static bool is_production_column_used(int x)
+{
+    x = (x + render_width - 320) << 8;
+    for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i)
+    {
+        auto list = ProductionGroupAccessor((PRODUCTION_GROUP_ID)i);
+        for (auto group = list->next; group != list; group = group->next)
+        {
+            if (!group->sidebar) continue;
+            int columns = production_columns(group->sidebar->w >> 8, group->sidebar->num_buttons);
+            if (x <= group->sidebar->x && x > group->sidebar->x - (columns * 32 << 8))
+                return true;
+        }
+    }
+    return false;
+}
+
+// The first row of a menu: next to its button, but below the minimap while that is shown.
+static int production_row(int row)
+{
+    row -= sidebar_strip_shift();
+    if (!_47CB58_minimap_sprite || !_47CB58_minimap_sprite->pstru58)
+        return row;
+    int below = (32 + minimap_height + 12 + 31) / 32 * 32;
+    return std::max(row, std::min(below, render_height - 3 * 32));
+}
+
+// The place for another menu: the first free one from the right. A menu that is only built anew stays where it was.
+static int production_column(PRODUCTION_GROUP_ID id, ProductionGroup *group, int row, bool rebuilt)
+{
+    static int last[PRODUCTION_GROUP_AIRCRAFT + 1];
+    int count = 0;
+    for (auto i = group->prev_option; (ProductionOption **)i != &group->next_option; i = i->prev)
+        ++count;
+    int columns = production_columns(row, count);
+    auto is_free = [columns](int x) {
+        for (int i = 0; i < columns; ++i)
+            if (is_production_column_used(x - 32 * i)) return false;
+        return true;
+    };
+    bool first = group == ProductionGroupAccessor(id)->prev;
+    if (rebuilt && first && last[id] && is_free(last[id]))
+        return last[id];
+    int x = 256;
+    while (!is_free(x))
+        x -= 32;
+    if (first)
+        last[id] = x;
+    return x;
+}
+
+// Builds the open menus anew after the minimap has appeared or disappeared.
+void sidebar_place_production_menus()
+{
+    bool open[PRODUCTION_GROUP_AIRCRAFT + 1];
+    for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i)
+    {
+        open[i] = _47C990_production.sidebar_open_mask[i] != 0;
+        if (open[i]) _470478_sidebar_button_open_handlers[i](0);    // the names are mixed up: this closes
+    }
+    for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i)
+    {
+        if (open[i]) _470490_sidebar_button_close_handlers[i](0);
+    }
+}
+
 //----- (00445DA0) --------------------------------------------------------
 void sidebar_button_handler_infantry_open(SidebarButton *a1)
 {
@@ -332,15 +518,14 @@ void sidebar_button_handler_infantry_open(SidebarButton *a1)
     int v5; // ecx@9
     ProductionOption *i; // esi@10
 
-    sidebar_close_all();
-
     v1 = ProductionGroupAccessor(PRODUCTION_GROUP_INFANTRY)->prev;
     if (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_INFANTRY))
     {
-        v3 = 256;
         do
         {
-            v1->sidebar = sidebar_list_create(0, 0, v3, 128, 0);
+            int row = production_row(128);
+            v3 = production_column(PRODUCTION_GROUP_INFANTRY, v1, row, !a1);
+            v1->sidebar = sidebar_list_create(0, 0, v3, row, 0);
             if (!v1->sprite)
             {
                 v4 = sprite_create(MOBD_SIDEBAR_BUTTONS, 0, v1->sidebar->sprite);
@@ -367,7 +552,6 @@ void sidebar_button_handler_infantry_open(SidebarButton *a1)
                     i,
                     i->unit_id);
             v1 = v1->prev;
-            v3 -= 32;
         } while (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_INFANTRY));
     }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_INFANTRY] = 1;
@@ -424,15 +608,14 @@ void sidebar_button_handler_vehicles_open(SidebarButton *a1)
     int v5; // ecx@9
     ProductionOption *i; // esi@10
 
-    sidebar_close_all();
-
     v1 = ProductionGroupAccessor(PRODUCTION_GROUP_VEHICLES)->prev;
     if (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_VEHICLES))
     {
-        v3 = 256;
         do
         {
-            v1->sidebar = sidebar_list_create(0, 0, v3, 160, 0);
+            int row = production_row(160);
+            v3 = production_column(PRODUCTION_GROUP_VEHICLES, v1, row, !a1);
+            v1->sidebar = sidebar_list_create(0, 0, v3, row, 0);
             if (!v1->sprite)
             {
                 v4 = sprite_create(MOBD_SIDEBAR_BUTTONS, 0, v1->sidebar->sprite);
@@ -459,7 +642,6 @@ void sidebar_button_handler_vehicles_open(SidebarButton *a1)
                     i,
                     i->unit_id);
             v1 = v1->prev;
-            v3 -= 32;
         } while (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_VEHICLES));
     }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_VEHICLES] = 1;
@@ -498,12 +680,11 @@ void sidebar_button_handler_buildings_open(SidebarButton *a1)
     Sidebar *v3; // eax@6
     ProductionOption *v4; // esi@6
 
-    sidebar_close_all();
-
     v1 = ProductionGroupAccessor(PRODUCTION_GROUP_BUILDINGS)->prev;
     if (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_BUILDINGS))
     {
-        v3 = sidebar_list_create(0, 0, 256, 192, 0);
+        int row = production_row(192);
+        v3 = sidebar_list_create(0, 0, production_column(PRODUCTION_GROUP_BUILDINGS, v1, row, !a1), row, 0);
         v4 = v1->prev_option;
         for (v1->sidebar = v3; (ProductionOption **)v4 != &v1->next_option; v4 = v4->prev)
             sidebar_add_button_1(
@@ -521,7 +702,10 @@ void sidebar_button_handler_buildings_close(SidebarButton *a1)
 {
     auto p = ProductionGroupAccessor(PRODUCTION_GROUP_BUILDINGS);
     if (p->next != p)
+    {
         sidebar_list_remove(p->next->sidebar);
+        p->next->sidebar = 0;
+    }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_BUILDINGS] = 0;
 }
 
@@ -576,12 +760,11 @@ void sidebar_button_handler_towers_open(SidebarButton *a1)
     Sidebar *v3; // eax@6
     ProductionOption *v4; // esi@6
 
-    sidebar_close_all();
-
     v1 = ProductionGroupAccessor(PRODUCTION_GROUP_TOWERS)->prev;
     if (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_TOWERS))
     {
-        v3 = sidebar_list_create(0, 0, 256, 224, 0);
+        int row = production_row(224);
+        v3 = sidebar_list_create(0, 0, production_column(PRODUCTION_GROUP_TOWERS, v1, row, !a1), row, 0);
         v4 = v1->prev_option;
         for (v1->sidebar = v3; (ProductionOption **)v4 != &v1->next_option; v4 = v4->prev)
             sidebar_add_button_1(
@@ -599,7 +782,10 @@ void sidebar_button_handler_towers_close(SidebarButton *a1)
 {
     auto p = ProductionGroupAccessor(PRODUCTION_GROUP_TOWERS);
     if (p->next != p)
+    {
         sidebar_list_remove(p->next->sidebar);
+        p->next->sidebar = 0;
+    }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_TOWERS] = 0;
 }
 
@@ -610,12 +796,11 @@ void sidebar_button_handler_airstrike_open(SidebarButton *a1)
     Sidebar *v3; // eax@6
     ProductionOption *v4; // esi@6
 
-    sidebar_close_all();
-
     v1 = ProductionGroupAccessor(PRODUCTION_GROUP_AIRCRAFT)->prev;
     if (v1 != ProductionGroupAccessor(PRODUCTION_GROUP_AIRCRAFT))
     {
-        v3 = sidebar_list_create(0, 0, 256, 256, 0);
+        int row = production_row(256);
+        v3 = sidebar_list_create(0, 0, production_column(PRODUCTION_GROUP_AIRCRAFT, v1, row, !a1), row, 0);
         v4 = v1->prev_option;
         for (v1->sidebar = v3; (ProductionOption **)v4 != &v1->next_option; v4 = v4->prev)
             sidebar_add_button_4(
@@ -635,7 +820,10 @@ void sidebar_button_handler_airstrike_close(SidebarButton *a1)
 {
     auto p = ProductionGroupAccessor(PRODUCTION_GROUP_AIRCRAFT);
     if (p->next != p)
+    {
         sidebar_list_remove(p->next->sidebar);
+        p->next->sidebar = 0;
+    }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_AIRCRAFT] = 0;
 }
 
@@ -653,19 +841,6 @@ void sidebar_button_handler_446190_open(SidebarButton *a1)
 void sidebar_button_handler_4461E0_close(SidebarButton *a1)
 {
     script_trigger_event(0, EVT_MSG_1520, 0, game_cursor_script);
-}
-
-void sidebar_close_all() 
-{
-    for (int v2 = PRODUCTION_GROUP_INFANTRY; v2 <= PRODUCTION_GROUP_AIRCRAFT; ++v2)
-    {
-        if (_47C990_production.sidebar_open_mask[v2])
-        {
-            script_trigger_event(0, EVT_MSG_SELECTED, 0, _47CA18_sidebar_production_buttons[v2]->task);
-            script_trigger_event(0, EVT_MSG_DESELECTED, 0, _47CA18_sidebar_production_buttons[v2]->task);
-        }
-        //++v2;
-    }
 }
 
 //----- (0040F480) --------------------------------------------------------
@@ -728,7 +903,7 @@ bool sidebar_button_list_alloc()
     SidebarButton *v2; // eax@4
     int v3; // ecx@5
 
-    v0 = (Sidebar *)malloc(0x4C0u);
+    v0 = (Sidebar *)malloc(64 * sizeof(Sidebar));
     sidebar_list = v0;
     if (!v0)
         goto LABEL_11;
@@ -739,11 +914,11 @@ bool sidebar_button_list_alloc()
         v0[v1].next = &v0[v1 + 1];
         v0 = sidebar_list;
         ++v1;
-    } while (v1 < 15);
-    sidebar_list[15].next = 0;
+    } while (v1 < 63);
+    sidebar_list[63].next = 0;
     sidebar_sentinel.next = (Sidebar *)&sidebar_sentinel;
     sidebar_sentinel.prev = (Sidebar *)&sidebar_sentinel;
-    v2 = (SidebarButton *)malloc(0x7D0u);
+    v2 = (SidebarButton *)malloc(200 * sizeof(SidebarButton));
     sidebar_button_list = v2;
     if (v2)
     {
@@ -754,8 +929,8 @@ bool sidebar_button_list_alloc()
             v2[v3].next = &v2[v3 + 1];
             v2 = sidebar_button_list;
             ++v3;
-        } while (v3 < 49);
-        sidebar_button_list[49].next = 0;
+        } while (v3 < 199);
+        sidebar_button_list[199].next = 0;
         sidebar_button_sentinel.next = (SidebarButton *)&sidebar_button_sentinel;
         sidebar_button_sentinel.prev = (SidebarButton *)&sidebar_button_sentinel;
         sidebar_button_list_item_width = 0x2000;
@@ -1558,6 +1733,13 @@ SidebarButton *sidebar_add_buttton_internal(
             {
                 v8->sprite->field_88_unused = 1;
                 v15 = v10->num_buttons * v10->sprite_height_step;
+                if (v15 && v10->w + v15 >= render_height << 8)
+                {
+                    // the menu is too long and continues in the column to its left
+                    int rows = std::max((render_height - (v10->w >> 8)) / 32, 1);
+                    v8->sprite->x -= (v10->num_buttons / rows * 32) << 8;
+                    v15 = v10->num_buttons % rows * v10->sprite_height_step;
+                }
             }
             v8->sprite->y = v10->w + v15;
             ++v10->num_buttons;
@@ -1577,7 +1759,8 @@ SidebarButton *sidebar_add_buttton_internal(
 //----- (00446ED0) --------------------------------------------------------
 void script_446ED0_sidebar_buttons(Script *a1)
 {
-    _44A6B0_minimap(render_width - 32, 32);
+    bool hd = is_hd_sidebar();
+    _44A6B0_minimap(render_width - 32 - (hd ? 2 : 0), 32);
     script_sleep(a1, 2);
     for (int i = 0; i < 5; i++)
         script_trigger_event(0, EVT_MSG_1548_sidebar, 0, _47CA18_sidebar_production_buttons[i]->task);
@@ -1592,6 +1775,7 @@ void script_446ED0_sidebar_buttons(Script *a1)
             _47CA00_render_string->num_lines = 0;
             render_string_445770(_47CA00_render_string, asc_470198, 0);
         }
+        if (hd) hd_sidebar_update();
         script_sleep(a1, 1);
     }
 }
@@ -1631,14 +1815,14 @@ void script_401C30_sidebar(Script *a1)
             v1->handler = Task_context_0_401A40;
             a1->event_handler = EventHandler_401B80;
             is_player_faction_evolved();
-            v3->x = 0x26000;
+            v3->x = (render_width - 32) << 8;
             v3->field_88_unused = 1;
-            v3->y = 0x12000;
+            v3->y = (288 - sidebar_strip_shift()) << 8;
             v3->z_index = 2;
             v4 = v2->drawjob;
-            v2->x = 0x26400;
+            v2->x = (render_width - 28) << 8;
             v2->field_88_unused = 1;
-            v2->y = 0x13800;
+            v2->y = (312 - sidebar_strip_shift()) << 8;
             v2->z_index = 3;
             v4->on_update_handler = (DrawUpdateHandler)drawjob_update_handler_4483E0_ui;
             v2->drawjob->job_details.palette = per_player_sprite_palettes[player_sprite_color_by_player_side[player_side]];
@@ -1727,7 +1911,10 @@ void script_42D030_sidebar_tooltips(Script *a1)
             v9 = _445C00_text(v15, 40);
             v10 = _445C80_text(v15, 40);
             *(_DWORD *)(*((_DWORD *)v3 + 9) + 136) = 1;
-            v11 = render_string_create(
+            v11 = hd_text_box(
+                v15, (*(_DWORD *)(*((_DWORD *)v3 + 9) + 16) >> 8) + 8, (*(_DWORD *)(*((_DWORD *)v3 + 9) + 20) >> 8) + 22, true, 0x20000005);
+            bool translated = v11 != 0;
+            if (!translated) v11 = render_string_create(
                 0,
                 currently_running_lvl_mobd[MOBD_FONT_27].items,
                 (*(_DWORD *)(*((_DWORD *)v3 + 9) + 16) >> 8) - (8 * v10 + 8),
@@ -1740,7 +1927,7 @@ void script_42D030_sidebar_tooltips(Script *a1)
             v12 = 0;
             v11->field_18 = 0;
             v11->num_lines = 0;
-            render_string_445770(v11, v15, 0);
+            if (!translated) render_string_445770(v11, v15, 0);
             do
             {
                 script_wait_event(a1);
@@ -1885,6 +2072,9 @@ void sidebar_list_free()
 void sidebar_deinit()
 {
     sprite_list_remove(_47C96C_mobd_1F_sidebar_empty_blocks);
+    if (hd_sidebar_empty_blocks) sprite_list_remove(hd_sidebar_empty_blocks);
+    hd_sidebar_empty_blocks = 0;
+    hd_oil_box = hd_minimap_frame = 0;
     free(production_group_list);
     free(production_option_list);
     _47CA00_render_string = 0;

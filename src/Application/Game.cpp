@@ -31,6 +31,10 @@ using Application::GameWindowObserver;
 #include "src/Infrastructure/PlatformSpecific/OsTools.h"
 
 #include "src/Config.h"
+#include <SDL2/SDL.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #include "src/Infrastructure/Renderer/RendererConfigFactory.h"
 #include "src/Infrastructure/Renderer/RendererFactory.h"
@@ -88,6 +92,21 @@ void Game::Run() {
             std::string exe_dir = OsGetExecutableDirectory();
             Config::load(exe_dir.c_str());
         }
+    }
+
+    {
+        int display_width = 0, display_height = 0;
+#ifdef __EMSCRIPTEN__
+        display_width = EM_ASM_INT({ return Module.fullscreen ? screen.width : window.innerWidth; });
+        display_height = EM_ASM_INT({ return Module.fullscreen ? screen.height : window.innerHeight; });
+#else
+        SDL_DisplayMode display;
+        if (SDL_InitSubSystem(SDL_INIT_VIDEO) == 0 && SDL_GetDesktopDisplayMode(0, &display) == 0) {
+            display_width = display.w;
+            display_height = display.h;
+        }
+#endif
+        Config::fit_display(display_width, display_height);
     }
 
     int window_width = Config::vga_width;

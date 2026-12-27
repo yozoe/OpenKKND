@@ -1,3 +1,4 @@
+#include "src/HdSprites.h"
 #include "src/kknd.h"
 #include "src/_unsorted_data.h"
 #include "src/Map.h"
@@ -1719,12 +1720,12 @@ bool GAME_Load_UnpackMiscInfo(void *save_data)
                 v13->_C_sprite_sidebar->field_88_unused = 1;
                 v13->_C_sprite_sidebar->x = ((render_width > 0 ? render_width : Config::vga_width) - 32) << 8;
                 v13->_C_sprite_sidebar->field_88_unused = 1;
-                v13->_C_sprite_sidebar->y = 73728;
+                v13->_C_sprite_sidebar->y = 73728 - (sidebar_strip_shift() << 8);
                 v13->_C_sprite_sidebar->z_index = 2;
                 v13->_8_sprite->field_88_unused = 1;
                 v13->_8_sprite->x = (((render_width > 0 ? render_width : Config::vga_width) - 32) + 4) << 8;
                 v13->_8_sprite->field_88_unused = 1;
-                v13->_8_sprite->y = 79872;
+                v13->_8_sprite->y = 79872 - (sidebar_strip_shift() << 8);
                 v13->_8_sprite->z_index = 3;
                 v13->_8_sprite->drawjob->on_update_handler = (void(*)(void *, DrawJob *))drawjob_update_handler_4483E0_ui;
                 if (v13->field_4 <= 1)
@@ -2215,12 +2216,14 @@ void script_421D60_on_savegame_failed(Script *a1)
     RenderString *v5; // eax@1
     RenderString *v6; // esi@1
 
-    sprintf(str, aSS_0, errmsg_save[0], errmsg_save[1]);
+    sprintf(str, hd_word(aSS_0), hd_word(errmsg_save[0]), hd_word(errmsg_save[1]));
     v1 = (unsigned int)render_width >> 1;
     v2 = (unsigned int)render_height >> 1;
     v3 = _445C00_text(str, 128);
     v4 = _445C80_text(str, 128);
-    v5 = render_string_create(
+    v5 = hd_text_box(str, v1, v2 - 32, false, 0x40000000);
+    bool translated = v5 != 0;
+    if (!translated) v5 = render_string_create(
         0,
         currently_running_lvl_mobd[MOBD_FONT_27].items,
         v1 - (8 * (v4 + 2) >> 1),
@@ -2233,7 +2236,7 @@ void script_421D60_on_savegame_failed(Script *a1)
     v6 = v5;
     if (v5)
     {
-        render_string_445770(v5, str, 0);
+        if (!translated) render_string_445770(v5, str, 0);
         script_sleep(a1, 180);
         render_string_list_remove(v6);
     }

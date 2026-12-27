@@ -1,0 +1,175 @@
+// What the automatic test (mac/test/run.mjs) needs from the running game: its state, units for a crowd and where the time goes.
+// Nothing here does anything unless the test asks for it.
+#include <algorithm>
+#include <cstdio>
+#include <emscripten/emscripten.h>
+#include <string>
+#include <vector>
+
+#include "src/HdSprites.h"
+#include "src/kknd.h"
+#include "src/_unsorted_data.h"
+#include "src/_unsorted_functions.h"
+#include "src/Engine/Entity.h"
+#include "src/Engine/Infrastructure/EntityRepository.h"
+
+extern bool is_mission_running;
+
+// JSON. Positions are in pixels of the game's picture, like those of the mouse.
+extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
+    static std::string json;
+    char part[256];
+    const char *screen = is_mission_running ? "level" : current_level_lvl ? "menu" : "other";    // other: video, loading
+    snprintf(part, sizeof(part), "{\"screen\":\"%s\",\"page\":%d,\"level\":%d,\"side\":%d,\"cash\":%d,\"paused\":%s,\"hd\":%s,\"width\":%d,\"height\":%d",
+        screen, netz_47C6C0_mapd_idx, (int)current_level_idx, (int)player_side, game_globals_per_player.cash[player_side],
+        is_async_execution_supported ? "true" : "false", hd_is_enabled() ? "true" : "false", render_width, render_height);
+    json = part;
+    json += ",\"units\":[";
+    if (is_mission_running && entityRepo) {
+        bool first = true;
+        for (Entity *e : entityRepo->FindAll()) {
+            if (!e->sprite || e->destroyed) continue;
+            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s}",
+                first ? "" : ",", e->entity_id, (int)e->unit_id, (int)e->player_side,
+                (e->sprite->x - _47C380_mapd.mapd_cplc_render_x) >> 8, (e->sprite->y - _47C380_mapd.mapd_cplc_render_y) >> 8,
+                e->sprite->x >> 8, e->sprite->y >> 8, e->hitpoints, entity_402AC0_is_mode_402AB0(e) ? "true" : "false");
+            json += part;
+            first = false;
+        }
+    }
+    json += "]}";
+    return json.c_str();
+}
+
+// ----- units for a crowd
+
+struct NewUnit {
+    int unit, side, x, y;
+};
+static std::vector<NewUnit> new_units;
+
+// Position in pixels of the map. The unit appears with the next step of the game.
+extern "C" EMSCRIPTEN_KEEPALIVE void test_spawn(int unit, int side, int x, int y) {
+    new_units.push_back({ unit, side, x, y });
+}
+
+// ----- where the time goes. The functions are linked with --wrap, see the Makefile.
+
+enum { SCRIPTS, MOVES, ANIMATION, TURRETS, INPUT, MAP, PUMP, DRAW, SPRITES, EFFECTS, GROUND, UPLOAD, PARTS };
+static const char *const names[PARTS] = { "scripts", "moves", "animation", "turrets", "input", "map", "pump", "draw", "sprites", "effects", "ground", "upload" };
+static bool measuring;
+static double spent[PARTS];
+static int steps, frames, drawn;
+
+struct Timer {
+    int part;
+    double start;    // 0 if it began before the measurement
+    explicit Timer(int part) : part(part), start(measuring ? emscripten_get_now() : 0) {}
+    ~Timer() {
+        if (measuring && start > 0) spent[part] += emscripten_get_now() - start;
+    }
+};
+
+extern "C" EMSCRIPTEN_KEEPALIVE void test_measure() {
+    for (double &t : spent) t = 0;
+    steps = frames = drawn = 0;
+    measuring = true;
+}
+
+// JSON: milliseconds for each step of the game since test_measure(), for "draw" and its parts for each picture that was drawn.
+// The game leaves out pictures when it is late.
+extern "C" EMSCRIPTEN_KEEPALIVE const char *test_times() {
+    static std::string json;
+    char part[64];
+    measuring = false;
+    snprintf(part, sizeof(part), "{\"steps\":%d,\"drawn\":%.0f", steps, frames ? (double)drawn / frames : 0);
+    json = part;
+    for (int i = 0; i < PARTS; ++i) {
+        snprintf(part, sizeof(part), ",\"%s\":%.3f", names[i], spent[i] / std::max(i < DRAW ? steps : frames, 1));
+        json += part;
+    }
+    json += "}";
+    return json.c_str();
+}
+
+extern "C" {    // the names are those the compiler gives to the functions of the game
+void __real__Z18script_list_updatev();
+void __wrap__Z18script_list_updatev() {
+    for (auto &u : new_units) spawn_unit((UNIT_ID)u.unit, u.x << 8, u.y << 8, (PLAYER_SIDE)u.side);
+    new_units.clear();
+    if (measuring) ++steps;
+    Timer timer(SCRIPTS);
+    __real__Z18script_list_updatev();
+}
+
+void __real__Z28sprite_list_update_positionsv();
+void __wrap__Z28sprite_list_update_positionsv() {
+    Timer timer(MOVES);
+    __real__Z28sprite_list_update_positionsv();
+}
+
+bool __real__Z25draw_list_update_and_drawv();
+bool __wrap__Z25draw_list_update_and_drawv() {
+    Timer timer(DRAW);
+    bool done = __real__Z25draw_list_update_and_drawv();
+    frames += measuring && done;
+    return done;
+}
+
+bool __real__Z14hd_draw_spritePK21DrawHandlerData_UnitsbPKhiiiiii(const DrawHandlerData_Units *, bool, const unsigned char *, int, int, int, int, int, int);
+bool __wrap__Z14hd_draw_spritePK21DrawHandlerData_UnitsbPKhiiiiii(
+    const DrawHandlerData_Units *data, bool mirrored, const unsigned char *palette, int a, int b, int c, int d, int e, int f
+) {
+    Timer timer(SPRITES);
+    drawn += measuring;
+    return __real__Z14hd_draw_spritePK21DrawHandlerData_UnitsbPKhiiiiii(data, mirrored, palette, a, b, c, d, e, f);
+}
+
+void __real__Z15hd_draw_effectsv();
+void __wrap__Z15hd_draw_effectsv() {
+    Timer timer(EFFECTS);
+    __real__Z15hd_draw_effectsv();
+}
+
+void __real__Z14hd_draw_groundv();
+void __wrap__Z14hd_draw_groundv() {
+    Timer timer(GROUND);
+    __real__Z14hd_draw_groundv();
+}
+
+void __real__Z12hd_end_framev();
+void __wrap__Z12hd_end_framev() {
+    Timer timer(UPLOAD);
+    __real__Z12hd_end_framev();
+}
+
+void __real__Z27sprite_list_init_mobd_itemsv();
+void __wrap__Z27sprite_list_init_mobd_itemsv() {
+    Timer timer(ANIMATION);
+    __real__Z27sprite_list_init_mobd_itemsv();
+}
+
+void __real__Z25_44C4B0_mess_with_turretsv();
+void __wrap__Z25_44C4B0_mess_with_turretsv() {
+    Timer timer(TURRETS);
+    __real__Z25_44C4B0_mess_with_turretsv();
+}
+
+void __real__Z20input_update_keyboardv();
+void __wrap__Z20input_update_keyboardv() {
+    Timer timer(INPUT);
+    __real__Z20input_update_keyboardv();
+}
+
+void __real__Z17_4393F0_call_mapdv();
+void __wrap__Z17_4393F0_call_mapdv() {
+    Timer timer(MAP);
+    __real__Z17_4393F0_call_mapdv();
+}
+
+void __real__Z16TimedMessagePumpv();
+void __wrap__Z16TimedMessagePumpv() {
+    Timer timer(PUMP);
+    __real__Z16TimedMessagePumpv();
+}
+}

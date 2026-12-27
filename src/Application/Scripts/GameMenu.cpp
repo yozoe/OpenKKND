@@ -4,10 +4,22 @@
 #include "src/_unsorted_data.h"
 #include "src/_unsorted_functions.h"
 #include "src/Cursor.h"
+#include "src/HdSprites.h"
 #include "src/RenderDrawHandlers.h"
 #include "src/Script.h"
 #include "src/ScriptEvent.h"
 #include "src/Sprite.h"
+
+
+// One picture from the HD pack in place of the text if there is one, else letter by letter.
+static void render_menu_text(RenderString *string, const char *picture, const char *text)
+{
+    MobdSprtImage *image = hd_text_image(picture, string->mobd_font__see_sub405A60->_[33]->sprt);
+    if (image && string->pstru8)
+        string->pstru8->drawjob->job_details.image = image;
+    else
+        render_string_443D80(string, text, 0);
+}
 
 
 #define VOLUME_SLIDER_MUSIC     (void *)0
@@ -362,6 +374,7 @@ void script_ingame_menu_create_briefing_dialog(Script *script)
     {
         num_lines = 0;
         v4 = 5;
+        const std::vector<std::string> *translation;
         // get current level mission briefing
         if (current_level_idx >= LEVEL_SURV_16 && current_level_idx <= LEVEL_MUTE_25)
         {
@@ -371,13 +384,24 @@ void script_ingame_menu_create_briefing_dialog(Script *script)
                 : current_level_idx - LEVEL_MUTE_16;
             int cm_idx = mission_offset + 10 * is_surv;
             current_mission_briefing = (char *)custom_missions_in_game_briefing[cm_idx];
+            translation = hd_translation("added " + std::to_string(cm_idx));
         }
         else
         {
             current_mission_briefing = mission_briefings[current_level_idx];
+            translation = hd_translation("mission " + std::to_string(current_level_idx));
         }
 
         render_string_445AE0(render_string);
+        if (translation)
+        {
+            for (int i = 0; i < (int)translation->size() && i < 11; ++i)
+            {
+                int row = i ? i + 1 : 0;    // an empty line below the title
+                hd_write_line(render_string, row, 134 + menu_offset_x, 82 + menu_offset_y + row * HD_LINE_HEIGHT, (*translation)[i]);
+            }
+            current_mission_briefing = (char *)"";
+        }
         loop_counter = 0;
         do
         {
@@ -758,7 +782,7 @@ void script_ingame_menu_master_script(Script *a1)
                         render_string_445AE0(_47C65C_render_string);
                         _47C65C_render_string->field_18 = 0;
                         _47C65C_render_string->num_lines = 0;
-                        render_string_443D80(_47C65C_render_string, aAreYouSureYouW, 0);
+                        render_menu_text(_47C65C_render_string, "#restart", aAreYouSureYouW);
                         v10 = sprite_create_scripted(MOBD_INGAME_MENU_CONTROLS, v1->sprite, script_ingame_menu_restart_yes, SCRIPT_COROUTINE, 0);
                         if (v10)
                             v10->script->field_1C = 1;
@@ -782,7 +806,7 @@ void script_ingame_menu_master_script(Script *a1)
                         render_string_445AE0(_47C65C_render_string);
                         _47C65C_render_string->field_18 = 0;
                         _47C65C_render_string->num_lines = 0;
-                        render_string_443D80(_47C65C_render_string, aAreYouSureYo_0, 0);
+                        render_menu_text(_47C65C_render_string, "#quit", aAreYouSureYo_0);
                         v12 = sprite_create_scripted(MOBD_INGAME_MENU_CONTROLS, v1->sprite, script_ingame_menu_quit_yes, SCRIPT_COROUTINE, 0);
                         if (v12)
                             v12->script->field_1C = 1;
@@ -842,7 +866,7 @@ void script_ingame_menu_create_options_dialog(Script *a1)
     render_string_445AE0(_47C65C_render_string);
     _47C65C_render_string->field_18 = 0;
     _47C65C_render_string->num_lines = 0;
-    render_string_443D80(_47C65C_render_string, " SFX VOLUME\n\n\n\nMUSIC VOLUME", 0);
+    render_menu_text(_47C65C_render_string, "#volume", " SFX VOLUME\n\n\n\nMUSIC VOLUME");
     v2 = sprite_create_scripted(MOBD_INGAME_MENU_CONTROLS, v1, script_ingame_menu_options_done, SCRIPT_COROUTINE, 0);
     if (v2)
         v2->script->field_1C = 1;

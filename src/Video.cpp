@@ -1,7 +1,13 @@
+#include <algorithm>
+#include <cstring>
+#include <string>
+#include <vector>
+
 #include <SDL2/SDL.h>
 
 #include "src/Video.h"
 #include "src/DirectSoundSdl2.h"
+#include "src/HdSprites.h"
 
 #include "src/_unsorted_data.h"
 #include "src/_unsorted_functions.h"
@@ -310,6 +316,44 @@ bool VIDEO_IsVideoInvalid()
     return video == 0;
 }
 
+// The text beside a briefing in Chinese. Line n is typed while the original types its line n.
+static const std::vector<std::string> *subtitles_translation;
+static int subtitles_line, subtitles_letters;
+
+static void write_translated_subtitles(const char *text, int length)
+{
+    static const int ROWS = 14;
+    for (int i = 0; i < length; ++i)
+    {
+        if (text[i] == '\n')
+        {
+            ++subtitles_line;
+            subtitles_letters = 0;
+        }
+        else if (text[i] >= 32)
+            ++subtitles_letters;
+    }
+    std::vector<std::string> lines;    // with single empty lines only
+    int limit = 1000;
+    for (int i = 0; i <= subtitles_line && i < (int)subtitles_translation->size(); ++i)
+    {
+        const std::string &line = (*subtitles_translation)[i];
+        if (line.empty() && (lines.empty() || lines.back().empty()))
+            continue;
+        lines.push_back(line);
+        limit = i == subtitles_line ? (subtitles_letters + 1) / 2 : 1000;
+    }
+    int first = std::max((int)lines.size() - ROWS, 0);
+    int x = video_4780F8_subtitles->pstru8->drawjob->job_details.x + 8;
+    int y = video_4780F8_subtitles->pstru8->drawjob->job_details.y + 6;
+    for (int row = 0; row < ROWS; ++row)
+    {
+        bool last = first + row == (int)lines.size() - 1;
+        hd_write_line(video_4780F8_subtitles, row, x, y + row * HD_LINE_HEIGHT,
+            first + row < (int)lines.size() ? lines[first + row] : std::string(), last ? limit : 1000);
+    }
+}
+
 //----- (0040D2D0) --------------------------------------------------------
 bool VIDEO_ReadAndAllocDrawJob_2(const char *a1, stru1_draw_params *a2, stru1_draw_params *a3, RenderString *a4, int width, int height, int z_index)
 {
@@ -359,7 +403,12 @@ bool VIDEO_ReadAndAllocDrawJob_2(const char *a1, stru1_draw_params *a2, stru1_dr
                 video_477DC0 = 0;
             }
             if (a4)
+            {
                 VIDEO_40D430(a4);
+                const char *name = strrchr(a1, '/');
+                subtitles_translation = hd_translation(std::string("video ") + (name ? name + 1 : a1));
+                subtitles_line = subtitles_letters = 0;
+            }
             video_477DF0 = 0;
             result = 1;
         }
@@ -397,6 +446,11 @@ void VIDEO_40D450(char *a1, int a2)
     char *v7; // eax@10
 
     v2 = a1;
+    if (video_4780F8_subtitles && a2 > 0 && subtitles_translation)
+    {
+        write_translated_subtitles(a1, a2);
+        return;
+    }
     if (video_4780F8_subtitles && a2 > 0)
     {
         v3 = a2;

@@ -2104,6 +2104,9 @@ void script_main_menu_kaos_start(Script *a1)
 
 
 
+static int gallery_page = 0;    // see script_gallery_button
+static Sprite *gallery_buttons[2];
+
 //----- (0043D5F0) --------------------------------------------------------
 void script_main_menu_multiplayer_cancel(Script *a1)
 {
@@ -2121,8 +2124,15 @@ void script_main_menu_multiplayer_cancel(Script *a1)
     v1->z_index = 1;
     a1->script_type = SCRIPT_TYPE_17;
     stru29_list_4439F0(v1, 0, 1, 1, 0);
-    while (!script_443780(a1, 2044, 1, 0))
-        ;
+    bool gallery = hd_show_gallery(0) != 0;
+    do
+    {
+        if (gallery && gallery_page)
+            hd_show_gallery(gallery_page = 0);
+        while (!script_443780(a1, gallery ? 1888 : 2044, 1, 0))
+            ;
+    } while (gallery && gallery_page);
+    gallery_buttons[0] = gallery_buttons[1] = 0;
     netz_47C6BC_mapd_idx = netz_47C6C0_mapd_idx;
     netz_47C6C0_mapd_idx = 0;
     script_408500_anim(a1);
@@ -2140,6 +2150,106 @@ void script_main_menu_multiplayer_cancel(Script *a1)
 }
 
 
+// With HD art the multiplayer menu is a gallery of the drawings: page 0 lists the titles, a click opens one, two of
+// the old buttons turn the pages and Cancel first goes back to the titles.
+
+// The buttons that turn the pages are of no use on the first page.
+static void gallery_show_buttons(bool visible)
+{
+    for (Sprite *button : gallery_buttons)
+    {
+        for (Sprite *sprite = button; sprite; sprite = sprite == button ? button->parent : 0)
+        {
+            if (visible)
+                sprite->drawjob->flags &= ~0x40000000u;
+            else
+                sprite->drawjob->flags |= 0x40000000u;
+        }
+    }
+}
+
+// Lets the user choose a title. Runs until the screen is left.
+static void gallery_titles_loop(Script *a1)
+{
+    RenderString *mark = 0;
+    gallery_page = 0;
+    hd_show_gallery(gallery_page);
+    while (1)
+    {
+        script_yield_any_trigger(a1, 1);
+        while (ScriptEvent *event = script_get_next_event(a1))
+            script_discard_event(event);
+        if (netz_47C6C0_mapd_idx != 1)      // the screen is being left
+        {
+            if (mark)
+                render_string_list_remove(mark);
+            script_terminate(a1);
+        }
+        gallery_show_buttons(gallery_page != 0);
+
+        MouseInput mouse;
+        input_get_mouse_state(&mouse);
+        int mx = (mouse.cursor_x_x256 >> 8) - menu_offset_x, my = (mouse.cursor_y_x256 >> 8) - menu_offset_y;
+        int x, y, width, height, below = 0;
+        for (int i = 1; !gallery_page && !below && hd_gallery_title(i, &x, &y, &width, &height); ++i)
+        {
+            if (mx >= x && mx < x + width && my >= y && my < y + height)
+                below = i;
+        }
+        if (mark)
+            render_string_list_remove(mark);
+        mark = 0;
+        if (below && menu_clicked(x, y, width, height))
+        {
+            gallery_page = below;
+            hd_show_gallery(gallery_page);
+        }
+        else if (below)
+        {
+            mark = render_menu_box("#title", x + menu_offset_x, y + menu_offset_y, width, height, 0, 0, 5);
+        }
+    }
+}
+
+// False without gallery. step is 0 for the button that is not needed; its script handles the titles.
+static bool script_gallery_button(Script *a1, int label, int dx, int dy, int step)
+{
+    int pages = hd_show_gallery(0);
+    if (!pages)
+        return false;
+    Sprite *sprite = a1->sprite;
+    if (!step)
+    {
+        sprite->drawjob->flags |= 0x40000000u;
+        gallery_titles_loop(a1);
+    }
+    sprite->x += dx * 256;
+    sprite->y += dy * 256;
+    Sprite *plate = sprite_create(MOBD_45, 0, sprite);
+    sprite->mobd_id = MOBD_45;
+    sprite->parent = plate;
+    plate->parent = 0;
+    plate->z_index = 0;
+    sprite->z_index = 1;
+    a1->script_type = SCRIPT_TYPE_2;
+    stru29_list_4439F0(sprite, 0, 0, 1, 0);
+    gallery_buttons[step > 0] = sprite;
+    while (1)
+    {
+        while (!script_443780(a1, label, 1, 0))
+            ;
+        if (!gallery_page)
+            continue;
+        gallery_page += step;
+        if (gallery_page < 1)
+            gallery_page = pages - 1;
+        if (gallery_page >= pages)
+            gallery_page = 1;
+        hd_show_gallery(gallery_page);
+    }
+    return true;
+}
+
 //----- (0043D090) --------------------------------------------------------
 void script_main_menu_multiplayer_ipx(Script *a1)
 {
@@ -2149,6 +2259,8 @@ void script_main_menu_multiplayer_ipx(Script *a1)
     int v4; // edi@3
     DataMapd *v7; // eax@11
     DWORD pcbBuffer; // [sp+Ch] [bp-4h]@2
+
+    if (script_gallery_button(a1, 1792, -124, 224, -1)) return;
 
     if (dword_46E404)
     {
@@ -2211,6 +2323,8 @@ void script_main_menu_multiplayer_serial(Script *a1)
     int v3; // edi@1
     DataMapd *v6; // eax@9
 
+    if (script_gallery_button(a1, 1904, 5, 163, 1)) return;
+
     v1 = a1->sprite;
     v2 = sprite_create(MOBD_45, 0, a1->sprite);
     v1->mobd_id = MOBD_45;
@@ -2260,6 +2374,8 @@ void script_main_menu_multiplayer_modem(Script *a1)
     Sprite *v2; // eax@1
     int v3; // edi@1
     DataMapd *v6; // eax@9
+
+    if (script_gallery_button(a1, 0, 0, 0, 0)) return;
 
     v1 = a1->sprite;
     v2 = sprite_create(MOBD_45, 0, a1->sprite);

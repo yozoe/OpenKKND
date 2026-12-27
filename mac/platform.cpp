@@ -60,3 +60,20 @@ extern "C" int __wrap_fclose(FILE *file) {
     if (result == 0 && !path.empty() && !host_save_file(path.c_str())) return EOF;
     return result;
 }
+
+// Linked with --wrap=emscripten_sleep. The browser makes a sleep of 0 ms at least 4 ms long. The game and SDL only want to
+// give the browser a chance to do its work, which a message does without waiting.
+EM_ASYNC_JS(void, host_yield, (), {
+    const channel = Module.yieldChannel ??= new MessageChannel();
+    await new Promise(done => {
+        channel.port1.onmessage = done;
+        channel.port2.postMessage(0);
+    });
+});
+
+extern "C" void __real_emscripten_sleep(unsigned int ms);
+
+extern "C" void __wrap_emscripten_sleep(unsigned int ms) {
+    if (ms) __real_emscripten_sleep(ms);
+    else host_yield();
+}

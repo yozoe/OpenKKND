@@ -482,6 +482,8 @@ void _423C60_custom_mission_make_briefing_lines(int a1)
     v1 = 0;
     v13 = a1;
     v12 = 0;
+    auto translation = hd_translation(
+        "scroll " + std::to_string(_47A1A8_custom_mission_idx + 10 * _47A1AC_is_custom_surv_mission));
     do
     {
         if (!v13 || render_string_4059C0(_47C65C_render_string, v1, 0))
@@ -489,6 +491,11 @@ void _423C60_custom_mission_make_briefing_lines(int a1)
             v2 = 0;
             v3 = _47A1A4_custom_mission_briefing_line;
             briefing = (char *)custom_missions[_47A1A8_custom_mission_idx + 10 * _47A1AC_is_custom_surv_mission].briefing[_47A1A4_custom_mission_briefing_line];
+            if (translation)
+            {
+                bool more = _47A1A4_custom_mission_briefing_line < (int)translation->size();
+                briefing = more ? (char *)(*translation)[_47A1A4_custom_mission_briefing_line].c_str() : nullptr;
+            }
             if (briefing)
             {
                 v3 = _47A1A4_custom_mission_briefing_line++ + 1;
@@ -525,10 +532,18 @@ void _423C60_custom_mission_make_briefing_lines(int a1)
             render_string_405A20(_47C65C_render_string, v12, y);
             _47C65C_render_string->num_lines = v12;
             _47C65C_render_string->field_18 = 0;
-            render_string_405A60(_47C65C_render_string, asc_464C60, 0, y);
-            _47C65C_render_string->field_18 = 0;
-            render_string_405A60(_47C65C_render_string, briefing, 0, y);
-            render_string_405A60(_47C65C_render_string, asc_464C88, 0, y);
+            if (translation)
+            {
+                int x = _47C65C_render_string->pstru8->drawjob->job_details.x + 14;
+                hd_write_line(_47C65C_render_string, v12, x, y, briefing);
+            }
+            else
+            {
+                render_string_405A60(_47C65C_render_string, asc_464C60, 0, y);
+                _47C65C_render_string->field_18 = 0;
+                render_string_405A60(_47C65C_render_string, briefing, 0, y);
+                render_string_405A60(_47C65C_render_string, asc_464C88, 0, y);
+            }
             if (v2)
             {
                 v8 = line_type - 1;

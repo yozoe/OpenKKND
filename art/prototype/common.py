@@ -46,6 +46,12 @@ def sun(direction, energy, color, angle):
     bpy.context.scene.collection.objects.link(o)
 
 
+def short_shadows():
+    """For infantry, after reset(): a steeper main light, so that shadows are half as long."""
+    main = max((o for o in bpy.data.objects if o.type == "LIGHT"), key=lambda o: o.data.energy)
+    main.rotation_euler = Vector((0.28, -0.09, -0.95)).to_track_quat("-Z", "Y").to_euler()
+
+
 def ground(sx, sy, z=0.0):
     """Screen position in original pixels (y down) + height -> world position."""
     return Vector((sx * PX, (-sy * PX - z * CE) / SE, z))

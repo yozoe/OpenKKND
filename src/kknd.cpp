@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "src/HdSprites.h"
 #include "src/kknd.h"
 
 #include "src/_unsorted_functions.h"
@@ -1477,7 +1478,7 @@ void entity_show_hint(Entity *a1)
 		v2 = a1->player_side;
 		if (v2)
 		{
-			sprintf(byte_4773D0, aSSS, netz_47A740[v2 + 1].player_name, a1->stats->name);
+			snprintf(byte_4773D0, sizeof(byte_4773D0), hd_word(aSSS), netz_47A740[v2 + 1].player_name, hd_word(a1->stats->name));
 			show_message_ex(v1, byte_4773D0);
 		}
 	}
@@ -13334,6 +13335,7 @@ LABEL_25:
 	v3->_44_mobd_lookup_idx = v9;
 	v3->_C_entity = a1a;
 	v3->group_id = v2;
+	v3->sidebar = 0;
 	v3->field_20 = -1;
 	v3->field_40 = v9 + 16 * v2;
 	v3->prev_option = (ProductionOption *)&v3->next_option;
@@ -14904,7 +14906,9 @@ void script_show_message_ex(Script *a1)
 			}
 			v11 = _445C00_text(text, 128);
 			v12 = _445C80_text(text, 128);
-			v13 = render_string_create(
+			v13 = hd_text_box(text, v9, v10 - 32, false, 0x20000005);
+			bool translated = v13 != 0;
+			if (!translated) v13 = render_string_create(
 				0,
 				currently_running_lvl_mobd[MOBD_FONT_27].items,
 				v9 - (8 * (v12 + 2) >> 1),
@@ -14914,7 +14918,7 @@ void script_show_message_ex(Script *a1)
 				0x20000005,
 				8,
 				8);
-			render_string_445770(v13, text, 0);
+			if (!translated) render_string_445770(v13, text, 0);
 			v1 = script_yield_any_trigger(a1, 4 * strlen(text)) & SCRIPT_FLAGS_20_EVENT_TRIGGER;
 			render_string_list_remove(v13);
 		}
@@ -15032,7 +15036,9 @@ void script_show_message(Script *a1)
 			}
 			v10 = _445C00_text(v2, 128);
 			v11 = _445C80_text(v2, 128);
-			v12 = render_string_create(
+			v12 = hd_text_box(v2, v8, v9 - 32, false, 0x20000005);
+			bool translated = v12 != 0;
+			if (!translated) v12 = render_string_create(
 				0,
 				currently_running_lvl_mobd[MOBD_FONT_27].items,
 				v8 - (8 * (v11 + 2) >> 1),
@@ -15042,7 +15048,7 @@ void script_show_message(Script *a1)
 				536870917,
 				8,
 				8);
-			render_string_445770(v12, v2, 0);
+			if (!translated) render_string_445770(v12, v2, 0);
 			v1 = script_yield_any_trigger(a1, 200) & SCRIPT_FLAGS_20_EVENT_TRIGGER;
 			render_string_list_remove(v12);
 		}

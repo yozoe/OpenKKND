@@ -1,0 +1,379 @@
+#include "src/HdEffects.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "src/kknd.h"
+#include "src/HdSprites.h"
+#include "src/Map.h"
+#include "src/Render.h"
+#include "src/_unsorted_data.h"
+#include "src/_unsorted_functions.h"
+#include "src/Engine/Entity.h"
+#include "src/Engine/Infrastructure/EntityRepository.h"
+
+// How the engine of a vehicle smokes. Distances in original pixels.
+struct Exhaust {
+    int unit_id;
+    float back, up, side;    // where it leaves the vehicle, seen from its middle
+    float size;              // radius of a puff at the end of its life
+    float per_second;
+    int shade;               // brightness of the smoke
+    float strength;
+};
+static const Exhaust exhausts[] = {
+    { UNIT_STATS_SURV_DIRT_BIKE, 8, 3, 0, 5, 9, 176, .40f },
+    { UNIT_STATS_SURV_4x4_PICKUP, 14, 4, 3, 7, 9, 150, .42f },
+    { UNIT_STATS_SURV_ATV, 15, 5, 3, 7, 9, 130, .45f },
+    { UNIT_STATS_SURV_ATV_FLAMETHROWER, 15, 5, 3, 7, 9, 130, .45f },
+    { UNIT_STATS_SURV_ANACONDA_TANK, 18, 8, 4, 10, 10, 84, .55f },
+    { UNIT_STATS_SURV_BARRAGE_CRAFT, 18, 8, 4, 10, 10, 84, .55f },
+    { UNIT_STATS_SURV_AUTOCANNON_TANK, 18, 8, 4, 10, 10, 84, .55f },
+    { UNIT_STATS_SURV_MOBILE_OUTPOST, 20, 10, 4, 11, 10, 84, .55f },
+    { UNIT_STATS_SURV_MOBILE_DERRICK, 18, 9, 4, 9, 9, 100, .50f },
+    { UNIT_STATS_SURV_TANKER, 18, 9, 4, 9, 9, 100, .50f },
+    { UNIT_STATS_TANKER_CONVOY, 18, 9, 4, 9, 9, 100, .50f },
+    // home-made engines of the Evolved: darker
+    { UNIT_STATS_MUTE_BIKE_AND_SIDECAR, 9, 3, 0, 7, 10, 72, .50f },
+    { UNIT_STATS_MONSTER_TRUCK, 16, 9, 4, 10, 11, 48, .60f },
+    { UNIT_STATS_MUTE_MOBILE_DERRICK, 18, 9, 4, 10, 10, 60, .55f },
+    { UNIT_STATS_MUTE_TANKER, 18, 9, 4, 10, 10, 60, .55f },
+};
+
+struct Puff {
+    float x, y, vx, vy;    // in original pixels on the map
+    float age, life, size, strength;
+    unsigned int rgb;
+    int shape;
+};
+struct Glow {              // sparks, flames and flashes: light that is added to the picture
+    float x, y, vx, vy, gravity;
+    float age, life, size, strength;
+    unsigned int rgb;
+};
+struct Engine_ {
+    int x, y;
+    float dx, dy;          // direction of travel
+    float still, due;
+    int frame;
+};
+static std::vector<Puff> puffs;
+static std::map<int, Engine_> engines;    // by entity id
+static std::vector<Glow> glows;
+static const size_t MAX_PUFFS = 260, MAX_GLOWS = 400;
+
+// not the random numbers of the game: effects must not change what happens in it
+static float random01() {
+    static uint32_t state = 0x2545F491;
+    state ^= state << 13;
+    state ^= state >> 17;
+    state ^= state << 5;
+    return (state >> 8) / 16777216.f;
+}
+
+static const Exhaust *find_exhaust(int unit_id) {
+    for (auto &e : exhausts) {
+        if (e.unit_id == unit_id) return &e;
+    }
+    return nullptr;
+}
+
+static void smoke(const Entity *entity, const Exhaust &e, float seconds, int frame) {
+    const Sprite *sprite = entity->sprite;
+    auto found = engines.find(entity->entity_id);
+    if (found == engines.end()) {
+        engines[entity->entity_id] = { sprite->x, sprite->y, 0, 0, 1, 0, frame };
+        return;
+    }
+    Engine_ &engine = found->second;
+    float dx = (sprite->x - engine.x) / 256.f, dy = (sprite->y - engine.y) / 256.f;
+    float length = std::sqrt(dx * dx + dy * dy);
+    engine.x = sprite->x;
+    engine.y = sprite->y;
+    engine.frame = frame;
+    if (length > 40) return;    // put somewhere else
+    if (length < .02f) {
+        engine.still += seconds;
+        if (engine.still > .15f) return;    // the game moves units in fewer steps than frames are drawn
+    } else {
+        if (engine.still > .5f) engine.due = -1;    // a little more when it starts
+        engine.still = 0;
+        engine.dx = engine.dx * .8f + dx / length * .2f;
+        engine.dy = engine.dy * .8f + dy / length * .2f;
+    }
+    engine.due -= seconds * e.per_second;
+    while (engine.due <= 0 && puffs.size() < MAX_PUFFS) {
+        engine.due += 1;
+        float l = std::max(.01f, std::sqrt(engine.dx * engine.dx + engine.dy * engine.dy));
+        float fx = engine.dx / l, fy = engine.dy / l;
+        Puff p;
+        p.x = sprite->x / 256.f - fx * e.back - fy * e.side + random01() * 2 - 1;
+        p.y = sprite->y / 256.f - fy * e.back * .8f + fx * e.side * .8f - e.up + random01() * 2 - 1;
+        p.vx = -fx * 7 + 4 + random01() * 4 - 2;
+        p.vy = -fy * 5 - 8 - random01() * 5;
+        p.age = 0;
+        p.life = .7f + random01() * .4f;
+        p.size = e.size * .9f * (.8f + random01() * .4f);
+        p.strength = e.strength * (.8f + random01() * .4f);
+        // a neutral grey looks blue on the orange ground
+        int shade = e.shade + (int)(random01() * 20) - 10;
+        p.rgb = shade << 16 | shade * 92 / 100 << 8 | shade * 82 / 100;
+        p.shape = (int)(random01() * 1000);
+        puffs.push_back(p);
+    }
+}
+
+// Construction: dust, welding (Survivors) or hammering (Evolved), lamps and fires.
+struct Building {
+    int unit_id;
+    const char *name;
+    bool evolved;
+};
+static const Building buildings[] = {
+    { UNIT_STATS_SURV_DRILL_RIG, "drillrig", false }, { UNIT_STATS_MUTE_DRILL_RIG, "mute_drillrig", true },
+    { UNIT_STATS_SURV_POWER_STATION, "power_station", false }, { UNIT_STATS_MUTE_POWER_STATION, "mute_power_station", true },
+    { UNIT_STATS_SURV_DETENTION_CENTER, "detention_center", false }, { UNIT_STATS_MUTE_HOLDING_PENS, "holding_pen", true },
+    { UNIT_STATS_SURV_GUARD_TOWER, "guard_tower", false }, { UNIT_STATS_MUTE_MACHINEGUN_NEST, "machinegun_nest", true },
+    { UNIT_STATS_SURV_CANNON_TOWER, "cannon_tower", false }, { UNIT_STATS_MUTE_GRAPESHOT_TOWER, "grapeshot_tower", true },
+    { UNIT_STATS_SURV_MISSILE_BATTERY, "missile_battery", false }, { UNIT_STATS_MUTE_ROTARY_CANNON, "rotary_cannon", true },
+    { UNIT_STATS_SURV_OUTPOST, "outpost", false }, { UNIT_STATS_MUTE_CLANHALL, "clanhall", true },
+    { UNIT_STATS_SURV_MACHINE_SHOP, "machine_shop", false }, { UNIT_STATS_MUTE_BLACKSMITH, "blacksmith", true },
+    { UNIT_STATS_MUTE_BEAST_ENCLOSURE, "beast_enclosure", true }, { UNIT_STATS_SURV_REPAIR_BAY, "repair_bay", false },
+    { UNIT_STATS_MUTE_MENAGERIE, "menagerie", true }, { UNIT_STATS_SURV_RESEARCH_LAB, "research_lab", false },
+    { UNIT_STATS_MUTE_ALCHEMY_HALL, "alchemy_hall", true },
+};
+
+static const Building *find_building(int unit_id) {
+    for (auto &b : buildings) {
+        if (b.unit_id == unit_id) return &b;
+    }
+    return nullptr;
+}
+
+struct Place {             // a line of HD/<building>.fx, in original pixels from the position of the sprite
+    char kind;             // l(amp), f(ire), w(eld)
+    float x, y;
+    int stage;
+};
+static const std::vector<Place> &places(const char *building) {
+    static std::map<std::string, std::vector<Place>> files;
+    auto found = files.find(building);
+    if (found != files.end()) return found->second;
+    auto &result = files[building];
+    if (FILE *file = fopen((std::string(game_data_installation_dir) + "/HD/" + building + ".fx").c_str(), "r")) {
+        char kind[16];
+        Place p;
+        while (result.size() < 200 && fscanf(file, "%15s %f %f %d", kind, &p.x, &p.y, &p.stage) == 4) {
+            p.kind = kind[0];
+            result.push_back(p);
+        }
+        fclose(file);
+    }
+    return result;
+}
+
+struct Site {
+    const void *image;     // changes with every stage
+    int stage, frame;
+    float time, dust, pause, work, due, fire;
+    float x, y;            // where somebody works, from the position of the sprite
+};
+static std::map<int, Site> sites;
+
+static void add_puff(float x, float y, float vx, float vy, float life, float size, unsigned int rgb, float strength) {
+    if (puffs.size() < MAX_PUFFS) puffs.push_back({ x, y, vx, vy, 0, life, size, strength, rgb, (int)(random01() * 1000) });
+}
+
+static void add_glow(float x, float y, float vx, float vy, float gravity, float life, float size, unsigned int rgb, float strength) {
+    if (glows.size() < MAX_GLOWS) glows.push_back({ x, y, vx, vy, gravity, 0, life, size, strength, rgb });
+}
+
+// Whether the original picture shows something there; its rows are runs of empty and painted pixels.
+static bool is_painted(const MobdSprtImage *image, int x, int y) {
+    const DrawHandlerData_Units *data = image->data;
+    if (x < 0 || y < 0 || x >= data->width || y >= data->height) return false;
+    if (image->flags & 1) x = data->width - 1 - x;
+    const unsigned char *row = data->sprite_data;
+    if (data->type != 2) return row[y * data->width + x] != 0;
+    while (y--) row += *row;
+    const unsigned char *end = row + *row;
+    for (++row; row + 1 < end; ) {
+        x -= *row++;
+        if (x < 0) return false;
+        int painted = *row++;
+        if (x < painted) return true;
+        x -= painted;
+        row += painted;
+    }
+    return false;
+}
+
+static void sparks(float x, float y, int count, float up) {
+    for (int i = 0; i < count; ++i) {
+        unsigned int rgb = random01() < .4f ? 0xFFE09A : 0xFF9A3C;
+        add_glow(x, y, random01() * 44 - 22, -random01() * up, 110, .25f + random01() * .4f, 1.3f + random01() * .8f, rgb, 1);
+    }
+}
+
+static void construct(const Entity *entity, const Building *building, float seconds, int frame) {
+    const Sprite *sprite = entity->sprite;
+    const DataMobdItem_stru0 *item = sprite->_54_inside_mobd_ptr4;
+    auto found = sites.find(entity->entity_id);
+    if (!item || !item->sprt || !item->sprt->data) return;
+    float px = sprite->x / 256.f, py = sprite->y / 256.f;
+    float width = item->sprt->data->width, height = item->sprt->data->height;
+    float middle = px - item->x_offset + width / 2, base = py - item->y_offset + height * .78f;
+
+    if (!entity_402AC0_is_mode_402AB0(const_cast<Entity *>(entity))) {
+        if (found == sites.end()) return;
+        if (found->second.time > 1) {    // finished: a ring of dust
+            for (int i = 0; i < 60; ++i) {
+                float a = random01() * 6.2832f, c = std::cos(a), s = std::sin(a);
+                float out = .3f + random01() * .16f, speed = .5f + random01() * .8f;
+                add_puff(middle + c * width * out, base + s * height * out * .5f, c * 26 * speed, s * 13 * speed - 3,
+                    .7f + random01() * 1.1f, 8 + random01() * 14, random01() < .5f ? 0xD2B48A : 0xBE9E76, .3f + random01() * .3f);
+            }
+        }
+        sites.erase(found);
+        return;
+    }
+    if (found == sites.end()) {
+        found = sites.insert({ entity->entity_id, Site() }).first;
+        found->second.image = item->sprt;
+        found->second.pause = .5f;
+    }
+    Site &site = found->second;
+    site.frame = frame;
+    site.time += seconds;
+    if (site.image != item->sprt) {
+        site.image = item->sprt;
+        ++site.stage;
+        site.work = 0;
+        site.dust = -14;    // a new part: a cloud
+    }
+
+    for (site.dust -= seconds * (site.stage ? 9 : 20); site.dust <= 0; site.dust += 1) {
+        float a = random01() * 6.2832f, c = std::cos(a), s = std::sin(a);
+        add_puff(middle + c * width * .45f, base + s * height * .18f, c * 6 + 3, -5 - random01() * 6, 1.2f + random01(),
+            10 + random01() * 8, random01() < .5f ? 0xD2B48A : 0xBE9E76, .7f);
+    }
+
+    auto &known = places(building->name);
+    if (site.stage || site.time > 4) {
+        if (site.work > 0) {
+            site.work -= seconds;
+            site.due -= seconds;
+            float x = px + site.x, y = py + site.y;
+            if (building->evolved) {
+                if (site.due <= 0) {
+                    site.due = .5f + random01() * .15f;
+                    add_glow(x, y, 0, 0, 0, .16f, 13, 0xFFB050, 1);
+                    sparks(x, y, 16, 66);
+                }
+            } else if (site.due <= 0) {
+                site.due = .035f + random01() * .04f;
+                float light = .45f + random01() * .55f;
+                add_glow(x, y, 0, 0, 0, .07f, 26, 0x3C78FF, light * .8f);
+                add_glow(x, y, 0, 0, 0, .07f, 9, 0xE0F0FF, light);
+                sparks(x, y, 3, 34);
+            }
+        } else if ((site.pause -= seconds) <= 0) {
+            site.pause = .25f + random01() * .7f;
+            site.work = 1 + random01() * 1.6f;
+            site.due = 0;
+            int number = 0;
+            for (auto &p : known) {
+                if (p.kind != 'w' || p.stage != site.stage) continue;
+                if (random01() * ++number < 1) {
+                    site.x = p.x;
+                    site.y = p.y;
+                }
+            }
+            for (int i = 0; !number && i < 30; ++i) {
+                int x = (int)(width * (.2f + random01() * .6f)), y = (int)(height * (.2f + random01() * .5f));
+                site.x = (float)(x - item->x_offset);
+                site.y = (float)(y - item->y_offset);
+                if (is_painted(item->sprt, x, y)) break;
+            }
+        }
+    }
+
+    bool puff = (site.fire -= seconds) <= 0;
+    if (puff) site.fire = .07f;
+    int number = 0;
+    for (auto &p : known) {
+        if (p.stage != site.stage) continue;
+        float x = px + p.x, y = py + p.y;
+        if (p.kind == 'l' && std::fmod(site.time + .45f * number++, .9f) < .4f) {
+            // drawn once: it has to outlive this frame, but not the next one
+            add_glow(x, y, 0, 0, 0, seconds * 1.5f, 10, 0xFF9A10, 1.2f);
+            add_glow(x, y, 0, 0, 0, seconds * 1.5f, 3, 0xFFD890, 1.8f);
+        } else if (p.kind == 'f' && puff) {
+            add_glow(x + random01() * 3 - 1.5f, y, random01() * 4, -14 - random01() * 8, 0, .35f, 3.4f, 0xFF7A18, .8f);
+            add_glow(x, y - 1, 0, -8, 0, .25f, 2, 0xFFE080, .8f);
+            if (random01() < .3f) add_puff(x, y - 5, 4, -14 - random01() * 6, 1.2f + random01() * .6f, 6, 0x38302A, .6f);
+        }
+    }
+}
+
+void hd_draw_effects() {
+    static auto last = std::chrono::steady_clock::now();
+    static int frame = 0;
+    auto now = std::chrono::steady_clock::now();
+    float seconds = std::min(.05f, std::chrono::duration<float>(now - last).count());
+    last = now;
+    if (!hd_is_enabled()) return;
+
+    ++frame;
+    float left = _47C380_mapd.mapd_cplc_render_x / 256.f, top = _47C380_mapd.mapd_cplc_render_y / 256.f;
+    if (!hd_is_dimmed()) {    // else the game is stopped by its menu
+        for (auto entity : entityRepo->FindAll()) {
+            if (!entity->sprite || entity->destroyed) continue;
+            float x = entity->sprite->x / 256.f - left, y = entity->sprite->y / 256.f - top;
+            if (x < -120 || y < -120 || x > render_width + 120 || y > render_height + 120) continue;
+            if (auto building = find_building(entity->unit_id)) {
+                construct(entity, building, seconds, frame);
+                continue;
+            }
+            if (auto e = find_exhaust(entity->unit_id)) smoke(entity, *e, seconds, frame);
+        }
+        for (auto i = engines.begin(); i != engines.end();) {
+            if (i->second.frame != frame) i = engines.erase(i);
+            else ++i;
+        }
+        for (auto &p : puffs) {
+            p.age += seconds;
+            p.x += p.vx * seconds;
+            p.y += p.vy * seconds;
+            p.vx += (5 - p.vx) * seconds;    // the wind takes over
+        }
+        puffs.erase(std::remove_if(puffs.begin(), puffs.end(), [](const Puff &p) { return p.age >= p.life; }), puffs.end());
+        for (auto i = sites.begin(); i != sites.end();) {
+            if (i->second.frame != frame) i = sites.erase(i);
+            else ++i;
+        }
+        for (auto &g : glows) {
+            g.age += seconds;
+            g.x += g.vx * seconds;
+            g.y += g.vy * seconds;
+            g.vy += g.gravity * seconds;
+        }
+        glows.erase(std::remove_if(glows.begin(), glows.end(), [](const Glow &g) { return g.age >= g.life; }), glows.end());
+    }
+
+    for (auto &p : puffs) {
+        float t = p.age / p.life;
+        float size = p.size * (.35f + .65f * std::sqrt(t));
+        hd_draw_puff(p.x - left, p.y - top, size, p.shape, p.rgb, p.strength * std::min(1.f, t * 8) * (1 - t));
+    }
+    for (auto &g : glows) {
+        float t = g.age / g.life;
+        hd_draw_glow(g.x - left, g.y - top, g.size, g.rgb, g.strength * (1 - t * t));
+    }
+}

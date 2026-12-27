@@ -81,6 +81,7 @@ void enable_minimap()
 void disable_minimap()
 {
     hide_minimap_sprite();
+    sidebar_place_production_menus();
     script_trigger_event(0, EVT_MSG_1548_sidebar, 0, _47CA10_sidebar_button_minimap->task);
 }
 
@@ -1361,6 +1362,7 @@ void minimap_free()
     bitmap_list_remove(fog_of_war_bitmap);
     _47CB58_minimap_sprite->drawjob->job_details.image = 0;
     sprite_list_remove(_47CB58_minimap_sprite);
+    _47CB58_minimap_sprite = 0;
     free(_47CB8C_fow);
     free(minimap_fog_of_war_pixels);
     free(minimap_revealed_pixels);

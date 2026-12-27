@@ -10,35 +10,276 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Area | State |
 |---|---|
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
-| HD units | Rifleman, dirt bike, pickup |
+| HD units | All Survivor units (21, also used by El Presidente, G.O.R.N. and the convoy tanker), without deaths and wrecks |
 | HD maps | Survivors level 1 |
 | Menus | Main menu, New Game, Load Game, mission lists, Kaos Mode and the first multiplayer screen: HD, in Chinese |
 | Everything else | Original art, mixed freely with the HD art |
 
 ### Known gaps
 
-- Windows and Linux builds have not been compiled since these changes.
-- Death animations, explosions, wrecks, buildings, enemy units and the sidebar still use the original art.
+- Windows and Linux builds have not been compiled since these changes. The checks to run on Windows are below.
+- Death animations, explosions, wrecks and buildings still use the original art.
 - The rifleman has 5 idle directions, like the original, so he faces due east or west when standing diagonally.
 - In other team colours, the rifleman's trousers stay greyish.
-- The Evolved monster truck shares the pickup's gun and therefore gets the HD one on its old body; not looked at yet.
 - Not tested: a full playthrough, building and oil, units passing under the bridge in level 1, HD vehicles firing seen
   close up, Safari.
 - The bar behind the selected mission is missing the first time the mission list is opened. The original art does the
   same, so it is not caused by the HD files.
 - Multiplayer does not work in the Mac build. Its inner screens got the new buttons but keep their old backgrounds;
   they have not been looked at.
-- The menu inside a level (Options, Save Game, ...) is still original and English, except for the letters in its lists.
+
+### Windows checks
+
+All pending: nothing has been run on Windows yet. Use a 32-bit (x86) build, started from the game data directory.
+
+| Scene | Steps | Expected | State |
+|---|---|---|---|
+| Main menu | Start the game, skip the videos, move over the buttons, press and hold one | No crash; Chinese labels, orange plate under the mouse; the left edge of a plate reacts too | Pending |
+| Screens behind it | Open and cancel New Game, Load Game, Play Mission, New Missions, Kaos Mode, Multiplayer | HD background and Chinese labels, back to the main menu | Pending |
+| Level | New Game, Survivors level 1, order a unit to move, return to the main menu | HD ground and units, no crash, the menu still looks right | Pending |
+| Save | Save in the level, load the game from the main menu | The list is readable and the level continues | Pending |
+| Kaos Mode, map list | Open it with the button and with the name; select by mouse and by keyboard; close with Escape and with a click outside; start a game | Only a selection changes the map, buttons behind the list do not react, the selected map loads | Pending |
+| Survivor units | Kaos Mode; move, fire and let units of several teams fight | HD units in the colour of their team, turrets turn, no crash or lack of memory (the packs take 180 MB) | Pending |
+| Displays | Full screen (`vga_fullscreen=1`, no resolution set) on 16:9 and others; Alt+Enter; resize the window | Nothing distorted, the cursor hits what it points at, scrolling at all four edges | Pending |
+| Menus in a level | Open every entry of the pause menu, save and load, drag the sliders, win and lose a level | HD menus at full brightness over a darkened level | Pending |
+| Gallery | Main menu, 画廊; click a title, turn pages in both directions, go back twice | Drawings change, no crash; without `HD/` the original multiplayer menu | Pending |
+| HD sidebar | Open all menus of both sides, options, minimap, build something, use an air strike, save and load | HD icons, oil always visible, menus below the minimap; without `HD/` the original strip | Pending |
+| Production menus | Open infantry, vehicles and buildings, build something, show and hide the minimap, close one | Menus side by side, below the minimap while it is shown, never on top of each other | Pending |
+| Chinese texts | Read a briefing video, the briefing in the pause menu, one of an added mission, tooltips, a message | Complete Chinese lines inside their frames | Pending |
+| Without HD | Repeat the above with a copy of the data directory without `HD/` | Original art and English texts, no crash | Pending |
 
 ### Next
 
-- Evolved units of level 1, then death animations and explosions
+- Buildings and explosions (being made), then death animations of the infantry and walls
 - Verify the Windows build
 - More maps
 
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
 ## 2026-12-26
+
+### Gallery instead of multiplayer
+
+- The user does not need multiplayer. With HD files its button in the main menu says 画廊 (gallery) and its first screen
+  lists the finished units by side and kind. A click on a title shows its design drawings, two of the old buttons turn the
+  pages, Back returns to the list and from there to the main menu. The network code
+  stays, it is only not reachable. Without `HD/gallery.hdg` the original multiplayer menu is there.
+- `art/prototype/gallery.py` makes the pages (1.5 MB each) from `art/design/<unit>/`. Rerun it after new units.
+  `hd_show_gallery()` writes a page into the loaded background of that screen, so it costs nothing per frame.
+- Checked in the browser at 4:3: titles, a picture, turning pages, back to the list, back to the main menu, another
+  screen after it; 62 fps. At 16:9: titles and pictures.
+
+### Everything in Chinese
+
+- Briefings (pause menu, added missions, subtitles of the videos), names and prices in tooltips, all messages of the
+  level. Texts: `art/design/briefing_text/`, joined and drawn by `art/prototype/glyphs.py` into `bin/HD/briefings.txt` and
+  `menu_glyphs.hds`. Rerun it after changing a text. `hd_word()` translates a word, `hd_text_box()` shows it.
+- Still English: the speech in the videos, the credits, network errors, warnings of the computer player for developers.
+- Seen in the game: briefing in the pause menu and at the end of the first Survivor video, scrolling briefing of an added
+  mission, tooltips of the strip, buildings and infantry, name of a unit in a message frame, first Evolved video (texts
+  inside the picture of a video stay English). Not seen: most messages, errors when saving.
+- Without `HD/` (second server with `OPENKKND_DATA_DIR`): multiplayer menu, scrolling briefing and tooltips original.
+
+### Several production menus at a time
+
+- Infantry, vehicles, buildings, towers and aircraft stay open side by side; a click on the button closes its own menu
+  only. While the minimap is shown, it stays at the right and the menus start below it; a menu that is too long there
+  continues in the column to its left. See `production_row`, `production_column` and
+  `sidebar_place_production_menus` in `src/Sidebar.cpp`. Works with and without HD files.
+- Asked for by the user, an exception to the scope in `AGENTS.md`.
+- Checked in the browser: three menus, producing with all of them open, minimap on and off, closing the middle one, too
+  long menus (with a temporary limit of three rows); 62 fps. Not checked: several outposts, towers and aircraft, saving
+  and loading while menus are open.
+
+### Evolved units look like mutants
+
+- The first nine Evolved infantry units looked like tanned humans. `art/queue/BRIEF.md` now describes mutants after the
+  characters in the videos (`art/design/characters/`), and `art/queue/REVISE_MUTANTS.md` has them made again.
+
+### More maps, started
+
+- There are 65 levels with about 5% distinct tiles, so `art/prototype/reuse_map.py` reuses painted ones. A trial with level 1 as the only
+  source filled 80% of No Future (`mlti_06`) and 68% of Survivors level 2 without visible seams.
+- The user wants the 15 Kaos Mode maps first. Three landscapes: canyon like level 1 (`mlti_` 02, 04, 06, 08, 10, 11, 14), ruins on red soil (01, 05,
+  13), meadow (03, 07, 09, 12, 15). About 560 pieces in all. First `mlti_06`, 24 pieces.
+- No Future (`mlti_06`) is finished (24 pieces). Seen in the browser build: cliffs, ground, fog, scrolling at 62 fps, a soldier covered by
+  a rock pillar. Joints between reused tiles are slightly blurred when enlarged. Accepted by the user; `art/queue/maps.sh` makes the other 14
+  after the buildings and explosions.
+- Maps share their tiles now (`.hdm` version 3): a pack holds only what was painted for this map and refers to other packs for the rest.
+  `load_tiles()` in `src/HdSprites.cpp` puts the map together when a level starts and blends the joints. No Future: 42 MB before, 5 MB now;
+  about 200 MB expected for all levels (estimated from 40 of them, about 15,000 different tiles). Only one level stays in memory. No limit of 32 maps any more. The names of all levels are known to the engine.
+- `reuse_map.py pack` repeats a map without painting, `convert` turns a complete pack (version 1) into version 3. A pack that others refer to
+  must not be repainted.
+- Seen in the browser build: No Future and level 1 one after the other, longest pause while loading 1.0 s. Windows: pending, same steps.
+- 21 buildings, about 310 pictures, are made with `art/queue/run.py buildings` and `art/queue/BRIEF_BUILDING.md`. Their names are already in
+  `src/HdSprites.cpp`. Not included: walls, explosions.
+- Check in the game: construction, preview, damage, animated parts, tower heads in all directions, units beside the building.
+- Windows checks for this and the map: start Kaos Mode on No Future, scroll over the map, walk a unit behind a pillar, build one building
+  of each side; repeat without `HD/`. Pending.
+
+### Automatic test
+
+- `mac/test/run.mjs` plays six scenarios in Chrome without a window, see `mac/README.md`. It was tried on deliberately broken copies: a wrong
+  menu picture, a missing HD map, units that move while the menu is open and a crash during construction were all found.
+- Ideas for later: fights and explosions, saving and loading, every map once, towers.
+
+### Full screen at the start
+
+- Windows and Linux start in full screen now; `vga_fullscreen=0` in `config.txt` keeps a window, Alt+Enter changes it while playing.
+- Browser: the first click changes to full screen, because browsers do not allow it earlier. Escape leaves it, the next click returns.
+  `?window=1` in the address turns it off; the automatic test uses that.
+- Checked in Chrome, headless and in a real window (`fullscreen` in the test).
+- Windows: pending. Start without `config.txt`: full screen, picture not distorted, mouse reaches all borders, Alt+Enter to a window and back,
+  Alt+Tab to another program and back. Again with `vga_fullscreen=0`: a window.
+
+### Sprites drawn by the graphics card
+
+`node mac/test/run.mjs crowd` puts 20 to 200 more units on the screen and prints the time of every part. Browser build, 1280x960, Apple M6 with
+other work running, so only rough. Frames per second, standing units:
+
+| more units | before | without the browser's wait | and sprites on the graphics card |
+| --- | --- | --- | --- |
+| 0 | 63 | 63 | 63 |
+| 50 | 47 | 63 | 63 |
+| 100 | 35 | 49 | 63 |
+| 200 | 25 | 29 | 63 (the limit of the game) |
+
+- A picture with 200 units: 33 ms before, 2.8 ms now. Scripts, movement and path finding take less than 1 ms for each step.
+- Browser only: a sleep of 0 ms took at least 4 ms. `__wrap_emscripten_sleep()` in `mac/platform.cpp` sends itself a message instead.
+- All platforms: `src/HdSprites.cpp` no longer puts the picture together in memory. It makes a list of pictures (sprites, things of the map in front
+  of units, fog, smoke, light), and `SdlRenderer::DrawPictures()` draws them between the ground and the 8 bit surface. Every sprite and team colour
+  is a texture that stays on the graphics card, at most about 160 MB, the longest unused go first. Original art below a sprite goes into the list before it.
+- The game keeps its speed when it is late: `render_should_render()` leaves out up to three pictures.
+- Checked in the browser: all scenarios of the test; two armies with another team colour, original map with HD units, fog, darkened menu, dust,
+  windows of 640x480, 1280x960 and 1920x1080.
+- Windows: pending. Kaos Mode with many units of both sides: colours, fog, units behind cliffs, open and close the menu, change the size of the
+  window, switch to another program and back in full screen; the same without `HD/`. Expected: as before, only faster.
+- Not measured: long ways around obstacles, the computer player with a large army.
+
+### Exhaust smoke
+
+- `src/HdEffects.cpp` lets vehicles with an engine leave smoke behind while they move: light for bikes and trucks, dark for tanks, darkest for
+  the Evolved. Beasts and aircraft have none. It is drawn above the units and below trees, fog and sidebar, uses its own random
+  numbers and does not touch the game's data. Without `HD/` it is off.
+- Kept faint on purpose, as the user asked. Seen in the browser build: dirt bike, pickup, ATV, autocannon tank, monster truck. Not seen: other
+  vehicles of the Evolved, under trees, with many vehicles.
+- Windows checks: move those vehicles, open the menu while they drive (smoke stands still), repeat without `HD/`. Pending.
+
+### Construction effects
+
+- Design, approved: `art/design/construction/sequence.png`. The game (`construct()` in `src/HdEffects.cpp`) adds dust, welding for the
+  Survivors, hammering with sparks for the Evolved, lamps, fires and a ring of dust at the end, while a building is under construction.
+- Scaffolds, poles and cranes are part of the pictures in the packs (section "Under construction" in `art/queue/BRIEF_BUILDING.md`).
+  `bin/HD/<unit>.fx` says where the lamps, fires and joints are; without it the game picks visible spots for the work and shows no lamps.
+- outpost, clanhall, machine_shop and blacksmith were made before that section; `run.py --revise` with `REVISE_BUILDING.md` adds the
+  scaffolds. It is queued after the explosions, log `art/prototype/out/queue/scaffolds.txt`.
+- Seen in the browser build: machine shop, power station and beast enclosure (with scaffolds and fire) being built, the ring of dust, the effects standing still in the menu, lamps and fire
+  with a temporary `.fx` file. Cost: below 1 ms for each frame on average. 47-62 fps, but the machine was busy with rendering: measure again when it is idle.
+- Not seen: scaffolds of the other buildings, towers, two buildings at once, a building destroyed while under construction, loading a saved game during construction.
+- Windows checks: build one building of each side, open the menu meanwhile, repeat without `HD/`. Pending.
+
+### Explosions, queued
+
+- Packs `explosions`, `effects` and `debris` (MOBD 0x16, 0x17, 0x33, 0x48, 0x14, 0x45), made after the buildings with `art/queue/run.py fire` and
+  `art/queue/BRIEF_EFFECTS.md`. `hd_draw_sprite()` now limits added light to white, which glowing pixels need. Not yet seen in the game.
+- Still original afterwards: the death animations of the infantry, which are in the files of each unit, and walls.
+- Windows checks: destroy a vehicle and a building, fire a flamethrower and a rocket; no dark spots in bright fire. Pending.
+
+### Evolved checked against the manual
+
+- `art/design/evolved/README.md` collects what the official sources say. The dire wolf had four legs instead of six and a human rider, the sidecar two
+  human riders, the monster truck too bright and clean paint: `art/queue/REVISE_<unit>.md` has them made again.
+- `art/queue/REVISE_MUTANTS.md` gives the remaining six infantry units a deformity of their own, because the first three looked alike.
+- All 21 Evolved units are finished. The dire wolf has six legs, the sidecar two mutant riders, the monster truck darker, rusty paint.
+- Seen in the game, in blue: all of them standing, most of them moving or firing at tanks (infantry, sidecar, monster truck), 62-63 fps; the
+  starting units also in red. Not seen: the beasts, the wasp and Crazy Harry firing, units behind objects, Windows.
+- The gallery has 42 pictures now (64 MB). The infantry icons in the sidebar show only the upper body, so that they are larger.
+
+### HD sidebar
+
+- The user chose proposal B of `art/design/sidebar/` (dark slots with rivets). `art/prototype/units/sidebar.py` packs
+  `bin/HD/sidebar.hds`: unit icons are cut from `art/design/<unit>/gameview.png`, buildings, towers and categories are new
+  drawings. Run it again after a unit has been redrawn; a unit without drawing keeps its original icon.
+- Engine, only if the pack exists (`is_hd_sidebar` in `src/Sidebar.cpp`): no oil and help buttons, the other buttons two
+  places higher, a gear for the options, the oil always visible beside the strip, a frame around the minimap. The help
+  button still exists but is hidden, because other code sends messages to it.
+- The air strike button had fixed coordinates for 640 pixels; it now follows the right edge.
+- Checked in the browser at 4:3: both sides with their menus open, production, minimap on and off, options, 58 to 63 fps
+  while other jobs were running; the original strip without the pack. Not checked: air strike, towers, loading a
+  saved game with an air strike, Windows. At 16:9: the strip and three menus.
+
+### Picture fits every display
+
+- Full screen used to stretch 640x480 over the whole display, a third too wide on 16:9. Without a resolution in
+  `config.txt`, the picture is now 480 lines high and as wide as the shape of the display allows (640 to 1280), see
+  `Config::fit_display`. Any window enlarges it without distortion and with black bars (`ImageArea` in `Config.h`),
+  which the mouse position follows.
+- Menus and videos stay 4:3 in the middle. Units keep their size; a wide display shows more of the map.
+- The page of the browser build now uses the whole window. The resolution is chosen when the game starts; resizing
+  later only enlarges or shrinks the picture.
+- Made at the user's request, like the map list an exception to the scope in `AGENTS.md`.
+- Checked in the browser: 16:9 (video, menus, map list, Kaos Mode, menu in the level), 21:9 (HD map of level 1,
+  selecting and moving a unit) and 5:4 (menus), resizing during a level; 62 fps in all of them. Not checked: Windows,
+  Alt+Enter, 32:9.
+- Fog of war on wide displays: checked in level 1 at 4:3 and 21:9. The explored area at the start has the same size,
+  because it depends on the sight of the units; a wide display only shows more of the dark part. Fog and ground stay
+  aligned while scrolling. Not checked: explored ground at the left edge of the map, the minimap, 32:9.
+- The soft border of the fog is now used on every map, not only on those with HD ground. Without the HD packs the
+  original dotted border stays. Checked in Kaos Mode with a unit uncovering the map and the menu open, 62 fps, and
+  without `HD/`.
+
+### Menu backgrounds for wide displays
+
+- The main menu and the five screens behind it have 10 more tiles on each side, drawn by Codex from
+  `art/queue/BRIEF_MENU_WIDE.md` and joined by `art/prototype/units/menu_wide.py`. The middle is unchanged.
+- `.hdm` files of version 2 have a margin after the header: tiles the original does not have (`HdMap::margin`).
+- Checked in the browser at 16:9, 21:9 and 4:3. Not opened there: multiplayer and new missions; 32:9; Windows.
+
+### Turret of the Anaconda tank
+
+- The HD hull was higher than the original, so its bearing was 3 pixels away from where the game puts the turret. It
+  showed on diagonal directions. The hull is flatter now; `art/queue/BRIEF.md` asks for this check for every turret.
+- The other Survivor vehicles with turrets were compared with their originals in all 16 directions and are fine.
+
+### Second version of the Survivor units
+
+- All 18 units of the queue were revised with `art/queue/REVISE.md`: duller and worn metal, shorter shadows, SWAT and
+  saboteur easier to recognise. `art/queue/tone.py` compares them with the originals: brightness 0.86 to 1.13 times the
+  original, at most 5.1 % nearly white pixels. All check pictures were viewed; most of the units have not been looked at
+  again in the game since.
+- The 21 Evolved units are being made (`art/queue/run.py evolved`).
+
+### Menus inside a level
+
+- Made by Codex from `art/queue/BRIEF_MENU.md`: pause menu, options, save and load, briefing, questions and mission
+  result, with Chinese labels. Pack `bin/HD/ingame_menu.hds`, script `art/prototype/units/ingame_menu.py`.
+- The volume titles and the two questions are written by the game; `render_menu_text()` in `GameMenu.cpp` shows a
+  picture from the pack instead. Briefings are still in English.
+- An open menu darkens the level. The menu packs now keep their full brightness (`HdPack::menu`).
+- Parts inside a larger one are no longer uploaded twice (`hd_end_frame`): about 50 instead of 40 fps with a menu open,
+  measured while two renders were running.
+- Checked in the browser: pause menu, options, save list, briefing, both questions, quitting to the main menu.
+  Not checked: the load list, saving a game, dragging the sliders, the mission result, multiplayer menu, Windows.
+
+### All Survivor units in HD
+
+- 18 more units, made by Codex and Blender without supervision: `art/queue/run.py` runs one Codex job per unit with
+  `art/queue/BRIEF.md`. About 8 minutes per unit, 72 minutes for the last 17 with two jobs at once. All succeeded at
+  the first attempt.
+- Checked: the comparison with the original of every unit (`art/design/<unit>/check.jpg`), and in the browser a
+  temporary build that starts Kaos Mode with all 18 units twice, in two team colours: moving, turning turrets, firing,
+  the bomber in flight, 62 fps.
+- Not checked: deploying the drill rig and the mobile outpost, throwing and sabotage animations in the game, wrecks
+  next to HD units, Windows.
+- Weak points: the metal is brighter and cleaner than in the original, and shadows of infantry are longer. The SWAT
+  and the saboteur are almost entirely blue and hard to tell apart from a distance.
+
+### Pointer checks for the main menu
+
+- `hd_prepare_main_menu` skips a button frame without a mouse box (`ptr_10` or `pstru0` missing), where it could have
+  crashed. The box is then not widened, everything else works the same.
+- Checked in the browser build only: the main menu, the left edge of a button, and opening New Game. The case with a
+  missing box did not come up there.
 
 ### Drop-down list for the map in Kaos Mode
 

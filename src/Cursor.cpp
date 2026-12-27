@@ -1,5 +1,6 @@
 #include <string>
 
+#include "src/HdSprites.h"
 #include "src/Cursor.h"
 
 #include "src/kknd.h"
@@ -1708,7 +1709,7 @@ void script_evt39030_handler(Script *a1)
         {
             sprintf(
                 &text,
-                aSSwearingAlleg,
+                hd_word(aSSwearingAlleg),
                 netz_47A740[v33 + 1].player_name,
                 netz_47A740[*(int *)((char *)v2 + 1) + 1].player_name);
             show_message_ex(0, &text);

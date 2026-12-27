@@ -2,6 +2,7 @@
 #include <cmath>
 
 #include "src/Render.h"
+#include "src/HdEffects.h"
 #include "src/HdSprites.h"
 
 #include "src/kknd.h"
@@ -202,8 +203,14 @@ bool render_dd_is_primary_surface_lost()
 void render_execute_draw_list(DrawJobList *list) {
     render_first_drawing_item = 1;
 
+    bool effects = false;
     for (auto i = list->next; i != (DrawJob *)list; i = i->next)
     {
+        if (!effects && i->job_details.z_index >= 0xFFFFF)    // the upper layer of the map
+        {
+            effects = true;
+            hd_draw_effects();
+        }
         auto img = (MapdScrlImage *)i->job_details.image;
         if (img && img->on_draw_handler)
         {
@@ -267,8 +274,8 @@ void render_draw_list(DrawJobList *list)
 
         gRenderer->ClearTarget(0, 0, 0);
         hd_draw_ground();
-        gRenderer->DrawImageCentered(render_width, render_height, pixels_32bpp);
         hd_end_frame();
+        gRenderer->DrawImageCentered(render_width, render_height, pixels_32bpp);
         gRenderer->Present();
 
 

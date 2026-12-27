@@ -12,6 +12,7 @@ set(UNSORTED_SOURCES
     Cursor.cpp
     kknd.cpp
     Random.cpp
+    HdEffects.cpp
     HdSprites.cpp
     Render.cpp
     RenderDrawHandlers.cpp
@@ -37,6 +38,7 @@ set(UNSORTED_HEADERS
     hexrays-defs.h
     kknd.h
     Random.h
+    HdEffects.h
     HdSprites.h
     Render.h
     RenderDrawHandlers.h

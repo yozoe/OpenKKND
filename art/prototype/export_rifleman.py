@@ -20,6 +20,7 @@ sheet = lambda kind: os.path.join(OUT, "rifleman_%s.png" % kind)
 if STEP in ANIMS:
     # one column per direction (N, NE, E, SE, S, SW, W, NW), one row per frame
     sc, times = reset(), ANIMS[STEP][1]
+    short_shadows()
     for f, t in enumerate(times):
         for d in range(8):
             soldier(STEP, t, math.pi - d * math.pi / 4, ground(d * CW + AX, f * CH + AY))

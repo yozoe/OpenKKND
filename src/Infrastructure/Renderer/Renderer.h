@@ -8,8 +8,23 @@
 #include "src/Infrastructure/Renderer/RendererConfig.h"
 
 namespace Infrastructure {
-    struct DetailRect {
-        int x, y, width, height;
+    // A picture drawn by the graphics card, with premultiplied alpha.
+    struct Picture {
+        uint64_t id;             // the same id always has the same content; not used with a page
+        int page;                // its content is in this page, -1: load(id) gives it
+        int width, height;       // of the whole content
+        bool detailed;           // content for the full scale: may be kept at half the size, if the window is small
+        int left, top, right, bottom;    // the part to draw, in pixels of the content
+        float x, y, w, h;        // where, in pixels of the image
+        uint8_t red, green, blue, alpha;    // the content is multiplied with this
+    };
+
+    // Content that is only valid for one frame.
+    struct PicturePage {
+        std::vector<uint32_t> argb;
+        int width, height;
+        int rows;                // the others are not used
+        bool smooth;
     };
 
     struct GroundChunk {
@@ -36,11 +51,12 @@ namespace Infrastructure {
             const std::function<void(int id, int size, uint32_t *argb)> &load
         ) = 0;
 
-        // Draws parts of a scale times larger version of the image drawn by DrawImageCentered on
-        // top of it, with premultiplied alpha. Rects are in pixels of that image. Returns false if
-        // it is not possible.
-        virtual bool DrawDetails(
-            int width, int height, int scale, const void *argb, const std::vector<DetailRect> &rects
+        // Draws pictures in their order. load(id, argb) fills width x height pixels; it is only called for
+        // pictures that have not been shown recently. Returns false if it is not possible.
+        virtual bool DrawPictures(
+            int width, int height, int scale,
+            const std::vector<PicturePage> &pages, const std::vector<Picture> &pictures,
+            const std::function<void(uint64_t id, uint32_t *argb)> &load
         ) = 0;
     };
 };

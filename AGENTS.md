@@ -27,6 +27,7 @@ touching art, [mac/README.md](mac/README.md) for the build, [UPDATES.md](UPDATES
 ```sh
 make -f mac/Makefile -j8
 python3 mac/serve.py        # http://localhost:8765/, has to keep running
+node mac/test/run.mjs       # automatic test, see mac/README.md; run it after every change of the engine
 ```
 
 - A change is done when it has been seen working in the game, not when it compiles. For art, check idle, moving,

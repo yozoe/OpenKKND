@@ -247,10 +247,9 @@ def cover_alpha(m, hd):
     return soft * (1 - .7 * known) + colour * .7 * known
 
 
-def pack(m, hd, path):
-    """See HdMap in src/HdSprites.cpp."""
-    # every 4 x 4 pixels: two colours along the main direction and 2 bits per pixel
-    b = hd.reshape(m.h, S, m.w, S, 3).transpose(0, 2, 1, 3, 4).reshape(-1, S * S, 3)
+def encode_blocks(hd):
+    """Every 4 x 4 pixels: two colours along the main direction and 2 bits per pixel."""
+    b = hd.reshape(hd.shape[0] // S, S, hd.shape[1] // S, S, 3).transpose(0, 2, 1, 3, 4).reshape(-1, S * S, 3)
     def encode(part):
         mean = part.mean(1, keepdims=True)
         d = part - mean
@@ -275,8 +274,11 @@ def pack(m, hd, path):
         return np.concatenate([ends, q[..., 0] | q[..., 1] << 2 | q[..., 2] << 4 | q[..., 3] << 6], 1)
 
     with ThreadPoolExecutor(6) as pool:
-        blocks = np.concatenate(list(pool.map(encode, np.array_split(b, 64))))
+        return np.concatenate(list(pool.map(encode, np.array_split(b, 64))))
 
+
+def pack_cover(m, hd):
+    """What is in front of units, the end of a pack: an index for every tile, then 4 bits per pixel."""
     alpha = np.rint(cover_alpha(m, hd) * 15).astype(np.uint8)
     index, cover = np.zeros(m.nx * m.ny, np.uint16), []
     for k in range(m.nx * m.ny):
@@ -287,10 +289,17 @@ def pack(m, hd, path):
         a = a.reshape(T, S, T, S).transpose(0, 2, 1, 3).reshape(-1, S * S)
         cover.append((a[:, ::2] | a[:, 1::2] << 4).tobytes())
         index[k] = len(cover)
+    print(len(cover), "tiles in front")
+    return index.tobytes() + struct.pack("<I", len(cover)) + b"".join(cover)
+
+
+def pack(m, hd, path, margin=0):
+    """See HdMap in src/HdSprites.cpp. margin: how many tiles hd has more than the original left and right."""
+    header = struct.pack("<6I", 2 if margin else 1, S, m.nx, m.ny, *m.prints)
+    if margin: header += struct.pack("<I", margin)
     with open(path, "wb") as f:
-        f.write(b"KHDM" + struct.pack("<6I", 1, S, m.nx, m.ny, *m.prints) + blocks.tobytes() + index.tobytes()
-                + struct.pack("<I", len(cover)) + b"".join(cover))
-    print(path, os.path.getsize(path) // 1024, "KB,", len(cover), "tiles in front")
+        f.write(b"KHDM" + header + encode_blocks(hd).tobytes() + pack_cover(m, hd))
+    print(path, os.path.getsize(path) // 1024, "KB")
 
 
 if __name__ == "__main__":

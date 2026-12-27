@@ -365,28 +365,33 @@ void SdlWindow::AddObserver(std::shared_ptr<KeyboardObserver> observer) {
     keyboardObservers.push_back(observer);
 }
 
-// The window can be larger than the image the game draws, which is then stretched to fill it.
-static int ToImage(int position, int windowSize, int imageSize) {
-    if (!Config::vga_stretch || windowSize <= 0 || windowSize == imageSize) return position;
-    return position * imageSize / windowSize;
+// The window can be larger than the image the game draws, which is then enlarged, with black bars around it.
+static int ToImage(int position, int areaStart, int areaSize, int imageSize) {
+    position = (position - areaStart) * imageSize / areaSize;
+    return position < 0 ? 0 : position >= imageSize ? imageSize - 1 : position;
 }
 
 int SdlWindow::GetMouseX() const {
     int x, y;
     SDL_GetMouseState(&x, &y);
-    return ToImage(x, GetWidth(), config->width);
+    if (!Config::vga_stretch) return x;
+    ImageArea area(GetWidth(), GetHeight(), config->width, config->height);
+    return ToImage(x, area.x, area.width, config->width);
 }
 
 int SdlWindow::GetMouseY() const {
     int x, y;
     SDL_GetMouseState(&x, &y);
-    return ToImage(y, GetHeight(), config->height);
+    if (!Config::vga_stretch) return y;
+    ImageArea area(GetWidth(), GetHeight(), config->width, config->height);
+    return ToImage(y, area.y, area.height, config->height);
 }
 
 void SdlWindow::SetMousePos(int x, int y) {
     if (Config::vga_stretch) {
-        x = x * GetWidth() / config->width;
-        y = y * GetHeight() / config->height;
+        ImageArea area(GetWidth(), GetHeight(), config->width, config->height);
+        x = area.x + x * area.width / config->width;
+        y = area.y + y * area.height / config->height;
     }
     unsigned short cw = 0;
 #ifdef _MSC_VER

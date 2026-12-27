@@ -16,7 +16,7 @@ from repaint_map import S, T, blur, pack, read_image, resize, write_image
 ART = K.R + "art/design/main_menu/final/"
 W, H = 640 * S, 480 * S
 # frame table of the label, button number from the top, label
-BUTTONS = [(464, 0, "新游戏"), (448, 1, "读取存档"), (416, 2, "选择任务"), (432, 3, "多人游戏"),
+BUTTONS = [(464, 0, "新游戏"), (448, 1, "读取存档"), (416, 2, "选择任务"), (432, 3, "画廊"),
            (388, 4, "新增任务"), (372, 5, "混战模式"), (404, 6, "退出游戏")]
 MOBD = 79                       # the menu's sprites
 X, Y, STEP = 217, 240, 30       # where the game puts them, see MainMenu.cpp
@@ -29,7 +29,7 @@ GREY, GREY_DARK = (120, 104, 84), (96, 80, 62)      # and disabled
 
 # The other screens: map in SUPER.LVL, title and captions as (text, middle x, middle y, size) in original pixels.
 SCREENS = {
-    "multiplayer": (1, [("多人游戏", 328, 42, 34)]),
+    "multiplayer": (1, [("画廊", 328, 42, 34)]),
     "new_game": (2, [("新游戏", 345, 38, 34), ("幸存者", 148, 327, 20), ("进化者", 390, 327, 20)]),
     "load_missions": (11, [("选择任务", 331, 37, 32)]),
     "new_missions": (14, [("新增任务", 331, 37, 32)]),
@@ -38,7 +38,7 @@ SCREENS = {
 CONTROLS = 45                   # the sprites with their buttons
 BUTTON_H, FACE = 112, 31        # height in HD pixels, middle below the button's position in original pixels
 # frame table of the label, plate (0 wide, 2 small), label
-LABELS = [(1968, 0, "确定"), (2044, 0, "取消"), (1792, 0, "IPX"), (1904, 0, "串口"), (1888, 0, "调制解调器"),
+LABELS = [(1968, 0, "确定"), (2044, 0, "取消"), (1792, 0, "上一张"), (1904, 0, "下一张"), (1888, 0, "返回"),
           (1920, 0, "新建游戏"), (1936, 0, "编辑游戏"), (1952, 0, "删除游戏"), (1856, 0, "拨号"), (1840, 0, "等待"),
           (1980, 0, "新建"), (1872, 0, "开始"), (2080, 0, "连接"), (2128, 0, "幸存者"), (2020, 0, "进化者"),
           (1776, 0, "添加"), (1808, 0, "保存"), (2056, 2, "颜色"), (2032, 2, "阵营"), (2156, 0, "选择地图"),
@@ -92,6 +92,16 @@ def background():
 
 def screen(name, texts):
     a = np.clip(resize(read_image(ART + name + "/background/background.png"), H, W), 0, 255)
+    if name == "multiplayer":       # the gallery: the holder of the cancel button also for its other two buttons
+        corners = [(1712, 1548), (2352, 1548), (2414, 1588), (2322, 1812), (2280, 1830), (1642, 1830), (1594, 1788), (1690, 1562)]
+        yy, xx = np.mgrid[1540:1840, 1590:2420]
+        inside = np.ones(yy.shape, np.float32)
+        for (x0, y0), (x1, y1) in zip(corners, corners[1:] + corners[:1]):
+            inside *= np.clip(((x1 - x0) * (yy - y0) - (y1 - y0) * (xx - x0)) / np.hypot(x1 - x0, y1 - y0) / 3 + .5, 0, 1)
+        holder, inside = a[1540:1840, 1590:2420].copy(), inside[..., None]
+        for left in 1590 - 724, 1590 - 2 * 724:
+            part = a[1540:1840, left:left + 830]
+            part[:] = holder * inside + part * (1 - inside)
     for text, x, y, size in texts:
         h, w = size * 3 // 2 * S, size * (len(text) + 1) * 5 // 4 * S
         part = a[y * S - h // 2:, x * S - w // 2:][:h, :w]
@@ -108,9 +118,11 @@ def pack_background(hd, index, name):
     tiles, hash = [level.u(layer + 20 + 4 * k) for k in range(nx * ny)], 0x811C9DC5
     for t in tiles[::7]:        # as map_fingerprint() in src/HdSprites.cpp
         for i in range(5, T * T, 331): hash = ((hash ^ (level.d[t + 4 + i] if t else 0)) * 0x01000193) & 0xffffffff
-    m = SimpleNamespace(w=nx * T, h=ny * T, nx=nx, ny=ny, prints=(hash, 0), tiles=(tiles, [0] * len(tiles)),
+    margin = (hd.shape[1] // (T * S) - nx) // 2     # what wide displays show beside the original
+    nx += 2 * margin
+    m = SimpleNamespace(w=nx * T, h=ny * T, nx=nx, ny=ny, prints=(hash, 0), tiles=(None, [0] * (nx * ny)),
                         cover=np.zeros((ny * T, nx * T), bool))
-    pack(m, hd, K.R + f"bin/HD/{name}.hdm")
+    pack(m, hd, K.R + f"bin/HD/{name}.hdm", margin)
 
 
 def plates(path, h, w=None):
@@ -363,18 +375,23 @@ def texts(p):
 
 
 if __name__ == "__main__":
+    from units.menu_wide import widen       # it needs this file itself
     pictures = {}
     hd = background()
-    pack_background(hd, 0, "menu")
+    pack_background(widen("menu", hd), 0, "menu")
     p = Pack()
     pictures["menu"] = main_menu(p, hd)
     small_buttons(p)
     dialog(p, hd)
     drop_down_list(p)
+    mark = np.zeros((16 * S, 80 * S, 4), np.float32)       # under the mouse in the gallery's list of titles
+    mark[:] = over(mark, np.array((255, 120, 40)), np.full(mark.shape[:2], .28))
+    for edge in np.s_[:4], np.s_[-4:], np.s_[:, :4], np.s_[:, -4:]: mark[edge] = 255, 170, 60, 255
+    p.put(text_key("#title"), mark, 0, 0)
     texts(p)
     p.save(K.R + "bin/HD/menu.hds")
     for name, (index, captions) in SCREENS.items():
         pictures[name] = screen(name, captions)
-        pack_background(pictures[name], index, "menu_" + name)
+        pack_background(widen(name, pictures[name]), index, "menu_" + name)
     if len(sys.argv) > 1:
         for name, picture in pictures.items(): write_image(f"{sys.argv[1]}/{name}.png", picture[::2, ::2])

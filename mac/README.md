@@ -17,15 +17,38 @@ double-clicking `mac/play.command` in Finder starts it and opens the game. Game 
 `~/Library/Application Support/OpenKKND` (override with `OPENKKND_SAVE_DIR`); the
 original game files are never modified.
 
+The first click changes to full screen, Escape leaves it. http://localhost:8765/?window=1 always stays in the window.
+
 - `platform.cpp`: fetches game files the first time they are opened, sends saves back
 - `audio.cpp`: mixes the game's audio devices into the one the browser allows
+- `state.cpp`: for the automatic test: which screen is shown, where the units are, new units, time spent in parts of the game
 - `worker.cpp`: cooperative replacement for the background music thread
 
 Multiplayer does not work.
 
+## Automatic test
+
+```sh
+node mac/test/run.mjs                   # everything, 60 to 90 seconds
+node mac/test/run.mjs menus survivors   # some scenarios; --list shows all
+```
+
+Needs Node 22 and Google Chrome. It starts Chrome without a window and with an empty profile, plays the scenarios in
+`mac/test/scenarios.mjs` with real mouse and key events, and fails on crashes, on wrong results and on menus that look different from
+`mac/test/reference/`. Pictures, the game's log and how long each step took are in `build-mac/test/`. Your own saves are not touched.
+
+- `crowd` runs only when named: it fills the screen with up to 200 units and shows how long each part of the game takes.
+- `battle` runs only when named too: two armies on one screen, then other sizes of the window. Look at its pictures.
+- After a wanted change of a menu: look at the new picture in `build-mac/test/`, then run the scenario with `--update`.
+- Nothing waits for a fixed time where the state of the game can be asked, so a busy machine makes the test slower, not wrong. The
+  frame rate is only reported: without a window it says little about playing.
+- Not covered: fights and explosions, other maps, towers, sound, saving and loading, whether a unit or building *looks* right in a level
+  (the pictures are there to look at), Windows.
+
 ## Checking in the game
 
-For agents that control the browser. Positions are in the game's 640x480 picture; scale them to the canvas.
+For agents that control the browser. Positions are in the game's 640x480 picture; scale them to the canvas. That holds for a 4:3
+window (1280x960, for example). In a wider one the picture is wider too, and menus are in the middle of it.
 
 1. Load the page, click the canvas and wait until the first video plays.
 2. Press Escape, wait 3 seconds, press Escape again: the main menu appears. One Escape too many quits the game.

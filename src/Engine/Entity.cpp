@@ -1,5 +1,6 @@
 #include "Engine/Entity.h"
 
+#include "src/HdSprites.h"
 #include "src/_unsorted_functions.h"
 #include "src/_unsorted_data.h"
 #include "src/kknd.h"
@@ -258,7 +259,7 @@ void entity_attack(Entity *a1, _47CAF0_task_attachment1_attack_task *param)
                     {
                         sprintf(
                             byte_479B00,
-                            aAllegianceBroken,
+                            hd_word(aAllegianceBroken),
                             netz_47A740[v7 + 1].player_name,
                             netz_47A740[v3->player_side + 1].player_name);
                         show_message_ex(0, byte_479B00);

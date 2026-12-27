@@ -47,8 +47,11 @@ Create `config.txt` in the game folder (same directory as `OpenKKND` executable)
 |---|---|
 | `vga_resolution_width` | Resolution width |
 | `vga_resolution_height` | Resolution height |
-| `vga_fullscreen` | Fullscreen mode (1 = fullscreen, 0 = window mode) |
-| `vga_stretch` | Stretch VGA resolution to full window (1 = stretch, 0 = centered) |
+| `vga_fullscreen` | Fullscreen mode (1 = fullscreen, the default, 0 = window mode); Alt+Enter changes it while playing |
+| `vga_stretch` | Enlarge the picture to the window, without distortion (1 = enlarge, 0 = original size, centered) |
+
+Without a resolution, the picture is 480 lines high and as wide as the shape of the display allows (640 to 1280 pixels),
+for example 854x480 on a 16:9 display.
 
 Example `config.txt`:
 
