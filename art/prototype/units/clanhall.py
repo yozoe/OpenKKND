@@ -63,6 +63,9 @@ CW,CH,AX,AY=208,180,104,56
 PATH=OUT+'/clanhall_'
 if STEP!='check':V=Vector
 
+FX=K.R+'bin/HD/clanhall.fx'
+effects=[]
+
 def build(k,col,row):
     rng=np.random.default_rng(13)
     pieces={}
@@ -302,15 +305,92 @@ def build(k,col,row):
         for a,b in [((0,37),(0,51)),((-4,46),(4,46)),((-4,46),(0,40)),((4,46),(0,40))]:
             rod(rune(*a),rune(*b),.58,edge)
     emit()
+    if k not in (7,8):return
+    # The wagon has already unfolded. Lookup 968 selects frames 6,7,8.
+    pieces.clear()
+    up=V((0,0,1))
+    def mark(kind,p):
+        effects.append(f'{kind} {p.x:.2f} {-SE*p.y-CE*p.z:.2f} {k-6}')
+    def tie(p,r=1.5):
+        for z in (-.86,0,.86):
+            rod(p+up*(z-.37),p+up*(z+.37),r,cord,12)
+    timber=material('split logs',(.22,.106,.043),.84,0,.62,9,.32)
+    # Two trestles, a lashed bone brace, split planks and a climbing ladder.
+    l0,l1=(31,53) if k==7 else (49,64)
+    inside=24 if k==7 else 29
+    deck=19 if k==7 else 15
+    def S(u,v,z):
+        return P(inside+8*u,l0+(l1-l0)*v,z)
+    for v in (0,1):
+        for u in (0,1):
+            a=S(u,v,0)
+            limb([a,S(u-.12,v+.03,10),S(u,v,deck+6+u)],[1.5,1.06,1.14],timber)
+            for z in (4,deck-1,deck+4):tie(S(u,v,z))
+        rod(S(-.2,v,deck-1),S(1.25,v,deck-1),1.12,wood)
+    for u in (0,1):
+        for z in (4,deck+4):
+            rod(S(u,-.08,z),S(u,1.08,z),.78,timber)
+    for j in range(4):
+        loop=[S(u,v,deck) for u,v in [(j/4,-.13),(j/4+.23,-.13),(j/4+.23,1.12),(j/4,1.12)]]
+        loft([loop,[p+up*1.35 for p in loop]],timber if j%2 else wood)
+    for a,b in [(S(1,0,4),S(1,1,deck-1)),(S(0,1,4),S(0,0,deck-1))]:
+        limb([a,a.lerp(b,.48)+V((.8,0,0)),b],[1.45,.79,1.4],bone)
+    def ladder(u,t):return S(u,-.35*(1-t),t*(deck+2))
+    for u in (.14,.92):rod(ladder(u,0),ladder(u,1),.82,timber)
+    for t in np.arange(3,deck,3.6)/(deck+2):
+        rod(ladder(.04,t),ladder(1,t),.63,bone)
+    if k==7:
+        # Braced derrick, sheave, rope sling and a suspended foundation stone.
+        a=S(1,1,0)
+        b=a+up*49
+        tip=b+V((-21,5,2))
+        rod(a,b+up*3,[1.95,1.52],timber)
+        rod(b+V((3,0,0)),tip,1.56,timber)
+        rod(b-up*14,b.lerp(tip,.56),1.1,bone)
+        for z in (22,35,49):tie(a+up*z,2.12)
+        hub=b.lerp(tip,.87)-up*3
+        for dx in (-1,1):rod(hub+V((dx,0,3)),hub,.56,cord)
+        for r,d,m in [(2.42,1,iron),(1.85,1.2,wood),(.69,1.5,cord)]:
+            rod(hub-V((0,d,0)),hub+V((0,d,0)),r,m,14)
+        knot=hub-up*14
+        rod(hub,knot,.52,cord)
+        tie(knot,1)
+        c=knot-up*11
+        rock(c,4.6,5)
+        for dx in (-1,1):
+            limb([knot,c+V((dx*3,-2,4)),c+V((dx*3,-3,0)),c-up*.35],.47,cord)
+        mark('weld',c+V((0,-2,4)))
+    # Unlit iron brazier. The engine supplies the moving fire.
+    pole=T(8,0)
+    rod(pole,pole+up*26,[1.48,1.06],wood)
+    for z in (3,19,24):tie(pole+up*z)
+    for j in range(3):
+        rod(pole+up*18+V((j-1,0,0)),pole+V((j-3,-1,11+j)),[1,.1],azure)
+    for z,r in [(25,1.86),(28.8,3.1)]:
+        limb([pole+V((r*cos(t),r*sin(t),z)) for t in np.linspace(0,2*pi,17)],.54,iron)
+    for t in np.arange(8)*pi/4:
+        d=V((cos(t),sin(t),0))
+        rod(pole+up*25+d*1.55,pole+up*30+d*3.45,.51,iron)
+    ball(pole+up*27,2.45,2.45,1.55,black)
+    mark('fire',pole+up*30)
+    # Existing dressed stones at the gate and at the exposed rib foot.
+    mark('weld',screen(-7,74,0)+up*9)
+    mark('weld',P(22,72,2.8) if k==7 else P(28,98,3.3))
+    emit()
 
-if STEP in ('preview','render'):
+def write_fx():
+    with open(FX,'w') as f:
+        f.write('\n'.join(effects)+'\n')
+
+if STEP in ('preview','render','construction'):
     preview=STEP=='preview'
     stages=list(range(14))+[15]
-    for row in ([None] if preview else range(3)):
+    for row in ([None] if preview else [1] if STEP=="construction" else range(3)):
         sc=reset()
         batch=stages if preview else stages[row*5:row*5+5]
+        if STEP=="construction":batch=[7,8]
         for i,k in enumerate(batch):build(k,i%5,i//5)
-        w,h=5*CW,(3 if preview else 1)*CH
+        w,h=(2 if STEP=="construction" else 5)*CW,(3 if preview else 1)*CH
         for i,k in enumerate(batch):
             if 9<=k<=12:continue
             ox,oy,a,_=frame(*ids[k])
@@ -320,7 +400,9 @@ if STEP in ('preview','render'):
             mesh_object('ground',plane,[(0,1,2,3)]).is_shadow_catcher=True
         camera(sc,w,h,2 if preview else 4)
         suffix='preview' if preview else 'render'+str(row)
+        if STEP=='construction':suffix=STEP
         render(sc,NAME+'_'+suffix+'.png',3 if preview else [5,5,7][row],transparent=True)
+    if not preview:write_fx()
 
 def bounds(mask,s,x,y):
     j,i=np.where(mask)
@@ -349,8 +431,14 @@ if STEP=='measure':
         compare(k,cell(im,i,2),2)
 
 def pack():
-    im=np.vstack([load(PATH+'render'+str(row)+'.png',vivid=1.17,contrast=1.04,blue=1.36) for row in range(3)])
-    cells={k:cell(im,i) for i,k in enumerate(list(range(14))+[15])}
+    partial=STEP in ('construction','repack')
+    if partial:
+        im=load(PATH+'construction.png',vivid=1.17,contrast=1.04,blue=1.36)
+        cells={7:cell(im,0),8:cell(im,1)}
+        previous=read_pack()
+    else:
+        im=np.vstack([load(PATH+'render'+str(row)+'.png',vivid=1.17,contrast=1.04,blue=1.36) for row in range(3)])
+        cells={k:cell(im,i) for i,k in enumerate(list(range(14))+[15])}
     y,x=np.mgrid[:CH*4,:CW*4]/4
     x-=AX;y-=AY
     rng=np.random.default_rng(13)
@@ -379,15 +467,37 @@ def pack():
             c[c[...,3]<120]=0
             perch=(x>=-52)&(x<-42)&(y>=7)&(y<25)&(cells[13][...,3]==255)&(c[...,3]==0)
             c[perch]=cells[13][perch]
-    ghost=cells[13].copy()
-    ghost[ghost[...,3]<208]=0
-    ghost[...,:4]=np.rint(ghost[...,:4]*.5)
-    cells[14]=ghost
-    for k in (13,15):
-        c=cells[k]
-        a=earth*fade*(1-c[...,3]/255)
-        c[...,:3]=np.rint(c[...,:3]+soil*a[...,None])
-        c[...,3]=np.rint(c[...,3]+255*a)
+    if partial:
+        # Preserve the exact crop, origin, order and byte offsets of the installed pack.
+        out=Pack()
+        for k,(t,f) in ids.items():
+            ox,oy,_,im=frame(t,f)
+            w,h,v=K.raw_hash(L,im)
+            key=v,w,h,L.u(im+4)&1
+            dx,dy,p,m=previous[key]
+            ch,cw=p.shape[:2]
+            if k in cells:
+                x=(AX-ox)*4+dx
+                y=(AY-oy)*4+dy
+                c=cells[k][y:y+ch,x:x+cw]
+                assert np.count_nonzero(c[...,3]>6)==np.count_nonzero(cells[k][...,3]>6)
+                p,m=c[...,:4],c[...,4:]
+            out.mine.add(L.u(im+8))
+            out.found[key]=(dx,dy,cw,ch,len(out.blob),(NAME,0,0))
+            out.blob+=p.tobytes()+m.tobytes()
+        assert list(out.found)==list(previous)
+        out.save(NAME)
+        return
+    else:
+        ghost=cells[13].copy()
+        ghost[ghost[...,3]<208]=0
+        ghost[...,:4]=np.rint(ghost[...,:4]*.5)
+        cells[14]=ghost
+        for k in (13,15):
+            c=cells[k]
+            a=earth*fade*(1-c[...,3]/255)
+            c[...,:3]=np.rint(c[...,:3]+soil*a[...,None])
+            c[...,3]=np.rint(c[...,3]+255*a)
     out=Pack()
     # Pack.add takes a pointer slot. For direct sequence 0 use the MOBD index entry itself.
     direct=L.sec['MOBD']+13*4-BASE
@@ -397,7 +507,7 @@ def pack():
             out.add(NAME,13,t or direct,8 if t else 0,f,cells[k],0,0,(CW,CH),(AX,AY))
     out.save(NAME)
 
-def check():
+def read_pack():
     data=open(K.R+'bin/HD/clanhall.hds','rb').read()
     magic,version,scale,count,team=struct.unpack_from('<4s4I',data)
     assert (magic,version,scale,count)==(b'KHDS',1,4,16)
@@ -407,6 +517,11 @@ def check():
         px=np.frombuffer(data,np.uint8,cw*ch*4,o).reshape(ch,cw,4)
         mask=np.frombuffer(data,np.uint8,cw*ch,o+cw*ch*4).reshape(ch,cw,1)
         records[v,w,h,m]=x,y,px,mask
+    return records
+
+def check():
+    records=read_pack()
+    points=[line.split() for line in open(FX)]
     def tile(k,old=False,overlay=False,red=False):
         a=np.full((CH*4,CW*4,3),(214,176,121),np.uint8)
         for i in ([k,12] if overlay else [k]):
@@ -427,6 +542,14 @@ def check():
                 new=np.minimum(p[...,3:],light[...,None]*PAL[26]//int(PAL[10] @ [2,3,1]))
                 rgb+=np.trunc((new-rgb)*m/255).astype(np.int32)
             dst[:]=np.clip(rgb+dst*(1-p[...,3:]/255),0,255)
+        if not old and k in (7,8):
+            for kind,u,v,stage in points:
+                if int(stage)!=k-6:continue
+                x=round((AX+float(u))*4)
+                y=round((AY+float(v))*4)
+                for r,b,color in [(10,3,(30,20,15)),(8,1,(255,96,12) if kind=='fire' else (50,255,205))]:
+                    a[y-b:y+b+1,x-r:x+r+1]=color
+                    a[y-r:y+r+1,x-b:x+b+1]=color
         return a
     def crop(a,x,y,w,h,d=2):
         i=(x+AX)*4;j=(y+AY)*4
@@ -448,7 +571,7 @@ def check():
     import subprocess
     subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','97',PATH+'check.png','--out',DESIGN+'check.jpg'],check=True)
 
-if STEP in ('pack','render'):
+if STEP in ('pack','render','construction','repack'):
     pack()
-if STEP in ("render","pack","check"):
+if STEP in ("render","pack","check","construction","repack"):
     check()

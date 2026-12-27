@@ -29,10 +29,10 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
         bool first = true;
         for (Entity *e : entityRepo->FindAll()) {
             if (!e->sprite || e->destroyed) continue;
-            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s}",
+            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s,\"enemy\":%s}",
                 first ? "" : ",", e->entity_id, (int)e->unit_id, (int)e->player_side,
                 (e->sprite->x - _47C380_mapd.mapd_cplc_render_x) >> 8, (e->sprite->y - _47C380_mapd.mapd_cplc_render_y) >> 8,
-                e->sprite->x >> 8, e->sprite->y >> 8, e->hitpoints, entity_402AC0_is_mode_402AB0(e) ? "true" : "false");
+                e->sprite->x >> 8, e->sprite->y >> 8, e->hitpoints, entity_402AC0_is_mode_402AB0(e) ? "true" : "false", is_enemy(player_side, e) ? "true" : "false");
             json += part;
             first = false;
         }

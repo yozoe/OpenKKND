@@ -1,4 +1,4 @@
-"""Survivors machine shop. Run reference with Python, preview/render/pack with queued Blender."""
+"""Survivors machine shop. Run reference with Python, preview/render/pack with queued Blender. Use construction to update stages 1 and 2."""
 import os, sys, struct
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -45,6 +45,8 @@ from hdpack import Pack,load
 from math import sin,cos,pi,sqrt
 CW,CH,AX,AY=156,144,74,63
 PATH=os.path.join(OUT,NAME+'_')
+FX=K.R+'bin/HD/'+NAME+'.fx'
+places=[]
 V=Vector
 
 def pack():
@@ -54,6 +56,17 @@ def pack():
     y-=AY
     # No checkerboard or dirt on the placement ghost.
     cells=np.split(sheet,10,axis=1)
+    if STEP=='construction':
+        # Replace only the two populated work sites in the existing render.
+        sites=load(PATH+'construction.png',vivid=1.15,contrast=1.15,blue=1.42)
+        for old,new in zip(cells[1:3],np.split(sites,2,axis=1)):
+            # Preserve the original crop and fade only the outer cast shadow.
+            yy,xx=np.nonzero(old[...,3]>6)
+            u,v=x+AX,y+AY
+            edge=np.minimum.reduce([4*u-xx.min(),xx.max()-4*u,4*v-yy.min(),yy.max()-4*v])
+            weight=np.clip((edge-2)/18,0,1)[...,None]
+            weight[new[...,3]>210]=1
+            old[:]=np.rint(old*(1-weight)+new*weight)
     # Register both hubs together, in every pose, to the subpixel centre of the grilles.
     for rotor in cells[6:]:
         rotor[:]=np.roll(rotor,1,axis=1)
@@ -82,6 +95,16 @@ def pack():
         assert L.u(BASE+t)+4+4*len(seq) not in L.ptr
         for f,k in enumerate(seq):
             p.add(NAME,37,t,8 if t not in (452,456,460) else (t-452)//4,f,sheet,k,0,(CW,CH),(AX,AY))
+    if STEP=='construction':
+        old=open(K.R+'bin/HD/'+NAME+'.hds','rb').read()
+        assert len(p.found)==struct.unpack_from('<I',old,12)[0]==10
+        for j,(key,(x,y,w,h,start,_)) in enumerate(p.found.items()):
+            rec=struct.unpack_from('<4I4iI',old,20+36*j)
+            assert rec[:4]==key and rec[4:6]==(x,y)
+            off=rec[-1]
+            same=rec[4:8]==(x,y,w,h) and old[off:off+w*h*5]==p.blob[start:start+w*h*5]
+            print(FRAMES[j], 'unchanged' if same else 'changed')
+            assert same or FRAMES[j][0] in (456,460)
     p.save(NAME)
 
 def check():
@@ -137,6 +160,13 @@ def check():
     def half(a):
         return a.reshape(len(a)//2,2,a.shape[1]//2,2,3).mean((1,3)).astype(np.uint8)
     pairs=[np.hstack([tile(t,f,True),tile(t,f)]) for t,f in FRAMES]
+    with open(FX) as fx:
+        for line in fx:
+            kind,x,y,stage=line.split()
+            a=pairs[FRAMES.index((452+4*int(stage),0))]
+            u,v=round((218+float(x))*4),round((58+float(y))*4)
+            for r,b,color in [(10,3,(24,17,12)),(8,1,(255,154,15) if kind=='lamp' else (45,245,255))]:
+                a[v-b:v+b+1,u-r:u+r+1]=a[v-r:v+r+1,u-b:u+b+1]=color
     rows=[np.hstack([half(pairs[i]),half(pairs[i+1])]) for i in (0,2,4)]
     rows.extend([np.hstack([p[48:188,112:480] if j==0 else p[48:188,704:1072]
                             for p in pairs[i:i+2] for j in (0,1)]) for i in (6,8)])
@@ -258,6 +288,10 @@ def build(k,col):
                     p=q
 
     group=origin@local
+    def mark(kind,point):
+        x,y,z=origin.inverted() @ (group @ V(point))
+        places.append(f'{kind} {x:.2f} {-y*SE-z*CE:.2f} {stage}\n')
+
     # Recessed bay and braced door frame.
     for s in (-1,1):
         x=s*20
@@ -270,6 +304,8 @@ def build(k,col):
     box(0,-27,19,42,5,5,blue,.37)
     for x in range(-16,17,4):
         tube((x,-29,21),(x,-30,21),.58,steel,6)
+    if stage==1:
+        mark('weld',(-12,-30,21))
     if stage:
         box(0,-18,3,36,2,23,dark)
         for i in range(7):
@@ -289,6 +325,8 @@ def build(k,col):
                     band(-31+j*4,2.16,28,zinc)
             band(-33,2,28.3,steel)
             for x,y,z in arch(-33,26.8)[1::4]:
+                if stage in (1,2) and (i==0 and 10<z<17 or i==1 and z>34 and x<6):
+                    mark('weld',(x,y-.6,z))
                 tube((x,y,z),(x,y-.6,z),.55,rust if x>14 else iron,8)
         if stage>=2:
             box(0,25,21,20,11,17,iron,.65)
@@ -301,6 +339,8 @@ def build(k,col):
         base=origin@Matrix.Translation((1.5+s*25.5,(-1-s*8.5)/SE,0))@Matrix.Diagonal((1,.82,1,1))
         group=base
         height=([15,28,40,40] if s<0 else [0,15,29,40])[stage]
+        if (s,stage) in [(-1,1),(1,2)]:
+            mark('weld',(0,-21.8,height-1))
         drum(3,5,22,iron,48)
         drum(5,13,21.6,blue,48)
         drum(13,14,21.8,steel if height>15 else edge,48)
@@ -361,16 +401,94 @@ def build(k,col):
             drum(3,6,4.5,iron,24,0,-37)
             drum(6,7,4.1,steel,24,0,-37)
             drum(21,22,3.2,rust,24,0,-37)
+    if stage in (1,2):
+        group=origin
+        yellow=material('safety yellow',(.78,.345,.013),.49,.34,.41,8)
+        glass=material('amber lens',(1,.21,.003),.24,.08,.09)
+        shader=glass.node_tree.nodes['Principled BSDF']
+        shader.inputs['Emission Color'].default_value=(1,.20,.002,1)
+        shader.inputs['Emission Strength'].default_value=.78
+
+        def scaffold(posts):
+            # The two rails follow the edge of the circular housing.
+            for j,(inside,outside) in enumerate(posts):
+                for pt in (inside,outside):
+                    x,y,_=floor(*pt)
+                    box(x,y,3,2.9,2.9,.7,iron)
+                    drum(3,30,.67,yellow,12,x,y)
+                    for z in (4,12,21,29):
+                        drum(z-.7,z+.7,1.04,steel,8,x,y)
+                if j==0:
+                    drum(29,30.5,1.92,iron,16,x,y)
+                    drum(30.5,33.7,1.57,glass,16,x,y)
+                    drum(33.7,34.1,1.34,copper,16,x,y)
+                    mark('lamp',(x,y,32.1))
+                if not j: continue
+                a,b=posts[j-1]
+                for z in (12,21):
+                    deck=[floor(*p)[:2] for p in (a,b,outside,inside)]
+                    if (V(deck[1])-V(deck[0])).cross(V(deck[2])-V(deck[0]))<0:
+                        deck.reverse()
+                    prism(deck,z-.75,1,steel)
+                    for f in (.25,.5,.75):
+                        tube(V(floor(*a,z+.27)).lerp(V(floor(*b,z+.27)),f),
+                             V(floor(*inside,z+.27)).lerp(V(floor(*outside,z+.27)),f),.12,iron,6,0)
+                    tube(floor(*b,z),floor(*outside,z),.62,yellow)
+                tube(floor(*b,29),floor(*outside,29),.64,yellow)
+                tube(floor(*b,4 if j==1 else 20),floor(*outside,20 if j==1 else 4),.63,yellow)
+                tube(floor(*inside,29),floor(*outside,29),.6,yellow)
+                if j==1:
+                    for z in range(6,21,3):
+                        tube(floor(*a,z),floor(*b,z),.51,steel)
+
+        scaffold([((31,23.4),(32,25.5)),((43,18.8),(45,21.5)),((50,10),(54,11))][:3 if stage==1 else 2])
+        if stage==1:
+            scaffold([((-47,2),(-52,3)),((-38,13),(-41,16))])
+            # Bolted lattice hoist on the unfinished right intake.
+            x,y,_=floor(32,7)
+            box(x,y,15,10,10,2,iron)
+            for d in (-3,3):
+                for e in (-3,3):
+                    drum(17,53,.74,yellow,10,x+d,y+e)
+                for j,z in enumerate(range(17,49,8)):
+                    a=3*(-1)**j
+                    tube((x+a,y+d,z),(x-a,y+d,z+8),.6,yellow)
+                    tube((x+d,y+a,z),(x+d,y-a,z+8),.6,yellow)
+            for z in (17,49,53):
+                box(x,y,z,8,8,1.3,steel)
+            box(x,y,54,5,5,6,yellow)
+            box(x+7,y,51,5,6,6,iron)
+            for z in (51,55):
+                box(x-18,y,z,48,3,1.1,yellow)
+            for j in range(14):
+                u=x-42+3*j
+                tube((u,y-1.3,51+4*(j%2)),(u+3,y-1.3,55-4*(j%2)),.58,yellow)
+            tube((x,y,60),(x-41,y,56),.38,iron)
+            x-=40
+            for d in (-1,1):
+                tube((x+d,y,51),(x+d,y,40),.34,dark)
+            box(x,y,38,4,3,4,yellow,.6)
+            tube((x,y-2,40),(x,y+2,40),1.15,iron)
+            hook=[(x,y,38)]+[(x+2.1*cos(t),y,34+2.1*sin(t)) for t in np.linspace(pi/2,2*pi,12)]
+            for a,b in zip(hook,hook[1:]):
+                tube(a,b,.85,iron,10,0)
     finish()
 
-if STEP in ('preview','render'):
+if STEP in ('preview','render','construction'):
     sc=reset()
     short_shadows()
     preview=STEP=='preview'
-    stages=[3,4,0,1,2] if preview else range(10)
+    stages=[3,4,0,1,2] if preview else ([1,2] if STEP=='construction' else range(10))
     for col,k in enumerate(stages):
         if k!=5: build(k,col)
     w=len(stages)*CW
     mesh_object('ground',[(-20,-40,0),(CW*5*PX,-40,0),(CW*5*PX,20,0),(-20,20,0)],[(0,1,2,3)]).is_shadow_catcher=True
     camera(sc,w,CH,2 if preview else 4)
     render(sc,NAME+'_'+STEP+'.png',4 if preview else 12,transparent=True)
+
+    if STEP!='preview':
+        with open(FX,'w') as fx:
+            fx.writelines(places)
+    if STEP=='construction':
+        pack()
+        check()

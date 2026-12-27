@@ -123,6 +123,17 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
   menu picture, a missing HD map, units that move while the menu is open and a crash during construction were all found.
 - Ideas for later: fights and explosions, saving and loading, every map once, towers.
 
+### Explosions, effects, last buildings
+
+- New packs: `explosions`, `effects` (muzzle flashes, flames, craters, oil, lightning), `debris`, `hut`, `tech_bunker`. All 21 buildings are made.
+- Seen in the browser (`battle` in the test, two armies that really fight, about 160 units, 62 to 63 fps): explosions, muzzle flashes, craters, oil, debris.
+  Not seen in the game yet: lightning, flamethrowers, tech bunker (it needs a map that has one; made by the test it stops the game, also with
+  the original art).
+- Outpost, clan hall, machine shop and blacksmith have scaffolds, cranes and lamps while they are made; seen in all stages, with the hut (`buildings`
+  in the test).
+- The earlier check of the sprites on the graphics card with "two armies" had used an allied side that hardly fought; this one replaces it.
+- Windows: pending. Let two armies fight: explosions and craters are smooth, no black or white edges.
+
 ### Full screen at the start
 
 - Windows and Linux start in full screen now; `vga_fullscreen=0` in `config.txt` keeps a window, Alt+Enter changes it while playing.

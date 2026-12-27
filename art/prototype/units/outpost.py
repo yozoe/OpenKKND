@@ -1,4 +1,4 @@
-"""Outpost. Run reference with Blender Python, then preview, render, pack via blender.py."""
+"""Outpost. Use construction to render and replace only plant stages 1 and 2 in an existing pack."""
 import os,sys,struct,subprocess
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -45,6 +45,8 @@ from math import sin,cos,pi,radians
 V=Vector
 W,H,X,Y=164,184,80,98
 path=OUT+'/outpost_'
+effects=[]
+fxfile=K.R+'bin/HD/outpost.fx'
 def build(k,col):
     rng=np.random.default_rng(52)
     broken=k==19
@@ -304,6 +306,89 @@ def build(k,col):
         group=base@pivot((0,-56,0),9,'X')
         for i in range(7):
             box(-8+i,-33,2.34,.92,1.65,.1,white if i%3 else steel,.03)
+    # 1232/1236/1240 reuse deploy 6/7/8. The first pose has no equipment.
+    if k in (7,8):
+        # Batch the temporary steelwork separately from the permanent building.
+        permanent=pieces
+        pieces={}
+        yellow=material('safety yellow',(.86,.405,.012),.46,.31,.34)
+        amber=material('amber glass',(.98,.22,.003),.26,.15)
+        glass=amber.node_tree.nodes['Principled BSDF']
+        glass.inputs['Emission Color'].default_value=(1,.22,.001,1)
+        glass.inputs['Emission Strength'].default_value=.55
+        def mark(kind,p):
+            u,v,z=group@V(p)
+            effects.append(f'{kind} {u:.2f} {18-SE*v-CE*z:.2f} {k-6}')
+        def rail(a,b):
+            tube(a,b,.58,yellow,10,.045)
+        def scaffold(width,light):
+            half=width/2
+            for x in (-half,half):
+                for y in (0,-5):
+                    box(x,y,0,2.6,2.6,.85,iron)
+                    top=29 if (x==light*half and y==-5) else 26
+                    rail((x,y,.7),(x,y,top))
+                    for z in (2,15.5,18,25):
+                        tube((x,y,z-.66),(x,y,z+.66),.92,steel,8)
+                    if top==29:
+                        drum(27,29,1.7,iron,12,x,y)
+                        drum(29,31.4,1.38,amber,12,x,y)
+                        drum(31.4,31.85,1.12,steel,12,x,y)
+                        mark('lamp',(x,y,30.2))
+                for z in (3,15.5,25):rail((x,0,z),(x,-5,z))
+            for z in (2,15.5,25):rail((-half,-5,z),(half,-5,z))
+            rail((-half,-5,3),(half,-5,15))
+            box(0,-2.5,15.6,width+1,6,1,iron)
+            for i in range(width):
+                box(i-half+.5,-2.5,16.6,.84,5.6,.46,steel,.04)
+        group=base@T((27,-22,0))@R(90)
+        scaffold(16,-1)
+        if k==7:
+            group=base@T((-27.3,-17,0))@R(-90)
+            scaffold(12,0)
+            # Roof-mounted lattice jib, ballast and cable with a free hook.
+            group=T((14,0,26))
+            box(0,0,0,7,7,2,iron)
+            for y in (-1.7,1.7):
+                for x in (-1.7,1.7):rail((x,y,2),(x,y,17))
+                for j in range(4):
+                    x=(-1)**j*1.7
+                    rail((x,y,2+3.7*j),(-x,y,5.7+3.7*j))
+            drum(16,18,3.4,iron)
+            box(0,0,18,5,5,4,yellow)
+            box(0,-2.5,19,3,.5,2,dark)
+            box(5,0,17,5,4,5,steel)
+            for x in (3.5,6.5):box(x,0,17,1,4.3,5.2,yellow)
+            for z in (18,21):rail((-21,0,z),(7,0,z))
+            for j in range(7):
+                z=18+3*(j%2)
+                rail((-21+3*j,0,z),(-18+3*j,0,39-z))
+            for x in (-21,7):
+                tube((x,0,21),(0,0,25),.26,iron)
+            rail((0,0,21),(0,0,25))
+            for x in (-21,-19.6):tube((x,0,18),(x,0,10),.25,dark)
+            box(-20.3,0,8,3,2,3,yellow)
+            tube((-20.3,0,8),(-20.3,0,6),.48,iron)
+            for a in np.arange(pi,2*pi,.4):
+                def hook(t):return (-19+1.3*cos(t),0,6+1.3*sin(t))
+                tube(hook(a),hook(a+.4),.46,iron,8,0)
+            group=base
+            mark('weld',(-11,-26,23))
+            mark('weld',(25,-30,27))
+            mark('weld',(28,7,26))
+        else:
+            group=shaft@R(22.5)
+            mark('weld',(-3.8,-11.3,68))
+            group=base
+            mark('weld',(-12,-26,18))
+            mark('weld',(24,-31,44))
+        for (mat,b),(verts,faces) in pieces.items():
+            obj=mesh_object('construction '+mat.name,verts,faces,mat,False)
+            obj.location=ground(col*W+X,Y+18)
+            if b:
+                mod=obj.modifiers.new('rolled','BEVEL')
+                mod.width,mod.segments=b*PX,2
+        pieces=permanent
     shift=ground(col*W+X,Y+18)
     # Fit the retracting track arms to each transport pose before meshing.
     if k<=5:
@@ -326,7 +411,8 @@ def build(k,col):
             mod.width,mod.segments,mod.harden_normals=b*PX,2,True
 
 sheets={0:list(range(6)),6:[6,7,8,9,19],11:list(range(11,19))}
-if step in ('preview','render','fix','measure'):
+if step in ('preview','render','fix','measure','construction'):
+    if step=='construction':sheets={'construction':[7,8]}
     if step=='fix':sheets={7:[7],11:sheets[11]}
     preview=step=='preview'
     for first,stages in ({-1:[0,6,7,8,9,15,19]} if preview else sheets).items():
@@ -346,7 +432,10 @@ if step in ('preview','render','fix','measure'):
         else:camera(sc,width,H,2 if preview else 4)
         suffix='preview' if preview else str(first)
         render(sc,'outpost_'+suffix+'.png',4 if preview else 5,True)
-    sys.exit()
+    if step in ('render','construction'):
+        with open(fxfile,'w') as out:
+            print(*effects,sep='\n',file=out)
+    if step!='construction':sys.exit()
 
 # All populated lookups. 1048 is empty. The three plant poses alias deploy 6..8.
 tables={0:list(range(9)),1136:[19]*50,1200:[9],1232:[6],1236:[7],1240:[8],1328:[10]}
@@ -367,6 +456,8 @@ def pack():
     # The selective fix pass replaces just the intermediate platform and the overlays.
     if os.path.exists(path+'7.png') and os.path.getmtime(path+'7.png')>os.path.getmtime(path+'6.png'):
         cells[7]=load(path+'7.png',vivid=1.16,contrast=1.14,blue=1.37)
+    if os.path.exists(path+'construction.png') and os.path.getmtime(path+'construction.png')>os.path.getmtime(path+'6.png'):
+        cells[7],cells[8]=np.split(load(path+'construction.png',vivid=1.16,contrast=1.14,blue=1.37),2,axis=1)
     y,x=np.mgrid[:H*4,:W*4]/4
     y-=Y
     x-=X
@@ -413,6 +504,41 @@ def pack():
             p.add(name,52,t or -1-B,0,f,cells[k],0,0,(W,H),(X,Y))
     assert len(p.found)==20
     p.save(name)
+
+def revise():
+    # Keep the original crop rectangles, atlas offsets and all other payloads.
+    filename=K.R+'bin/HD/outpost.hds'
+    old=open(filename,'rb').read()
+    assert struct.unpack_from('<4sIII',old)==(b'KHDS',1,4,20)
+    new=bytearray(old)
+    sheet=load(path+'construction.png',vivid=1.16,contrast=1.14,blue=1.37)
+    assert sheet.shape==(4*H,8*W,5)
+    spans=[]
+    for k,c in enumerate(np.split(sheet,2,axis=1),7):
+        ox,oy,_,im=frame(*keys[k])
+        assert frame(1232+4*(k-6),0)[3]==im
+        w,h,v=K.raw_hash(L,im)
+        key=(v,w,h,L.u(im+4)&1)
+        records=struct.iter_unpack('<4I4iI',old[20:740])
+        (record,)=[r for r in records if r[:4]==key]
+        dx,dy,cw,ch,o=record[4:]
+        x,y=dx+4*(X-ox),dy+4*(Y-oy)
+        shadow=(c[...,3]<250)&(c[...,:3].max(-1)<12)
+        c[shadow,:4]=np.rint(c[shadow,:4]*.52)
+        outside=c[...,3].copy()
+        outside[y:y+ch,x:x+cw]=0
+        print('outside crop max alpha',k,outside.max())
+        assert outside.max()<135
+        crop=c[y:y+ch,x:x+cw]
+        end=o+5*cw*ch
+        new[o:end]=crop[...,:4].tobytes()+crop[...,4].tobytes()
+        spans.append((o,end))
+    (a,b),(c,d)=spans
+    assert old[:a]==new[:a] and old[b:c]==new[b:c] and old[d:]==new[d:]
+    with open(filename,'wb') as out:
+        out.write(new)
+    assert open(filename,'rb').read()==new
+    print('Verified unchanged directory and 18 other payloads')
 
 def check():
     data=open(K.R+'bin/HD/outpost.hds','rb').read()
@@ -469,6 +595,15 @@ def check():
     for i in range(6):pair(i,i%3*532,i//3*132,-68,-15,133,66)
     for i in range(3):
         pair(6+i,i*532,264,-60,-48,133,118)
+        if i and os.path.exists(fxfile):
+            for line in open(fxfile):
+                kind,u,v,stage=line.split()
+                if int(stage)!=i:continue
+                x=i*532+266+round(2*(float(u)+60))
+                y=264+round(2*(float(v)+48))
+                for r,t,color in [(6,1,(25,20,17)),(5,0,(255,234,36) if kind=='lamp' else (35,255,255))]:
+                    result[y-t:y+t+1,x-r:x+r+1]=color
+                    result[y-r:y+r+1,x-t:x+t+1]=color
         pair([9,19,10][i],i*532,500,-61,-93,133,172)
     for i in range(8):
         for j in range(2):
@@ -486,4 +621,8 @@ def check():
 
 if step in ('pack','repack'):
     pack()
+    check()
+
+if step in ('revise','construction'):
+    revise()
     check()

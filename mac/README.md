@@ -38,6 +38,7 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 `mac/test/reference/`. Pictures, the game's log and how long each step took are in `build-mac/test/`. Your own saves are not touched.
 
 - `crowd` runs only when named: it fills the screen with up to 200 units and shows how long each part of the game takes.
+- `buildings` runs only when named too: five buildings while they are made. Look at its pictures.
 - `battle` runs only when named too: two armies on one screen, then other sizes of the window. Look at its pictures.
 - After a wanted change of a menu: look at the new picture in `build-mac/test/`, then run the scenario with `--update`.
 - Nothing waits for a fixed time where the state of the game can be asked, so a busy machine makes the test slower, not wrong. The

@@ -8,7 +8,8 @@ const PAGE = { main: 0 };
 
 // count units for each of two sides, left and right on the screen
 async function armies(g, start, count) {
-    const kinds = [0, 34, 4, 30, 14, 36, 16, 38], other = start.units.find(u => u.side && u.side !== start.side)?.side ?? 2;
+    const kinds = [0, 34, 4, 30, 14, 36, 16, 38], other = start.units.find(u => u.side && u.enemy)?.side;
+    check(other, 'nobody to fight against');
     const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
     for (let i = 0; i < count; ++i) {
         const x = 40 + i % 5 * 44, y = 60 + Math.floor(i / 5) * 48;
@@ -270,6 +271,7 @@ export default {
             await g.picture('full');
             await g.js('document.exitFullscreen()');    // what Escape does in a browser
             await wait(false, 'full screen does not end');
+            await g.send('Page.bringToFront');    // the pages of other scenarios may have taken its place
             await g.click(5, 5);
             await wait(true, 'no full screen after the second click');
         },
@@ -283,14 +285,29 @@ export default {
             check(await g.detail() > 0, 'the units are not drawn in HD');
         },
     },
+    buildings: {
+        about: 'buildings while they are made and finished, to look at the pictures', slow: true,
+        async run(g) {
+            const start = await startKaos(g), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const kinds = [58, 59, 60, 61, 68];    // outpost, clan hall, machine shop, blacksmith, hut. A tech bunker has to belong to the map
+            for (let i = 0; i < kinds.length; ++i) {
+                await g.js(`Module._test_spawn(${kinds[i]}, ${start.side}, ${left + 100 + i % 3 * 190}, ${top + 110 + Math.floor(i / 3) * 220})`);
+            }
+            for (let i = 1; i <= 7; ++i) {
+                await g.frames(i < 3 ? 60 : 180);
+                await g.picture(`${i}`);
+            }
+            g.note((await g.state()).units.filter(u => kinds.includes(u.unit)).map(u => `${u.unit}${u.building ? ' (being made)' : ''}`).join(', '));
+        },
+    },
     battle: {
         about: 'two armies on one screen, then other sizes of the window', slow: true,
         async run(g) {
             const start = await startKaos(g);
             await armies(g, start, 40);
             await g.picture('start');
-            for (let i = 1; i <= 4; ++i) {
-                const m = await g.measure(3), s = await g.state();
+            for (let i = 1; i <= 8; ++i) {
+                const m = await g.measure(1), s = await g.state();
                 g.note(`${s.units.length} units ${m.fps.toFixed(0)} fps, picture ${m.draw.toFixed(1)} ms, scripts ${m.scripts.toFixed(1)} ms`);
                 await g.picture(`${i}`);
             }

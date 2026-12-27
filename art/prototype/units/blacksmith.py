@@ -94,6 +94,96 @@ def tube(path,radii,m,n=10,smooth=True):
 def rod(a,b,r,m,end=None,n=12):
     tube([a,b],[r,r if end is None else end],m,n,False)
 
+FX=K.R+'bin/HD/blacksmith.fx'
+effects=[]
+
+def site(k,forge,iron,brass,rope,bone,blue):
+    def mark(kind,p):
+        effects.append((kind,p.x/PX,-(SE*p.y+CE*p.z)/PX,k-2))
+
+    bark=material('bark',(.17,.077,.029),.88,0,.62,6,.37)
+    split=material('split logs',(.32,.162,.064),.82,0,.52,8,.24)
+    hemp=material('bindings',(.48,.295,.107),.78,0,.45)
+    def bind(p,r=1.36):
+        for i in [-1,0,1]:
+            a=p+V((0,0,i*.55))*PX
+            rod(a,a+V((0,0,.48))*PX,r,hemp,r-.08)
+    def trunk(a,b,r):
+        tube([a,a.lerp(b,.42)+V((.51,-.25,0))*PX,b],[r,r*.93,r*.77],bark,9,False)
+
+    # Trestle with a split-log deck and a ladder on the near face.
+    deck=20 if k==3 else 27
+    left,right=(-55,-42) if k==3 else (-56,-45)
+    for y in (11,20):
+        for x in (left,right):
+            h=deck+(8 if y==11 else 3)
+            foot=point(x,y,0)
+            top=point(x+(.85 if x==left else -.65),y,h)
+            if y==20 and x==right:
+                tube([foot,foot.lerp(top,.14),foot.lerp(top,.65)+V((.065,0,0)),top],
+                     [1.4,.99,.76,1.28],bone)
+            else:
+                trunk(foot,top,1.13)
+            for z in (5,deck-1,deck+1.6):
+                bind(foot.lerp(top,z/h))
+        rod(point(left,y,deck-1),point(right,y,deck-1),1,bark)
+    for i in range(4):
+        y=10.5+2.6*i
+        slab(*[[point(x,y+u,z) for x,u in [(left-1,0),(right+1,0),(right+1,2.5),(left-1,2.5)]]
+               for z in (deck-.45,deck+.62)],split if i%2 else bark,.21)
+    for x in (left,right):
+        a,b=point(x,20,5),point(x,11,deck-1)
+        tube([a,a.lerp(b,.12),a.lerp(b,.72),b],[1.25,.8,.67,1.19],bone)
+    rod(point(left,11,deck+6),point(right,11,deck+6),.83,bark)
+    for x in (left+1,right-1):
+        bind(point(x,11,deck+6))
+    for z in range(3,deck,4):
+        rod(point(left,21,z),point(right,21,z+.45),.68,split)
+    if k==4:
+        for p in [forge(-6,0,38.68),forge(4,0,24),forge(18,0,8)]:
+            mark('weld',p)
+        return
+
+    for p in [forge(-5,4,14),forge(4,4,20),forge(-3,.7,4)]:
+        mark('weld',p)
+    # Braced derrick with an iron pulley and a stone in a two-leg sling.
+    def arm(x,z):
+        return point(x,11,z)
+    trunk(arm(-18,0),arm(-18,47),1.58)
+    trunk(arm(-14,44),arm(-47,46),1.48)
+    rod(arm(-18,34),arm(-28,45),.96,bark)
+    for z in (9,34,44.4):
+        bind(arm(-18,z),1.86)
+    for x in (-44,-28,-22):
+        for u in (-.6,0,.6):
+            z=44-(x+14)/16.5
+            rod(arm(x+u,z),arm(x+u+.49,z),1.74,hemp)
+    rod(arm(-18,9),arm(-43,43),.38,rope)
+    for y,r,m in [(11,2.5,iron),(12,1.95,brass),(13, .78,iron)]:
+        rod(point(-43,y-1,43),point(-43,y,43),r,m)
+    rod(arm(-44,43),arm(-44,38),.47,hemp)
+    slab(*[[point(-44+x,11+y,z) for x,y in [(-4,-2),(3,-2),(4,1),(3,2),(-4,2)]]
+           for z in (30,34)],material('hoist stone',(.146,.122,.096),.89,0,.62,8,.37),.54)
+    for sign in (-1,1):
+        tube([arm(-44,38),point(-44+sign*3,13.3,34),point(-44+sign*3,13.3,30),
+              point(-44+sign*3,9,30),arm(-44,38)],[.43]*5,hemp)
+    bind(arm(-44,38),.96)
+
+    # Open fire basket. The engine supplies flames above the rim.
+    def pole(z,r=0,t=0):
+        return point(63+r*cos(t),14+SE*r*sin(t),z)
+    trunk(pole(0),pole(26),1.21)
+    rod(pole(17),pole(22),1.49,blue)
+    for z in (2,17,23):
+        bind(pole(z),1.57)
+    rod(pole(24),pole(26),1.57,iron,2.2)
+    for i in range(9):
+        t=i*2*pi/9
+        rod(pole(26,2,t),pole(30,3.17,t),.45,iron)
+    for z,r in [(27,2.35),(30,3.17)]:
+        tube([pole(z,r,i*pi/12) for i in range(25)],[.52]*25,iron)
+    mark('fire',pole(30))
+
 def build(k):
     rng=np.random.default_rng(105)
     dark=material('carbon',(.002,.001,.001))
@@ -285,23 +375,35 @@ def build(k):
             for a in [-1.1,3.5]:
                 tube([gear(a+t*.12,r,100) for t,r in enumerate([2,4,6,9])],[.4,.72,1,1.2],dark)
 
-if STEP in ('render','preview'):
+    if k in (3,4):
+        site(k,forge,iron,brass,rope,bone,blue)
+
+if STEP in ('render','preview','construction'):
     sc=reset()
     short_shadows()
     stages=[0,2,3,4,5,6,7,8,9] if STEP=='render' else [0,2,3,4,5,6]
+    if STEP=='construction': stages=[3,4]
     for col,k in enumerate(stages):
         place(lambda:build(k),[(0,ground(col*CW+AX,AY))])
     width=CW*len(stages)
     mesh_object('earth',[(-10,-25,0),(CW*5*PX,-25,0),(CW*5*PX,10,0),(-10,10,0)],
                 [(0,1,2,3)]).is_shadow_catcher=True
-    camera(sc,width,CH,4 if STEP=='render' else 2)
-    render(sc,NAME+'_'+STEP+'.png',10 if STEP=='render' else 3,True)
-    sys.exit()
+    camera(sc,width,CH,2 if STEP=='preview' else 4)
+    render(sc,NAME+'_'+STEP+'.png',3 if STEP=='preview' else 10,True)
+    if STEP!='preview':
+        with open(FX,'w') as out:
+            for kind,x,y,stage in effects:
+                print(kind,round(x,2),round(y,2),stage,file=out)
+    if STEP!='construction': sys.exit()
 
 def pack():
     sheet=load(PATH+'render.png',vivid=1.14,contrast=1.16,blue=1.35)
     cells=list(np.split(sheet,9,axis=1))
     cells.insert(1,cells[0].copy())
+    if (os.path.exists(PATH+'construction.png') and
+            os.path.getmtime(PATH+'construction.png') >= os.path.getmtime(PATH+'render.png')):
+        work=load(PATH+'construction.png',vivid=1.14,contrast=1.16,blue=1.35)
+        cells[3:5]=np.split(work,2,axis=1)
     y,x=np.mgrid[:4*CH,:4*CW]/4
     x-=AX
     y-=AY
@@ -393,6 +495,14 @@ def check():
                     paint=np.minimum(alpha,PAL[26]*light//(PAL[10]@[2,3,1]))
                     rgb+=np.trunc((paint-rgb)*mask/255).astype(int)
                 dst[:]=np.rint(rgb+dst*(1-alpha/255)).clip(0,255)
+                if i in (3,4):
+                    for line in open(FX):
+                        kind,u,v,stage=line.split()
+                        if int(stage)!=i-2: continue
+                        cx,cy=round(4*(AX+float(u))),round(4*(AY+float(v)))
+                        for r,b,color in [(10,3,0),(9,1,(255,158,26) if kind=='fire' else (74,255,238))]:
+                            a[cy-b:cy+b+1,cx-r:cx+r+1]=color
+                            a[cy-r:cy+r+1,cx-b:cx+b+1]=color
         a=a[32:512,8:744]
         if full: return a
         return a.reshape(240,2,368,2,3).mean((1,3)).astype(np.uint8)
@@ -406,6 +516,6 @@ def check():
     subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','97',PATH+'check.png',
                     '--out',DESIGN+'check.jpg'],check=True)
 
-if STEP=='pack':
+if STEP in ('pack','construction'):
     pack()
     check()
