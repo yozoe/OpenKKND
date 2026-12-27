@@ -3133,9 +3133,19 @@ void entity_mode_408260_drillrig(Entity *a1)
 		entity_40DD00_boxd(v1);
 	}
 	v1->sprite->field_88_unused = 1;
-	*(_DWORD *)v1->state = (int)oilspot_list_407040_find_by_coordinates(v1->sprite->x, v1->sprite->y);
-	*(_DWORD *)(*(_DWORD *)v1->state + 16) = (int)v1;
-	*(_DWORD *)(*(_DWORD *)v1->state + 20) = v1->entity_id;
+	OilDeposit *deposit = oilspot_list_407040_find_by_coordinates(v1->sprite->x, v1->sprite->y);
+	*(_DWORD *)v1->state = (int)deposit;
+	if (!deposit)
+	{
+		// a level with a rig that does not stand on oil: the rig is of no use and everything else expects a deposit
+		fprintf(stderr, "drill rig %d has no oil at %d, %d\n", v1->entity_id, v1->sprite->x >> 8, v1->sprite->y >> 8);
+		v1->destroyed = 1;
+		v1->SetMode(entity_mode_building_on_death_default);
+		script_sleep(v1->script, 1);
+		return;
+	}
+	deposit->drillrig = v1;
+	deposit->drillrig_entity_id = v1->entity_id;
 	entity_mode_403650_building(v1);
 }
 

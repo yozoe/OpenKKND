@@ -192,3 +192,15 @@ void __wrap__Z16TimedMessagePumpv() {
     __real__Z16TimedMessagePumpv();
 }
 }
+
+// Offsets below 1024 that are not zero. The linker puts nothing there, so somebody wrote through a null pointer.
+extern "C" EMSCRIPTEN_KEEPALIVE const char *test_low_memory() {
+    static char text[256];
+    int length = 0;
+    text[0] = 0;
+    for (int i = 0; i < 1024 && length < 200; i += 4) {
+        volatile const unsigned *word = reinterpret_cast<volatile const unsigned *>(i);
+        if (*word) length += snprintf(text + length, sizeof(text) - length, "%d ", i);
+    }
+    return text;
+}

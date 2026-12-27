@@ -16,6 +16,7 @@ import repaint_map as R
 BASE, NAME, C = "mlti_14", "mlti_16", 64
 INTERFACE = {7, 8, 39, 72, 75, 77, 78, 80, 81, 84}
 START, OIL, BUNKER, UNIT = 0, 123, 89, 1       # kinds of places
+RIGS = {96, 129}                               # drill rigs of both sides, each has to stand on oil of its own
 
 # landscape: a cell of the object, so that component() finds the rest of it, and the row and column where its upper left corner goes
 MESA, BLOCK, DUNE = ("mlti_14", 12, 23), ("mlti_11", 33, 42), ("mlti_14", 27, 24)
@@ -25,6 +26,7 @@ LAYOUT = [(MESA, 11, 6), (MESA, 19, 32), (BLOCK, 11, 32), (BLOCK, 28, 11), (DUNE
           (PILLAR, 11, 21), (PILLAR, 11, 27), (PILLARS, 30, 21), (PILLAR, 31, 28), (ROCKS, 1, 14), (STONES, 41, 32),
           (CACTI, 27, 2), (CACTI, 9, 43), (ROCKS, 38, 14), (STONES, 2, 33)]
 BASES = [(420, 400), (420, 2480), (1600, 400), (1600, 2560), (2780, 2480), (2780, 400)]      # Survivors 3, Evolved 3 as in the base file
+# three for each base, then those in the middle
 OILS = [(150, 700), (760, 330), (640, 620), (160, 2200), (760, 2560), (640, 2250), (1330, 180), (1880, 180), (1600, 640),
         (1330, 2720), (1880, 2720), (1600, 2280), (3050, 700), (2440, 330), (2560, 620), (3050, 2200), (2440, 2560), (2560, 2250),
         (1200, 1080), (1420, 960), (1780, 960), (1990, 1130), (1180, 1440), (2010, 1440), (1200, 1760), (1420, 1860), (1800, 1860), (1990, 1720), (1600, 900)]
@@ -209,9 +211,20 @@ def arrange(base, free, bases, oil, bunkers, row):
     for p in sorted((p for p in places if p[0] not in (START, UNIT, OIL, BUNKER)), key=lambda p: np.hypot(p[1] - starts[near(p)][1], p[2] - starts[near(p)][2])):
         i = near(p)
         add(p, *settle(new[i][0] + (p[1] - starts[i][1]) * .85, new[i][1] + (p[2] - starts[i][2]) * .85, 190 if p[0] != 90 else 60, 70))
-    lists = {OIL: list(oil), BUNKER: list(bunkers)}
+    # the oil under a rig moves with it; without oil the game crashes on Windows
+    at = {q: (x, y) for q, x, y in result}
+    rigs, under = [p for p in places if p[0] in RIGS], []
+    for p in rigs:
+        o = min((o for o in places if o[0] == OIL), key=lambda o: np.hypot(o[1] - p[1], o[2] - p[2]))
+        assert o not in under and np.hypot(o[1] - p[1], o[2] - p[2]) < 32, "a rig without oil of its own in the base file"
+        under.append(o)
+        add(o, at[p[3]][0] + o[1] - p[1], at[p[3]][1] + o[2] - p[2])
+    # the rigs took two of the three deposits in the list that belong to a base: the one farthest from them stays
+    away = lambda o: min(np.hypot(o[0] - at[p[3]][0], o[1] - at[p[3]][1]) for p in rigs)
+    outer = [max(oil[n:n + 3], key=away) for n in range(0, 18, 3)]
+    lists = {OIL: outer + oil[18:], BUNKER: list(bunkers)}
     for kind, spots in lists.items():
-        here = [p for p in places if p[0] == kind]
+        here = [p for p in places if p[0] == kind and p not in under]
         assert len(here) == len(spots), "%d places of kind %d" % (len(here), kind)
         for p, spot in zip(here, spots): add(p, *settle(*spot, 150, 40))
     group = [p for p in places if p[0] == UNIT and np.hypot(p[1] - starts[near(p)][1], p[2] - starts[near(p)][2]) >= 12]
@@ -229,6 +242,17 @@ def arrange(base, free, bases, oil, bunkers, row):
         for p, (a, b) in zip(group, shape): add(p, x + a, y + b)
     assert len(result) == len(places)
     return result, new
+
+
+def check_rigs(level):
+    """Like the engine: the nearest oil, then both on the same tile, and no oil for two rigs."""
+    used = set()
+    for kind, x, y, _ in level.places():
+        if kind not in RIGS: continue
+        oil = min((p for p in level.places() if p[0] == OIL), key=lambda p: abs(p[1] - x) + abs(p[2] - y))
+        if abs(oil[1] - x) + abs(oil[2] - y) >= 320 or oil[3] in used: raise SystemExit("the rig at %d, %d has no oil" % (x, y))
+        used.add(oil[3])
+    print("%d rigs, each on its own oil" % len(used))
 
 
 def main():
@@ -269,6 +293,7 @@ def main():
     write_level(base, levels, cells, moved, K.R + "bin/LEVELS/640/%s.LVL" % NAME.upper())
     write_hd(levels, cells, base.h, base.w)
     picture = Level(NAME).rgb
+    check_rigs(Level(NAME))
     kinds = {p[3]: p[0] for p in base.places()}
     for q, x, y in moved:
         colour = {START: (255, 255, 255), OIL: (0, 0, 0), BUNKER: (0, 200, 255), UNIT: (255, 255, 0)}.get(kinds[q], (255, 0, 200))

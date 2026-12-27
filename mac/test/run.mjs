@@ -272,6 +272,12 @@ class Game {
             return Math.round(fine / all * 100); })()`);
     }
 
+    // Address 0 is ordinary memory in WebAssembly: writing through a null pointer passes here, but crashes on Windows. Nothing belongs below 1024.
+    async checkAddressZero() {
+        const found = await this.js('Array.from(Module._test_low_memory ? Module.UTF8ToString(Module._test_low_memory()).split(" ").filter(Boolean) : ["not checked"])');
+        check(!found.length, `written through a null pointer, at ${found.join(', ')}`);
+    }
+
     note(text) { (this.notes ??= []).push(text); }
 
     async close() {
@@ -313,6 +319,7 @@ async function main() {
             const port = await serve(s.withoutHd ? plain : DATA, saves);
             game = await Game.open(name, port, s);
             await s.run(game);
+            await game.checkAddressZero();
             check(!game.errors.length, game.errors[0]);
         } catch (e) {
             error = e.message;

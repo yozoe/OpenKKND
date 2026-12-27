@@ -768,7 +768,9 @@ void _439C10_sound_thread(std::shared_ptr<Sound> sound)
     v4 = sound->file;
     if (!v4 || !file_read_wav(v4, &out_data, &a3))
     {
-        sound->file->close();
+        if (sound->file)
+            sound->file->close();
+        sound->file = nullptr;    // closed for good, sound_cleanup() must not do it again
         sound->flags = sound->flags & 0xFFFFFFF7 | 0x40;
         return;
     }
@@ -780,7 +782,9 @@ void _439C10_sound_thread(std::shared_ptr<Sound> sound)
     v57.dwFlags = 232;
     if (pds->CreateSoundBuffer(&v57, &sound->pdsb, 0))
     {
-        sound->file->close();
+        if (sound->file)
+            sound->file->close();
+        sound->file = nullptr;    // closed for good, sound_cleanup() must not do it again
         sound->flags = sound->flags & 0xFFFFFFF7 | 0x40;
         return;
     }

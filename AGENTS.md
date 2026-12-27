@@ -57,6 +57,10 @@ node mac/test/run.mjs       # automatic test, see mac/README.md; run it after ev
 - New source files must also be listed in `src/CMakeLists.txt`.
 - Validate indices and optional pointers before accessing level or sprite data. In `hd_prepare_main_menu()`,
   a button frame can lack `ptr_10`. Skip the hitbox adjustment when the frame, `ptr_10` or `pstru0` is missing.
+- A search that can find nothing returns null: check it before writing through it, as with `oilspot_list_407040_find_by_coordinates()`. In
+  WebAssembly address 0 is ordinary memory, so reading or writing through null does not crash in the browser but does on Windows. A browser run
+  is therefore no proof that a pointer is safe. `mac/test/run.mjs` fails when something was written near address 0; it cannot see reads.
+- Closing a `File` deletes it. Set the pointer to null right away, on error paths too, so that it is not closed twice.
 - Include the headers that declare the functions and types each file uses, such as `<cstdio>` for `fprintf`
   and `stderr`. Avoid relying on headers supplied implicitly by one toolchain.
 - Match the exact case of paths under `bin/HD/`. Load HD data on demand and release unused buffers to keep
@@ -67,6 +71,8 @@ node mac/test/run.mjs       # automatic test, see mac/README.md; run it after ev
 - Units: Codex draws the design sheet, Blender builds and renders the model, then pack it and check it in the game.
   Never let an image generator draw individual animation frames.
 - Maps: Codex repaints them directly in pieces with `art/prototype/repaint_map.py`, without Blender.
+- New maps (`make_map.py`): what belongs together in the original stays together. Every drill rig placed in a level needs an oil deposit of its own
+  under it, and nothing may stand on blocked ground. The script stops when a rig has no oil. Leave the level in the test as well, not only enter it.
 - Keep every drawing Codex makes, including rejected ones, with its prompt, in `art/design/<unit>/` (map pieces in
   `art/design/maps/<level>/work/`). Never overwrite or delete one: rename the older version to `<name>-v1.png` first.
 - Blue is the team colour in the drawings and has to dominate; the engine recolours it for other teams.

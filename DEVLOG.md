@@ -10,23 +10,22 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Area | State |
 |---|---|
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
-| HD units | All Survivor units (21, also used by El Presidente, G.O.R.N. and the convoy tanker), without deaths and wrecks |
-| HD maps | Survivors level 1 |
-| Menus | Main menu, New Game, Load Game, mission lists, Kaos Mode and the first multiplayer screen: HD, in Chinese |
-| Everything else | Original art, mixed freely with the HD art |
+| HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
+| HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
+| HD maps | 15 of 15 Kaos Mode maps and the new Oil Basin; Survivors level 1. Survivors levels 2 to 5 are being made |
+| Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
+| Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
 
 ### Known gaps
 
-- Windows x86 has two open crashes. See [Oil Basin on Windows](#oil-basin-on-windows). Linux remains unverified.
-- Death animations, explosions, wrecks and buildings still use the original art.
+- Two crashes on Windows x86 are fixed but not checked there yet. See [Oil Basin on Windows](#oil-basin-on-windows). Linux remains unverified.
+- Most of the Windows checks below are still pending.
 - The rifleman has 5 idle directions, like the original, so he faces due east or west when standing diagonally.
 - In other team colours, the rifleman's trousers stay greyish.
 - Not tested: a full playthrough, building and oil, units passing under the bridge in level 1, HD vehicles firing seen
   close up, Safari.
 - The bar behind the selected mission is missing the first time the mission list is opened. The original art does the
   same, so it is not caused by the HD files.
-- Multiplayer does not work in the Mac build. Its inner screens got the new buttons but keep their old backgrounds;
-  they have not been looked at.
 
 ### Windows checks
 
@@ -62,7 +61,7 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ### Oil Basin on Windows
 
-**Open.** In Kaos Mode, choose Oil Basin (中央油田) at the bottom of the map list and press Start.
+**Fixed in the code, to be checked on Windows.** In Kaos Mode, choose Oil Basin (中央油田) at the bottom of the map list and press Start.
 The Windows game crashed while initialising level 45 (`bin/LEVELS/640/MLTI_16.LVL`).
 
 Tested `653389a` with the Windows x86 executable built from `5d06599` (MinGW, `-m32 -O2 -DNDEBUG`, SDL 2.32.10).
@@ -91,14 +90,24 @@ second `SIGSEGV` in `on_level_finished → sound_free_sounds → sound_cleanup`
 ([Sound.cpp](src/Sound.cpp#L1300)). The cause of this second crash is unknown. The test used empty music and
 video placeholders. No level or executable changes are included in this report.
 
-**Next checks**
+**Fixes**
 
-- Pair each preplaced rig with a unique deposit when generating the map. Validate the pairs after tile snapping.
-  Handle a missing deposit safely in the engine before writing through the pointer.
-- On Windows x86 and macOS WebAssembly, check both factions and all six starts. Confirm that tankers collect
-  and deliver oil, units navigate around cliffs and the game returns to the menu. Repeat without HD packs.
-- Test leaving another Kaos map with the same audio setup to narrow down the cleanup failure.
-  The full playthrough and cross-platform checks remain pending.
+- `make_map.py` moves the oil under a rig together with the rig and stops when a rig has no oil of its own. All 12 rigs of the new
+  `MLTI_16.LVL` stand on oil; six outer deposits, one for each base, and the 11 in the middle stay free.
+- `entity_mode_408260_drillrig` no longer writes through a missing deposit: it logs "drill rig ... has no oil" and the rig is destroyed.
+- Second crash: `_439C10_sound_thread` closed a music file that it could not read, as the empty placeholders, and kept the pointer.
+  `File::close` deletes the object, so `sound_cleanup` closed it again when the level ended. The pointer is cleared now. The cause fits the report and was
+  found by reading the code; it has not been reproduced on Windows. It has nothing to do with the map.
+- The browser did not show the first crash, as address 0 is ordinary memory in WebAssembly. `mac/test/run.mjs` now fails after any scenario that wrote below
+  address 1024. The scenario `oilbasin` starts the map without readable music, looks for rigs without oil and goes back to the main menu.
+
+**To check on Windows**
+
+- Start Oil Basin, play a few minutes, watch tankers bring oil, go back to the main menu. Repeat as the Evolved and without `HD/`.
+- With unreadable music files: enter any Kaos map and leave it.
+
+**Armies at the start.** The human player gets 18 fighting units and a mobile outpost, but no base. Every computer side gets a base with six defence towers, two rigs
+and two tankers, but no army. `MLTI_14`, the source of the map, gives the same, so this is how the original game works and no fault of the new map.
 
 ## 2026-12-26
 
@@ -181,11 +190,14 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - Cursors and markers in `MOBD_CURSORS` (123).
 - Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
   Anaconda shell (1), bomber's bomb with parachute (8).
-- Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them). Fonts: small Latin letters and digits.
+- Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them).
 - Screens: loading, briefing frames, the picture before a new mission. Maps: 49 of 50 campaign levels. Videos: all.
 - Walls have no art and no handler: the game does not use them.
-- Order chosen by the user: robots and fonts last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
-  `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots, fonts and
+- The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
+  are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for
+  multiplayer. If such a text turns up, translate it instead of painting the font.
+- Order chosen by the user: robots last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
+  `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots and
   the pages of the removed multiplayer mode.
 - Seen in the browser: pointers (arrow, attack, move order), missiles and dying dire wolves in two team colours (`shots`, `wolves`), briefing of the
   Survivors, one mission picture, the first screen (held longer for the picture; it is shown for a single frame). Seen only in `check.jpg`: the other

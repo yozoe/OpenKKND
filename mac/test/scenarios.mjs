@@ -720,6 +720,18 @@ export default {
         about: 'as map04, the map of make_map.py', slow: true,
         run: g => wholeMap(g, 15, 3200, 2880),
     },
+    oilbasin: {
+        about: 'map of make_map.py without music files: every rig stands on oil, then back to the main menu', slow: true,
+        files: Object.fromEntries(['M', 'S'].flatMap(side => Array.from({ length: 25 }, (_, i) => [`MB_${side}${String(i + 1).padStart(2, '0')}.WAV`, '']))),
+        async run(g) {
+            await startKaos(g, false, 15);
+            await g.frames(120);
+            const rigless = g.log.filter(l => l.includes('has no oil'));
+            check(!rigless.length, rigless[0]);
+            await g.picture('level');
+            await leaveLevel(g);
+        },
+    },
     cliffs: {
         about: 'map of make_map.py: a soldier has to walk around a cliff', slow: true,
         async run(g) {
