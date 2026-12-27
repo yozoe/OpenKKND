@@ -40,7 +40,7 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 | Screens behind it | Open and cancel New Game, Load Game, Play Mission, New Missions, Kaos Mode, Multiplayer | HD background and Chinese labels, back to the main menu | Pending |
 | Level | New Game, Survivors level 1, order a unit to move, return to the main menu | HD ground and units, no crash, the menu still looks right | Pending |
 | Save | Save in the level, load the game from the main menu | The list is readable and the level continues | Pending |
-| Kaos Mode, map list | Open it with the button and with the name; select by mouse and by keyboard; close with Escape and with a click outside; start a game | Only a selection changes the map, buttons behind the list do not react, the selected map loads | Pending |
+| Kaos Mode, map list | Open it with the button and with the name; select by mouse and by keyboard; close with Escape and with a click outside; start a game | The picture below the settings shows the map of the row under the mouse or of the arrow keys, after closing the chosen one; only a selection changes the map, buttons behind the list do not react, the selected map loads | Pending |
 | Survivor units | Kaos Mode; move, fire and let units of several teams fight | HD units in the colour of their team, turrets turn, no crash or lack of memory (the packs take 180 MB) | Pending |
 | Displays | Full screen (`vga_fullscreen=1`, no resolution set) on 16:9 and others; Alt+Enter; resize the window | Nothing distorted, the cursor hits what it points at, scrolling at all four edges | Pending |
 | Menus in a level | Open every entry of the pause menu, save and load, drag the sliders, win and lose a level | HD menus at full brightness over a darkened level | Pending |
@@ -107,6 +107,10 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - No Future (`mlti_06`) is finished (24 pieces). Seen in the browser build: cliffs, ground, fog, scrolling at 62 fps, a soldier covered by
   a rock pillar. Joints between reused tiles are slightly blurred when enlarged. Accepted by the user; `art/queue/maps.sh` makes the other 14
   after the buildings and explosions.
+- `mlti_04`, `08`, `10` and `11` are finished too. Compared with the originals tile by tile (nothing misplaced), and seen as a whole in the
+  browser build: no seams, soldiers behind pillars and cliffs are covered, 62 fps. Windows: pending, same steps as for No Future.
+- The Kaos Mode menu shows a picture of the map. `art/prototype/map_previews.py` makes `bin/HD/map_previews.hdg` for all 15 maps, with the
+  original art where there is no HD map yet: rerun it after more maps are finished. Without the file the menu is as before.
 - Maps share their tiles now (`.hdm` version 3): a pack holds only what was painted for this map and refers to other packs for the rest.
   `load_tiles()` in `src/HdSprites.cpp` puts the map together when a level starts and blends the joints. No Future: 42 MB before, 5 MB now;
   about 200 MB expected for all levels (estimated from 40 of them, about 15,000 different tiles). Only one level stays in memory. No limit of 32 maps any more. The names of all levels are known to the engine.
@@ -118,6 +122,44 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Check in the game: construction, preview, damage, animated parts, tower heads in all directions, units beside the building.
 - Windows checks for this and the map: start Kaos Mode on No Future, scroll over the map, walk a unit behind a pillar, build one building
   of each side; repeat without `HD/`. Pending.
+
+### Menus with a resolution in config.txt
+
+- The user saw on Windows that the battlefield fills the screen but the main menu does not. Reproduced with a resolution of more than 480 lines in
+  `config.txt`: menus, videos and briefings are 480 lines high and stayed small in the middle. Now `ImageArea` (`src/Config.h`) enlarges the middle
+  until it fills the window, except during a mission (`Config::only_middle`). Whether the user has such a `config.txt` is not known.
+- Checked in the browser: 1920x1080 and 1280x1024, main menu, Kaos Mode, a level and back. Not looked at: videos and briefings with such a resolution.
+- Windows: pending. Same steps, with and without a resolution in `config.txt`, mouse on all buttons, a video and a briefing.
+
+### Art that is still original
+
+Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprites, 1350 without an HD version.
+
+- Robots from the tech bunkers, which are on every Kaos Mode map: GORT (399 pictures), Mech (180), Sentinel Droid (196), Plasma Tank (51).
+- Cursors and markers in `MOBD_CURSORS` (123).
+- Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
+  Anaconda shell (1), bomber's bomb with parachute (8).
+- Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them). Fonts: small Latin letters and digits.
+- Screens: loading, briefing frames, the picture before a new mission. Maps: 49 of 50 campaign levels. Videos: all.
+- Walls have no art and no handler: the game does not use them.
+- Order chosen by the user: robots and fonts last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
+  `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots, fonts and
+  the pages of the removed multiplayer mode.
+- Seen in the browser: pointers (arrow, attack, move order), missiles and dying dire wolves in two team colours (`shots`, `wolves`), briefing of the
+  Survivors, one mission picture, the first screen (held longer for the picture; it is shown for a single frame). Seen only in `check.jpg`: the other
+  pointers, sapper's bomb, bomber's parachute bomb, berserker's arrow, beetle's acid, the Evolved briefing, five mission pictures, the berserker icons.
+  Windows: all pending.
+- The half of `WAIT.LVL` with "loading" is never shown by this engine, only the half with the copyright lines, at the start.
+- All 15 Kaos Mode maps are finished and were looked at as a whole in the browser (`map01` to `map15`; No Future earlier): no seams, 62 fps. In the ruins
+  landscape short grey or yellow lines stood at the borders of some plain tiles; `art/prototype/clean_joints.py` removed them in mlti_01, 05 and 13,
+  a few faint ones are left in the water of mlti_05. Next are the campaign maps; `reuse_map.py` for a large map needs up to 16 GB, so run it alone.
+- Idea of the user, not started: own Kaos Mode maps, made after real maps the user will supply. What is known of a level file: `MAPD` has two layers of
+  32 x 32 tiles (ground, and what covers units); `BOXD` has cells of 64 x 64 pixels with rectangles in 1/256 pixel, type 6 blocked, 7 obstructed;
+  `CPLC` is a list of about 190 places (kind, x, y): kinds 77 to 84 and 7, 8, 39, 72, 75 are interface, the others buildings, oil (123) and units of six sides.
+  Terrain can be copied from existing maps in cells of 64 pixels with its passability, an HD pack then needs only references. The palettes of
+  the canyon maps are the same except for a few entries. River, roads and houses exist only in the ruins landscape.
+- The first screen and the picture before a new mission were at the left edge of wide displays; they and the text are in the middle now, also with a resolution in `config.txt`.
+  Windows: pending, New Missions, choose one, OK.
 
 ### Automatic test
 

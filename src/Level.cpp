@@ -1,3 +1,4 @@
+#include "src/Application/Scripts/GameMenu.h"
 #include "src/_unsorted_data.h"
 #include "src/_unsorted_functions.h"
 #include "src/kknd.h"
@@ -411,10 +412,12 @@ void script_custom_mission_briefing_loop(Script *a1)
     a1->script_type = SCRIPT_TYPE_17;
 
     srand(OsGetTime());
-    _47C380_mapd.mapd_cplc_render_y = 122880 * (rand() % 6);
+    // six pictures above each other, 640x480 in the middle of a wide display
+    _47C380_mapd.mapd_cplc_render_x = -menu_offset_x * 256;
+    _47C380_mapd.mapd_cplc_render_y = 122880 * (rand() % 6) - menu_offset_y * 256;
 
     script_4084A0_animation(a1);
-    _47C65C_render_string = render_string_create(0, currently_running_lvl_mobd[80].items, 84, 84, 39, 19, 90, 14, 16);
+    _47C65C_render_string = render_string_create(0, currently_running_lvl_mobd[80].items, 84 + menu_offset_x, 84 + menu_offset_y, 39, 19, 90, 14, 16);
     render_string_445AE0(_47C65C_render_string);
     _47C65C_render_string->field_18 = 0;
     _47C65C_render_string->num_lines = 0;
@@ -528,7 +531,7 @@ void _423C60_custom_mission_make_briefing_lines(int a1)
             {
                 v6 = dword_47A1A0;
             }
-            y = v6 - _47A1B0_custom_mission_briefing_ui;
+            y = v6 - _47A1B0_custom_mission_briefing_ui + menu_offset_y;
             render_string_405A20(_47C65C_render_string, v12, y);
             _47C65C_render_string->num_lines = v12;
             _47C65C_render_string->field_18 = 0;

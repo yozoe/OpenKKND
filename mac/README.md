@@ -37,10 +37,15 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 `mac/test/scenarios.mjs` with real mouse and key events, and fails on crashes, on wrong results and on menus that look different from
 `mac/test/reference/`. Pictures, the game's log and how long each step took are in `build-mac/test/`. Your own saves are not touched.
 
+- `resolution` and `resolution54` play with a large resolution in `config.txt`: the menus still have to fill the window.
+- `shots`, `wolves`: every kind of shot with the pointers, and dying dire wolves. Only when named.
+- `screens`, `screensfixed` (with a resolution in `config.txt`) and `briefing` save pictures of the picture before a new mission and of a briefing. Only when named.
 - `crowd` runs only when named: it fills the screen with up to 200 units and shows how long each part of the game takes.
 - `buildings` runs only when named too: five buildings while they are made. Look at its pictures.
 - `tanker` and `mutetanker` run only when named too: a tanker at the drill rig and at the power station. Look at their pictures.
 - `recruit`, `muterecruit` (soldiers leave the base) and `sidecar` (Evolved bikes) run only when named too. Look at their pictures.
+- `map04`, `map08`, `map10` and `map11` save pictures of a whole Kaos Mode map, without fog and with soldiers everywhere; `maplist`
+  saves the menu where a map is chosen. Only when named, the pictures have to be looked at.
 - `seams` (no black lines around units at 1080p) and `flamethrower` (points a tower loses) run only when named too.
 - `battle` runs only when named too: two armies on one screen, then other sizes of the window. Look at its pictures.
 - After a wanted change of a menu: look at the new picture in `build-mac/test/`, then run the scenario with `--update`.

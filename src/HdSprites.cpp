@@ -36,10 +36,12 @@ static const char *const pack_names[] = {
     "outpost", "machine_shop", "power_station", "guard_tower", "cannon_tower", "missile_battery", "research_lab",
     "repair_bay", "detention_center", "clanhall", "blacksmith", "beast_enclosure", "mute_power_station",
     "machinegun_nest", "grapeshot_tower", "rotary_cannon", "alchemy_hall", "menagerie", "holding_pen", "tech_bunker", "hut",
-    "explosions", "effects", "debris"
+    "explosions", "effects", "debris",
+    "cursors", "projectiles", "dire_wolf_death", "sidebar_extra"
 };
 static const char *const map_names[] = {
-    "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode"
+    "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode",
+    "wait", "briefing_1", "briefing_2", "mission_pictures"
 };
 static const int SCALE = 4;
 static const int TILE = 32;
@@ -871,14 +873,15 @@ bool hd_gallery_title(int page, int *x, int *y, int *width, int *height) {
     return true;
 }
 
-int hd_show_gallery(int page) {
+// Puts a page of a .hdg file on the background of a menu. Returns the number of pages, 0 if a file is missing.
+static int show_page(const char *name, const char *background, int page, std::vector<uint32_t> &titles) {
     if (!loaded) load_packs();
-    auto map = std::find_if(maps.begin(), maps.end(), [](const HdMap &m) {
-        return m.path.find("menu_multiplayer") != std::string::npos;
+    auto map = std::find_if(maps.begin(), maps.end(), [&](const HdMap &m) {
+        return m.path.find(background) != std::string::npos;
     });
     if (map == maps.end() || !load_map(*map)) return 0;
 
-    FILE *file = fopen((std::string(game_data_installation_dir) + "/HD/gallery.hdg").c_str(), "rb");
+    FILE *file = fopen((std::string(game_data_installation_dir) + "/HD/" + name).c_str(), "rb");
     if (!file) return 0;
     char magic[4];
     uint32_t header[7];    // version, scale, pages, then the place on the screen in original pixels
@@ -887,8 +890,8 @@ int hd_show_gallery(int page) {
         && memcmp(magic, "KHDG", 4) == 0 && header[0] == 2 && header[1] == SCALE && header[2] - 1 < 1000) {
         int x = header[3], y = header[4], width = header[5], height = header[6];
         int line = map->width * TILE;
-        gallery_titles.resize(header[2] * 2);
-        bool ok = fread(gallery_titles.data(), gallery_titles.size() * 4, 1, file) == 1;
+        titles.resize(header[2] * 2);
+        bool ok = fread(titles.data(), titles.size() * 4, 1, file) == 1;
         if (ok && x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= line - 2 * map->margin * TILE
             && y + height <= map->height * TILE) {
             pages = header[2];
@@ -903,6 +906,15 @@ int hd_show_gallery(int page) {
     }
     fclose(file);
     return pages;
+}
+
+int hd_show_gallery(int page) {
+    return show_page("gallery.hdg", "menu_multiplayer", page, gallery_titles);
+}
+
+void hd_show_map_preview(int map) {
+    std::vector<uint32_t> titles;
+    show_page("map_previews.hdg", "menu_kaos_mode", map, titles);
 }
 
 void hd_draw_ground() {

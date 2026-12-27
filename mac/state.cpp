@@ -8,6 +8,8 @@
 
 #include "src/HdSprites.h"
 #include "src/kknd.h"
+#include "src/Config.h"
+#include "src/Map.h"
 #include "src/_unsorted_data.h"
 #include "src/_unsorted_functions.h"
 #include "src/Engine/Entity.h"
@@ -20,9 +22,17 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
     static std::string json;
     char part[256];
     const char *screen = is_mission_running ? "level" : current_level_lvl ? "menu" : "other";    // other: video, loading
+    // menus: only the middle of a picture with more lines is shown
+    bool middle = Config::only_middle && render_height > 480;
+    int width = render_width;
+    if (middle) {
+        int window_width = EM_ASM_INT({ return Module.canvas.width; });
+        ImageArea area(window_width, EM_ASM_INT({ return Module.canvas.height; }), render_width, render_height);
+        width = std::min(render_width, window_width * render_width / area.width);
+    }
     snprintf(part, sizeof(part), "{\"screen\":\"%s\",\"page\":%d,\"level\":%d,\"side\":%d,\"cash\":%d,\"paused\":%s,\"hd\":%s,\"width\":%d,\"height\":%d",
         screen, netz_47C6C0_mapd_idx, (int)current_level_idx, (int)player_side, game_globals_per_player.cash[player_side],
-        is_async_execution_supported ? "true" : "false", hd_is_enabled() ? "true" : "false", render_width, render_height);
+        is_async_execution_supported ? "true" : "false", hd_is_enabled() ? "true" : "false", width, middle ? 480 : render_height);
     json = part;
     json += ",\"units\":[";
     if (is_mission_running && entityRepo) {
@@ -51,6 +61,15 @@ static std::vector<NewUnit> new_units;
 // Position in pixels of the map. The unit appears with the next step of the game.
 extern "C" EMSCRIPTEN_KEEPALIVE void test_spawn(int unit, int side, int x, int y) {
     new_units.push_back({ unit, side, x, y });
+}
+
+// Moves the view, in pixels of the map, and takes away the fog: to look at a whole map.
+extern "C" EMSCRIPTEN_KEEPALIVE void test_look(int x, int y) {
+    if (!is_mission_running || !map_fog_of_war_scrl) return;
+    int count = map_fog_of_war_scrl->num_x_tiles * map_fog_of_war_scrl->num_y_tiles;
+    std::fill(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, nullptr);
+    _47C380_mapd.mapd_cplc_render_x = x << 8;
+    _47C380_mapd.mapd_cplc_render_y = y << 8;
 }
 
 // ----- where the time goes. The functions are linked with --wrap, see the Makefile.

@@ -26,15 +26,17 @@ export function check(condition, text) {
 
 const own = (s, unit) => s.units.filter(u => u.side === s.side && u.unit === unit);
 
-async function startKaos(g, evolved = false, chooseMap = true) {
-    await g.mainMenu();
+const NO_FUTURE = 5;    // row of a map in the list of Kaos Mode, mlti_06.lvl
+
+async function startKaos(g, evolved = false, map = NO_FUTURE, inMenu = false) {
+    if (!inMenu) await g.mainMenu();
     await g.menu(320, 409);
     await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
     await g.frames(60);
-    if (chooseMap) {
-        await g.menu(368, 140);    // list of maps, No Future
+    if (map !== false) {
+        await g.menu(368, 140);    // list of maps
         await g.frames(30);
-        await g.menu(450, 249);
+        await g.menu(450, 169 + 16 * map);
         await g.frames(30);
     }
     if (evolved) {
@@ -142,14 +144,35 @@ async function recruit(g, evolved) {
     }
 }
 
+// Pictures of the whole map, width x height original pixels, named by the place of their upper left corner
+async function wholeMap(g, map, width, height) {
+    const start = await startKaos(g, false, map);
+    for (let y = 80; y < height; y += 150) {
+        for (let x = 80; x < width; x += 150) await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${x}, ${y})`);
+    }
+    await g.frames(90);
+    await g.mouse('mouseMoved', 320, 240);
+    for (let y = 0; y < height; y += 440) {
+        for (let x = 0; x < width; x += 600) {
+            const at = [Math.min(x, width - 608), Math.min(y, height - 480)];
+            await g.js(`Module._test_look(${at})`);
+            await g.frames(6);
+            await g.picture(at.join('-'));
+        }
+    }
+    const lowest = await g.fps();
+    g.note(`${lowest} fps`);
+}
+
 async function leaveLevel(g) {
     await g.click(-15, 47);
     await g.until('menu opens', s => s.paused);
     await g.frames(30);
     const s = await g.state();
-    await g.click(s.width / 2, 190);
+    const top = (s.height - 480) / 2;
+    await g.click(s.width / 2, top + 190);
     await g.frames(30);
-    await g.click(s.width / 2 - 32, 197);
+    await g.click(s.width / 2 - 32, top + 197);
     await g.until('back in the main menu', s => s.screen === 'menu', 90);
     await g.frames(60);
 }
@@ -174,6 +197,34 @@ export default {
             const s = await g.state();
             check(s.width === 854 || s.width === 852, `the picture is ${s.width} pixels wide`);
             await g.compare('main-menu-wide');
+        },
+    },
+    resolution: {
+        about: 'a resolution of 1920x1080 in config.txt: the menus fill a 1600x900 window, a level shows more of the map', width: 1600, height: 900,
+        config: 'vga_resolution_width=1920\nvga_resolution_height=1080\n',
+        async run(g) {
+            await g.mainMenu();
+            await g.compare('main-menu-wide');
+            await startKaos(g, false, NO_FUTURE, true);
+            const s = await g.state();
+            check(s.width === 1920 && s.height === 1080, `the level is ${s.width} x ${s.height}`);
+            await g.picture('level');
+            await leaveLevel(g);
+            await g.compare('main-menu-wide');
+        },
+    },
+    resolution54: {
+        about: 'a resolution of 1280x1024 in config.txt: the menus fill a 1280x1024 window, a level shows more of the map', width: 1280, height: 1024,
+        config: 'vga_resolution_width=1280\nvga_resolution_height=1024\n',
+        async run(g) {
+            await g.mainMenu();
+            await g.picture('menu');
+            await startKaos(g, false, NO_FUTURE, true);
+            const s = await g.state();
+            check(s.width === 1280 && s.height === 1024, `the level is ${s.width} x ${s.height}`);
+            await g.picture('level');
+            await leaveLevel(g);
+            await g.picture('menu-again');
         },
     },
     survivors: {
@@ -427,6 +478,186 @@ export default {
                 g.note(`unit ${unit}: ${log.join(' ')}`);
             }
         },
+    },
+    maplist: {
+        about: 'the list of maps in Kaos Mode with a preview of each map', width: 1600, height: 900, slow: true,
+        run: async g => {
+            await g.mainMenu();
+            await g.menu(320, 409);
+            await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
+            await g.frames(60);
+            await g.picture('closed');
+            await g.menu(368, 140);
+            await g.frames(30);
+            await g.picture('open');
+            for (const row of [3, 6, 9]) {
+                await g.mouse('mouseMoved', 450 + ((await g.state()).width - 640) / 2, 169 + 16 * row);
+                await g.frames(20);
+                await g.picture(`row-${row}`);
+            }
+            await g.key('ArrowDown', 40);
+            await g.frames(20);
+            await g.picture('key-down');
+            await g.menu(600, 460);    // closes the list, the choice stays
+            await g.frames(30);
+            await g.picture('cancelled');
+            await g.menu(368, 140);
+            await g.frames(30);
+            await g.menu(450, 169 + 16 * 7);
+            await g.frames(30);
+            await g.picture('chosen');
+        },
+    },
+    screens: {
+        about: 'pictures of the full screens: start, briefing of a level, picture before a new mission', width: 1600, height: 900, slow: true,
+        async run(g) {
+            await g.mainMenu();
+            await g.menu(320, 377);
+            await g.until('New Missions opens', s => s.page !== PAGE.main);
+            await g.frames(60);
+            await g.picture('list');
+            await g.menu(178, 424);
+            await g.frames(120);
+            await g.picture('mission-1');
+            await g.frames(200);
+            await g.picture('mission-2');
+        },
+    },
+    screensfixed: {
+        about: 'as screens, with 1920x1080 in config.txt: pictures of the full screens: start, briefing of a level, picture before a new mission', width: 1600, height: 900, slow: true,
+        config: 'vga_resolution_width=1920\nvga_resolution_height=1080\n',
+        async run(g) {
+            await g.mainMenu();
+            await g.menu(320, 377);
+            await g.until('New Missions opens', s => s.page !== PAGE.main);
+            await g.frames(60);
+            await g.picture('list');
+            await g.menu(178, 424);
+            await g.frames(120);
+            await g.picture('mission-1');
+            await g.frames(200);
+            await g.picture('mission-2');
+        },
+    },
+    briefing: {
+        about: 'pictures of the briefing of Survivors level 1 on a wide display', width: 1600, height: 900, slow: true,
+        async run(g) {
+            await g.mainMenu();
+            await g.menu(320, 257);
+            await g.until('New Game opens', s => s.page !== PAGE.main);
+            await g.frames(60);
+            await g.menu(235, 210);
+            await g.until('briefing', s => s.screen === 'other');
+            for (let i = 1; i < 4; ++i) {
+                await new Promise(r => setTimeout(r, 3000));
+                await g.picture(String(i));
+            }
+        },
+    },
+    shots: {
+        about: 'every kind of shot, dying dire wolves and the pointers on the battlefield', slow: true,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            check(other, 'nobody to fight against');
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const mine = [1, 15, 37, 39, 35, 6], enemies = [36, 14, 34, 27, 27, 27];    // berserker, bazooka, beetle, crab, mastodon, sapper
+            for (let i = 0; i < 6; ++i) {
+                for (let k = 0; k < 3; ++k) {
+                    await g.js(`Module._test_spawn(${mine[i]}, ${start.side}, ${left + 60 + k * 50}, ${top + 70 + i * 60})`);
+                    await g.js(`Module._test_spawn(${enemies[i]}, ${other}, ${left + 330 + k * 60}, ${top + 70 + i * 60})`);
+                }
+            }
+            await g.until('armies', s => s.units.length >= start.units.length + 30, 20);
+            for (let i = 1; i <= 10; ++i) {
+                await g.frames(14);
+                await g.picture(String(i).padStart(2, '0'));
+            }
+            const u = await select(g, 39).catch(() => select(g, 35));
+            await g.frames(20);
+            await g.picture('selected');
+            const enemy = (await g.state()).units.find(e => e.side === other && e.x > 20 && e.x < 560 && e.y > 40 && e.y < 440);
+            if (enemy) {
+                await g.mouse('mouseMoved', enemy.x, enemy.y);
+                await g.frames(20);
+                await g.picture('attack');
+            }
+            await g.click(u.x + 40, u.y + 50);
+            await g.frames(8);
+            await g.picture('order');
+            g.note(`${await g.fps()} fps`);
+        },
+    },
+    wolves: {
+        about: 'dire wolves under fire, to see them die', slow: true,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            check(other, 'nobody to fight against');
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            for (let i = 0; i < 12; ++i) {
+                await g.js(`Module._test_spawn(4, ${start.side}, ${left + 200 + i % 6 * 30}, ${top + 200 + (i > 5) * 40})`);
+                await g.js(`Module._test_spawn(27, ${other}, ${left + 180 + i % 6 * 40}, ${top + 90 + (i > 5) * 40})`);
+            }
+            for (let i = 1; i <= 24; ++i) {
+                await g.frames(12);
+                await g.picture(String(i).padStart(2, '0'));
+            }
+        },
+    },
+    map01: {
+        about: 'as map04, mlti_01', slow: true,
+        run: g => wholeMap(g, 0, 1600, 3200),
+    },
+    map02: {
+        about: 'as map04, mlti_02', slow: true,
+        run: g => wholeMap(g, 1, 2880, 2560),
+    },
+    map14: {
+        about: 'as map04, mlti_14', slow: true,
+        run: g => wholeMap(g, 13, 3200, 2880),
+    },
+    map03: {
+        about: 'as map04, mlti_03', slow: true,
+        run: g => wholeMap(g, 2, 2560, 2304),
+    },
+    map05: {
+        about: 'as map04, mlti_05', slow: true,
+        run: g => wholeMap(g, 4, 2880, 2176),
+    },
+    map07: {
+        about: 'as map04, mlti_07', slow: true,
+        run: g => wholeMap(g, 6, 2432, 1920),
+    },
+    map09: {
+        about: 'as map04, mlti_09', slow: true,
+        run: g => wholeMap(g, 8, 3200, 1728),
+    },
+    map12: {
+        about: 'as map04, mlti_12', slow: true,
+        run: g => wholeMap(g, 11, 3200, 2880),
+    },
+    map13: {
+        about: 'as map04, mlti_13', slow: true,
+        run: g => wholeMap(g, 12, 3200, 3200),
+    },
+    map15: {
+        about: 'as map04, mlti_15', slow: true,
+        run: g => wholeMap(g, 14, 3200, 2880),
+    },
+    map04: {
+        about: 'the whole of mlti_04, with soldiers everywhere to see what covers them', slow: true,
+        run: g => wholeMap(g, 3, 1920, 2432),
+    },
+    map08: {
+        about: 'the whole of mlti_08, with soldiers everywhere to see what covers them', slow: true,
+        run: g => wholeMap(g, 7, 1600, 3200),
+    },
+    map10: {
+        about: 'the whole of mlti_10, with soldiers everywhere to see what covers them', slow: true,
+        run: g => wholeMap(g, 9, 3200, 2880),
+    },
+    map11: {
+        about: 'the whole of mlti_11, with soldiers everywhere to see what covers them', slow: true,
+        run: g => wholeMap(g, 10, 3200, 2880),
     },
     battle: {
         about: 'two armies on one screen, then other sizes of the window', slow: true,

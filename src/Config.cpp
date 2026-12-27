@@ -10,6 +10,7 @@ bool Config::vga_fullscreen = false;    // the page does it
 bool Config::vga_fullscreen = true;
 #endif
 bool Config::vga_stretch = true;
+bool Config::only_middle = true;
 bool Config::has_resolution = false;
 
 void Config::load(const char *directory) {

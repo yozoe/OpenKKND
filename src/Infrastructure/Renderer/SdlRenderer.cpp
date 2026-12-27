@@ -79,6 +79,13 @@ SDL_Rect SdlRenderer::GetImageRect(int imageWidth, int imageHeight) const {
     return { windowWidth / 2 - imageWidth / 2, windowHeight / 2 - imageHeight / 2, imageWidth, imageHeight };
 }
 
+void SdlRenderer::ClipTo(const SDL_Rect &image) {
+    SDL_Rect window = { 0, 0, 0, 0 }, visible;
+    SDL_GetRendererOutputSize(renderer, &window.w, &window.h);
+    SDL_IntersectRect(&image, &window, &visible);    // the image can be larger than the window
+    SDL_RenderSetClipRect(renderer, &visible);
+}
+
 bool SdlRenderer::DrawGround(
     int width, int height, int chunkSize, int scale, bool dimmed,
     const std::vector<GroundChunk> &chunks,
@@ -92,7 +99,7 @@ bool SdlRenderer::DrawGround(
     int size = chunkSize * (scaleX * 2 <= scale ? scale / 2 : scale);
     std::vector<uint32_t> pixels;
     ++groundFrame;
-    SDL_RenderSetClipRect(renderer, &image);
+    ClipTo(image);
     bool ok = true;
     for (auto &chunk : chunks) {
         GroundTexture &t = groundTextures[chunk.id];
@@ -195,7 +202,7 @@ bool SdlRenderer::DrawPictures(
     }
 
     std::vector<uint32_t> pixels;
-    SDL_RenderSetClipRect(renderer, &image);
+    ClipTo(image);
     bool ok = true;
     for (auto &p : pictures) {
         SDL_Texture *texture;

@@ -35,6 +35,7 @@ namespace Infrastructure {
 
     private:
         SDL_Rect GetImageRect(int imageWidth, int imageHeight) const;
+        void ClipTo(const SDL_Rect &image);
         SDL_Texture *CreatePictureTexture(int width, int height, bool smooth);
 
         std::shared_ptr<const RendererConfig> config = nullptr;

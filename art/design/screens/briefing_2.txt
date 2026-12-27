@@ -1,0 +1,4 @@
+/Users/wd/Code/Private/OpenKKND/art/design/screens/briefing_2_original.png
+/Users/wd/Code/Private/OpenKKND/art/design/main_menu/final/background/background.png
+
+Repaint the first image as a finished high resolution 4:3 game interface, full bleed, square-on, exact layout, scale and framing. Use second image ONLY for quality and style of worn detailed materials, no logo, no letters, no text. Exactly THREE flat empty black rectangular openings, square corners: upper left x5-56% y6-57%, upper right x62-95% y8-57%, lower middle x37-63% y65-92%. No decoration intruding. Survivor military field radio, dark burnished bronze bevels on blackened gunmetal, rounded ribbed casing. Bottom left large volume knob and parallel curved conduits. Lower right round horizontal slatted speaker with arc of small round buttons. Subdued subtle highlights. Upper right opening very dark navy.

@@ -48,11 +48,12 @@ def write(a, text, x, y, w, h, size, dark=m.DARK, align="left"):
     part[:] = px[..., :3] + part * (1 - px[..., 3:] / 255)
 
 
-def frame(a):
+def frame_of(a):
+    h, w = a.shape[:2]
     for k in range(3 * S):
         colour = np.array((150, 112, 72) if S <= k < 2 * S else (52, 40, 30), np.float32)
-        a[k, k:W * S - k] = a[-1 - k, k:W * S - k] = colour
-        a[k:H * S - k, k] = a[k:H * S - k, -1 - k] = colour
+        a[k, k:w - k] = a[-1 - k, k:w - k] = colour
+        a[k:h - k, k] = a[k:h - k, -1 - k] = colour
     return a
 
 
@@ -78,7 +79,7 @@ def contents(finished):
                 places.append(place)
             y += (len(members) + COLUMNS - 1) // COLUMNS * TITLE_H + 4
         assert y <= H - 4, (name, y)
-    return frame(a), units, places
+    return frame_of(a), units, places
 
 
 def page(unit, faction):
@@ -102,7 +103,7 @@ def page(unit, faction):
     px = m.engraved(np.zeros((CAPTION * S, W * S, 4), np.float32), text, m.LIGHT, m.DARK)
     part = a[-CAPTION * S:]
     part[:] = px[..., :3] + part * (1 - px[..., 3:] / 255)
-    return frame(a)
+    return frame_of(a)
 
 
 if __name__ == "__main__":

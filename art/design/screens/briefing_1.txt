@@ -1,0 +1,4 @@
+/Users/wd/Code/Private/OpenKKND/art/design/screens/briefing_1_original.png
+/Users/wd/Code/Private/OpenKKND/art/design/main_menu/final/background/background.png
+
+Repaint the first image as a finished high resolution 4:3 game interface, full bleed, square-on, exact layout, scale and framing. Use second image ONLY for quality and style of worn detailed materials, no logo, no letters, no text. Exactly THREE flat empty black rectangular openings, square corners: upper left x5-56% y6-57%, upper right x62-95% y8-57%, lower middle x37-63% y65-92%. No decoration intruding. Evolved mutant salvaged radio console. Rough hammered corroded dark brown iron, rawhide lashings and twisted wire repairs, four bolts on horizontal brace above lower screen, three vertical vent slits lower left and wire mesh speaker lower right. Dark subdued, tactile with fine highlights.

@@ -122,7 +122,8 @@ static bool menu_clicked(int x, int y, int width, int height)
 }
 
 // Opens a list below a setting and waits for a choice. Returns current if it is closed without one.
-static int choose_from_menu_list(Script *a1, const char *const *names, int count, int current, int x, int y)
+// preview gets the selected row whenever it changes, at the end the result.
+static int choose_from_menu_list(Script *a1, const char *const *names, int count, int current, int x, int y, void (*preview)(int))
 {
     static const int WIDTH = 176, ROW = 16, MARGIN = 4;
     static const int Z = 0x20000000 + 100;    // above the menu, below the cursor
@@ -146,7 +147,7 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
             render_menu_value(text, names[i]);
     }
 
-    int row = current, last_x = -1, last_y = -1;
+    int row = current, shown = current, last_x = -1, last_y = -1;
     bool done = false;
     while (!done)
     {
@@ -172,6 +173,9 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
             row = (row + 1) % count;
         if (bar)
             bar->pstru8->drawjob->job_details.y = top + row * ROW;
+        if (row != shown)
+            preview(row);
+        shown = row;
 
         if (keys & INPUT_KEYBOARD_ESCAPE_MASK)
             done = true;
@@ -188,6 +192,8 @@ static int choose_from_menu_list(Script *a1, const char *const *names, int count
             done = below >= 0 || mx < left || mx >= left + WIDTH || my < top - MARGIN || my >= top + count * ROW + MARGIN;
         }
     }
+    if (shown != current)
+        preview(current);
     for (RenderString *part : parts)
         if (part)
             render_string_list_remove(part);
@@ -1594,6 +1600,7 @@ void script_main_menu_kaos_map(Script *a1)
     v2->z_index = 1;
     a1->script_type = SCRIPT_TYPE_8;
     stru29_list_4439F0(v2, v1, 0, 1, 0);
+    hd_show_map_preview(SBYTE3(_46E420_starting_cash_idx));
     while (1)
     {
         sprintf(a2, aS_0, off_46C358[SBYTE3(_46E420_starting_cash_idx)]);
@@ -1605,7 +1612,7 @@ void script_main_menu_kaos_map(Script *a1)
         while (!script_443780(a1, 2156, 1, 0) && !menu_clicked(404, 125, 168, 32))
             ;
         BYTE3(_46E420_starting_cash_idx) = choose_from_menu_list(
-            a1, off_46C358, 15, SBYTE3(_46E420_starting_cash_idx), 400, 157);
+            a1, off_46C358, 15, SBYTE3(_46E420_starting_cash_idx), 400, 157, hd_show_map_preview);
         if (netz_47C6C0_mapd_idx != 15)
             netz_44A2A0(64, (int)&_46E420_starting_cash_idx, 5);
     }

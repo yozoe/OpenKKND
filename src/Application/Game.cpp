@@ -31,6 +31,7 @@ using Application::GameWindowObserver;
 #include "src/Infrastructure/PlatformSpecific/OsTools.h"
 
 #include "src/Config.h"
+#include <algorithm>
 #include <SDL2/SDL.h>
 #include <cstdio>
 #ifdef __EMSCRIPTEN__
@@ -223,6 +224,7 @@ void Game::Run() {
                 //current_level_idx = LEVEL_SURV_02_BUILD_AN_OUTPOST;
                 GAME_PrepareLevel();
                 is_mission_running = true;
+                Config::only_middle = false;
                 //create_script(196);
                 game_state = GAME_STATE::MainMenu;
                 do
@@ -254,6 +256,7 @@ void Game::Run() {
                 } while (!_47DCF4_wm_quit_received && game_state == GAME_STATE::MainMenu);
                 fprintf(stderr, "Game: mission loop exit. game_state=%d\n", (int)game_state);
                 is_mission_running = false;
+                Config::only_middle = true;
                 fprintf(stderr, "Game: calling on_level_finished...\n");
                 int olf_result = on_level_finished() ? 1 : 0;
                 fprintf(stderr, "Game: on_level_finished returned %d\n", olf_result);
@@ -414,7 +417,9 @@ void Game::WaitScreen() {
     auto mapd = LVL_FindMapd();
     _40E400_set_palette(mapd->items[0].GetPalette());
     _47A010_mapd_item_being_drawn[0] = MAPD_Draw(MAPD_MAP, 0, 0);
-    _47C380_mapd.mapd_cplc_render_y = 0x1EA00;     // 490
+    // the lower of two pictures, 640x480 in the middle of a wide display
+    _47C380_mapd.mapd_cplc_render_x = -std::max(0, (render_width - 640) / 2) * 256;
+    _47C380_mapd.mapd_cplc_render_y = 0x1EA00 - std::max(0, (render_height - 480) / 2) * 256;     // 490
     v5 = 1;
     do
     {

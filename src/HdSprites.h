@@ -41,6 +41,9 @@ bool hd_gallery_title(int page, int *x, int *y, int *width, int *height);
 // pages, 0 if there is no gallery. Any number is a valid page, they repeat.
 int hd_show_gallery(int page);
 
+// Shows a map of Kaos Mode, by its place in the list, on the screen of that menu. Does nothing without HD/map_previews.hdg.
+void hd_show_map_preview(int map);
+
 // Draws a soft cloud over everything drawn so far: its middle and radius in original pixels, one of several shapes, its
 // colour, and how much it hides (0 to 1).
 void hd_draw_puff(float x, float y, float radius, int shape, unsigned int rgb, float strength);

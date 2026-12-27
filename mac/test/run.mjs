@@ -66,7 +66,7 @@ async function startChrome() {
 
 // One page with the game in it.
 class Game {
-    static async open(name, port, { width = 1280, height = 960, query = '?window=1' } = {}) {
+    static async open(name, port, { width = 1280, height = 960, query = '?window=1', config = '' } = {}) {
         const g = new Game();
         Object.assign(g, { name, width, height, errors: [], log: [], calls: new Map(), next: 1, start: Date.now() });
         const target = await (await fetch(`${devtools}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -85,6 +85,9 @@ class Game {
                 const clear = C.prototype.clear;
                 C.prototype.clear = function (...a) { ++testFrames; return clear.apply(this, a); };
             }` });
+        // config.txt of the player
+        if (config) await g.send('Page.addScriptToEvaluateOnNewDocument', { source: `const load = window.fetch;
+            window.fetch = (url, ...a) => String(url).endsWith('config.txt') ? Promise.resolve(new Response(${JSON.stringify(config)})) : load(url, ...a);` });
         await g.send('Page.navigate', { url: `http://localhost:${port}/${query}` });
         return g;
     }

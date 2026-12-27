@@ -106,6 +106,9 @@ $PY art/prototype/reuse_map.py plan mlti_06     # preview in art/prototype/out/m
 $PY art/prototype/reuse_map.py make mlti_06     # keeps finished pieces, writes the pack and map.jpg
 ```
 
+Look at plain ground and water afterwards. If thin lines stand at the borders of tiles, `$PY art/prototype/clean_joints.py mlti_05` exchanges those tiles
+for clean ones of the same colour.
+
 `LIBRARY` in that script is the order in which maps are made; add a new one at the end of its line. Make maps of one landscape one after
 the other, not at the same time.
 
@@ -149,7 +152,7 @@ The italic letters (`LETTERS`) and the bar behind the selected line are also use
 
 ## Gallery and texts
 
-After a unit is finished or its drawings change, rerun `gallery.py`; after changing a text in
+After a Kaos Mode map is finished, rerun `map_previews.py` (its picture in the menu). After a unit is finished or its drawings change, rerun `gallery.py`; after changing a text in
 `art/design/briefing_text/`, rerun `glyphs.py` (both in `art/prototype/`, with Blender's Python). Words and messages are in
 `words_zh.txt` as `English=Chinese`; the left side has to match the text in the source exactly.
 
