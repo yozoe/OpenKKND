@@ -155,10 +155,10 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
   a few faint ones are left in the water of mlti_05. Next are the campaign maps; `reuse_map.py` for a large map needs up to 16 GB, so run it alone.
 - A new Kaos Mode map, "Oil Basin" (中央油田), made by `art/prototype/make_map.py`: most of the oil in the middle, a broken ring of cliffs
   around it, three sides above and three below. Only the idea is taken from classic maps of other games. It is `MLTI_16.LVL`, number 45 of the level
-  table, which was a spare copy of `MLTI_10`. The file holds original art and is not in Git, only its HD pack is: run the script, or copy
-  `bin/LEVELS/640/MLTI_16.LVL` to the other computer. Without the file the list shows the 15 maps of the game.
+  table, which was a spare copy of `MLTI_10`. The file is in Git like the levels of the game (`git add -f`, as `bin/` is ignored).
+  Without it the list shows the 15 maps of the game.
   Seen in the browser: whole map without seams, 62 fps; a soldier walks around a cliff; the other sides build and move during the first minute.
-  Not checked: a whole game to the end, playing it as the Evolved. Kaos Mode has no saved games. Windows: pending, copy the file, choose the map
+  Not checked: a whole game to the end, playing it as the Evolved. Kaos Mode has no saved games. Windows: pending, choose the map
   at the end of the list, start, walk around a cliff; then again without the file.
 - A saved game of a level that is not installed is refused, the list stays open; before, the game ended. Checked in the browser, together with
   saving and loading in Survivors level 1. Windows: pending, save and load once in Survivors level 1.

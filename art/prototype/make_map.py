@@ -4,7 +4,7 @@
 
 Terrain is moved in cells of 64 x 64 pixels (2 x 2 tiles), together with what is passable there. Pieces have plain ground all
 around, so they join without seams. The base file gives size, palette and everything else; only ground, passability and positions
-change. The level is made from the files of the installed game and holds original art: do not put it into the repository.
+change. The level is made from the files of the installed game and holds original art, like the levels that are already in the repository.
 """
 import os, struct, sys
 import numpy as np
