@@ -22,6 +22,8 @@
       for (const [key, value] of options) ENV[key] = value;
     }],
   };
+  // ?debug opens the panel of debug.js; the game keeps the window then
+  if (options.has('debug')) Module.fullscreen = false;
   // browsers allow full screen only after a click; Escape leaves it, the next click returns
   if (Module.fullscreen) {
     addEventListener('click', () => {
@@ -29,6 +31,7 @@
     }, true);
   }
 </script>
+<script>if (options.has('debug')) document.write('<script src="debug.js"><\/script>');</script>
 <script src="openkknd.js"></script>
 </body>
 </html>

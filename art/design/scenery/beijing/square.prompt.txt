@@ -1,0 +1,11 @@
+Use your built-in image generation tool to paint a ground texture for a real time strategy game set decades after a nuclear war.
+
+ground.png shows the style: ground seen from above at 50 degrees, light from the upper left, dry packed red-brown soil with fine irregular grain, worn asphalt.
+Paint the ruined paving of a huge ceremonial city square in the same view, scale, palette and level of detail: large rectangular pale grey-beige granite slabs in straight
+rows, parallel to the image borders, about 20 slabs across the image and 24 down. Many slabs are cracked, chipped, sunk or tilted a little, some are missing and show the
+red-brown soil, in the joints there is soil and a little dry grass, dust and soot stains lie over them. Three or four irregular larger patches where the paving is gone or buried
+under soil, with broken slab edges around them. The lines of the slabs stay straight, they are broken, not bent. Muted, dusty, not bright: the slabs are only a little lighter
+than the soil. Flat ground only: no buildings, no monument, no people, no vehicles, no large rubble, no text. The whole image is filled, even lighting, no vignette, no border.
+Square format 1024x1024.
+
+Save the result as result.png in the current directory. Do nothing else.

@@ -1,5 +1,6 @@
 #include "src/RenderDrawHandlers.h"
 
+#include "src/HdSprites.h"
 #include "src/_unsorted_data.h"
 
 
@@ -310,6 +311,18 @@ void drawjob_update_handler_448600_oilspot(Sprite *a1, DrawJob *a2)
             - a1->_54_inside_mobd_ptr4->y_offset;
         v3 = a1->_54_inside_mobd_ptr4->sprt;
         a2->job_details.z_index = 1;
+        for (OilDeposit *i = oilspot_sentinel.next; i && i != &oilspot_sentinel; i = i->next)
+        {
+            if (i->sprite != a1) continue;
+            bool has_rig = i->drillrig && i->drillrig->entity_id == i->drillrig_entity_id && !i->drillrig->destroyed;
+            auto hd = hd_oil_image(a1->x >> 8, a1->y >> 8, i->oil_left, has_rig, v3);
+            if (hd)
+            {
+                v3 = hd;
+                a2->flags &= ~0x40000000;    // the original hides an empty deposit, here a dry stain is left
+            }
+            break;
+        }
         a2->job_details.image = v3;
         a2->job_details.params = render_default_stru1;
     }

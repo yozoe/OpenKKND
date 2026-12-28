@@ -55,6 +55,13 @@ void hd_draw_glow(float x, float y, float radius, unsigned int rgb, float streng
 bool hd_is_enabled();
 bool hd_is_dimmed();
 
+// Shows units, ground and effects as in the original, to compare them. Texts and menus stay as they are.
+void hd_show_original(bool original);
+
+// The picture of an oil deposit by what is left in it, null to show the original. x and y are its place on the map in pixels;
+// under a drill rig the oil shows beside it.
+MobdSprtImage *hd_oil_image(int x, int y, int oil_left, bool has_rig, const MobdSprtImage *original);
+
 // Draws the ground, before the surface.
 void hd_draw_ground();
 

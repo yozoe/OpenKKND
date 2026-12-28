@@ -1,0 +1,16 @@
+Use your built-in image generation tool to paint one concept sheet and save it as concept.png in the current directory. Paint it in one go, landscape format, as large as the tool allows. Do not draw it with code.
+
+The attached reference.jpg is a piece of the game map of a real-time strategy game set in a wasteland after a nuclear war. Match its camera exactly (high three-quarter view from above, orthographic, no perspective, buildings turned so that a front and one side are visible), its light, its painterly realistic detail, its muted dusty colours and its scale of damage. Do not copy its buildings.
+
+Subject: ruined scenery buildings of MODERN Japan, late 20th century to today. Nothing historical: no temples, shrines, torii gates, pagodas, castles or curved tiled roofs. Show six separate pieces in two rows of three, each complete, with clear space around it, none overlapping or cut off, all to the same scale, standing on the same plain reddish brown wasteland soil as in the reference, with a little rubble at the foot:
+
+1. A collapsed convenience store: low flat box, wide broken glass front, a faded stripe band in green, white and orange around the edge of the roof, sagging canopy, empty shelves inside, tall sign pole bent over in front.
+2. A five-storey concrete housing block (danchi): long slab with rows of identical balconies, rusty railings, air conditioner units, stairwell windows, a water tank on the roof, one corner broken away.
+3. A narrow seven-storey city building: tiled front, vertical stack of projecting sign boxes down one edge, outside steel stairs, rooftop billboard frame, broken windows.
+4. A modern two-storey suburban family house: pale siding, small balcony, shallow dark metal roof partly caved in, concrete block garden wall, tiny car port with a wrecked boxy small car.
+5. A petrol station: large flat canopy on two columns, half fallen, rusty pumps, small glass kiosk.
+6. A broken piece of an elevated railway: two concrete piers, a section of track with overhead line masts, and one derelict commuter train carriage in bare metal with an orange stripe hanging over the broken end.
+
+Each piece needs a strong, simple silhouette that is recognisable when shown small; avoid tiny ornament. Everything is weathered: rust, cracks, dust, dry weeds, patched with corrugated iron. No large areas of saturated blue or saturated red, because those are team colours. Signs are faded and only suggest a few blurred characters; no real brands, logos or company names. No people, vehicles of war, labels, numbers, captions or frames.
+
+Afterwards look at the picture. If a piece is missing, cut off, historical or seen from another angle, paint it once more and keep the first one as concept-v1.png.

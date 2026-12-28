@@ -16,7 +16,7 @@ from reuse_map import LANDSCAPE
 C = 64      # size of a cell
 ALIKE = .3  # obstacles a new map may have in common with another one
 # colour of plain ground in the original by landscape, how much it may vary inside a cell, and the most blue without spots of another ground
-GROUND = {"canyon": ((152, 101, 43), 42, 66), "meadow": ((76, 80, 11), 60, 60)}
+GROUND = {"canyon": ((152, 101, 43), 42, 66), "meadow": ((76, 80, 11), 60, 60), "ruins": ((117, 72, 36), 60, 80)}
 INTERFACE = {7, 8, 39, 72, 75, 77, 78, 80, 81, 84}
 START, OIL, BUNKER, UNIT = 0, 123, 89, 1       # kinds of places
 RIGS = {96, 129}                               # drill rigs of both sides, each has to stand on oil of its own
@@ -84,6 +84,11 @@ class Level:
         s.blocked = np.array([[len(s.rects(y, x)) > 0 for x in range(s.w)] for y in range(s.h)])
         s.open = ~upper & ~s.blocked
         s.plain = (spread < limit) & ~upper & ~s.blocked & (np.abs(s.mean - colour).max(-1) < 9)
+        if LANDSCAPE.get(name) == "ruins":      # no scraps of asphalt and no thin grey lines, as some cells beside a road have
+            s.plain &= (fine[..., 0] - fine[..., 2]).min((1, 3)) > 62
+            red = (g[..., 0] - g[..., 2]).reshape(s.h, 2, 32, s.w, 2, 32)
+            down, across = red.mean(2).transpose(0, 2, 1, 3, 4).reshape(s.h, s.w, -1), red.mean(5).transpose(0, 3, 1, 2, 4).reshape(s.h, s.w, -1)
+            s.plain &= (down.min(-1) > 66) & (across.min(-1) > 66)
         s.even = s.plain & (fine.max((1, 3))[..., 2] < blue)      # without spots of pale sand, to fill large areas
 
     def rects(s, y, x):
@@ -204,8 +209,8 @@ def write_hd(name, levels, cells, h, w):
     print(path, os.path.getsize(path) // 1024, "KB, uses", *names)
 
 
-def arrange(base, free, bases, oil, bunkers, row):
-    """New positions: every base as a whole, single items moved to the nearest free ground."""
+def arrange(base, free, bases, oil, bunkers, row, reach=9999):
+    """New positions: every base as a whole, single items moved to the nearest free ground. reach: how far from the start the items of a base may be."""
     places = [p for p in base.places() if p[0] not in INTERFACE]
     starts = [p for p in places if p[0] == START]
     near = lambda p: min(range(6), key=lambda i: np.hypot(p[1] - starts[i][1], p[2] - starts[i][2]))
@@ -233,9 +238,10 @@ def arrange(base, free, bases, oil, bunkers, row):
         i = near(p)
         dx, dy = p[1] - starts[i][1], p[2] - starts[i][2]
         if p[0] == UNIT and np.hypot(dx, dy) < 12: add(p, new[i][0] + dx, new[i][1] + dy)
-    for p in sorted((p for p in places if p[0] not in (START, UNIT, OIL, BUNKER)), key=lambda p: np.hypot(p[1] - starts[near(p)][1], p[2] - starts[near(p)][2])):
+    for p in sorted((p for p in places if p[0] not in (START, UNIT, OIL, BUNKER)), key=lambda p: (reach < 9999 and p[0] not in RIGS, np.hypot(p[1] - starts[near(p)][1], p[2] - starts[near(p)][2]))):
         i = near(p)
-        add(p, *settle(new[i][0] + (p[1] - starts[i][1]) * .85, new[i][1] + (p[2] - starts[i][2]) * .85, 190 if p[0] != 90 else 60, 70))
+        part = min(.85, reach / max(1, np.hypot(p[1] - starts[i][1], p[2] - starts[i][2])))
+        add(p, *settle(new[i][0] + (p[1] - starts[i][1]) * part, new[i][1] + (p[2] - starts[i][2]) * part, 190 if p[0] != 90 else 60, 70))
     # the oil under a rig moves with it; without oil the game crashes on Windows
     at = {q: (x, y) for q, x, y in result}
     rigs, under = [p for p in places if p[0] in RIGS], []
@@ -302,21 +308,8 @@ def check_new(level):
     if found[0][0] > ALIKE: raise SystemExit("too much like " + found[0][1])
 
 
-def main(name):
-    plan = MAPS[name]
-    names = [plan["base"]] + sorted({piece[0] for piece, _, _ in plan["layout"]} - {plan["base"]})
-    levels = [Level(n) for n in names]
-    base, random = levels[0], np.random.default_rng(plan["seed"])
-    cells, taken = np.full((base.h, base.w, 3), -1), np.zeros((base.h, base.w), bool)
-    for (source, a, b), row, column in plan["layout"]:
-        n = names.index(source)
-        part = np.array(component(levels[n], a, b))
-        target = part - part.min(0) + (row, column)
-        assert (target >= 1).all() and (target < (base.h - 1, base.w - 1)).all(), "piece at %d, %d leaves the map" % (row, column)
-        for (y, x), (v, u) in zip(target, part):
-            assert not taken[y - 1:y + 2, x - 1:x + 2][cells[y - 1:y + 2, x - 1:x + 2, 0] >= 0].any(), "pieces touch at %d, %d" % (y, x)
-        for (y, x), (v, u) in zip(target, part): cells[y, x] = n, v, u
-        taken[target[:, 0], target[:, 1]] = True
+def fill(base, cells, random):
+    """Puts plain ground into every cell that has nothing yet."""
     # plain ground: where the base has some it stays, the rest is copied in areas as large as possible
     plain = base.even
     shifts = [(int(v), int(u)) for v in range(-20, 21) for u in range(-20, 21)]
@@ -336,6 +329,24 @@ def main(name):
         v, u, ok = best[1]
         cells[ys[ok], xs[ok]] = np.stack([np.zeros(ok.sum(), int), ys[ok] + v, xs[ok] + u], 1)
         missing[ys[ok], xs[ok]] = False
+
+
+def main(name):
+    plan = MAPS[name]
+    names = [plan["base"]] + sorted({piece[0] for piece, _, _ in plan["layout"]} - {plan["base"]})
+    levels = [Level(n) for n in names]
+    base, random = levels[0], np.random.default_rng(plan["seed"])
+    cells, taken = np.full((base.h, base.w, 3), -1), np.zeros((base.h, base.w), bool)
+    for (source, a, b), row, column in plan["layout"]:
+        n = names.index(source)
+        part = np.array(component(levels[n], a, b))
+        target = part - part.min(0) + (row, column)
+        assert (target >= 1).all() and (target < (base.h - 1, base.w - 1)).all(), "piece at %d, %d leaves the map" % (row, column)
+        for (y, x), (v, u) in zip(target, part):
+            assert not taken[y - 1:y + 2, x - 1:x + 2][cells[y - 1:y + 2, x - 1:x + 2, 0] >= 0].any(), "pieces touch at %d, %d" % (y, x)
+        for (y, x), (v, u) in zip(target, part): cells[y, x] = n, v, u
+        taken[target[:, 0], target[:, 1]] = True
+    fill(base, cells, random)
     free = ~taken
     if plan.get("inside"):
         for (y, x), (n, v, u) in zip(np.ndindex(base.h, base.w), cells.reshape(-1, 3)): free[y, x] |= levels[n].open[v, u]

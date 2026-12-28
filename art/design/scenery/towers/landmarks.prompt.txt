@@ -1,0 +1,16 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+reference.jpg is a piece of the game map of a real-time strategy game. intact.png is an earlier sheet that was rejected because the monuments are far too complete. Keep its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail, muted dusty colours and layout, and replace every monument with its wreck. If the list below names other monuments than intact.png shows, the list counts. original.png (and original2.png, if given) shows how the old game itself drew such ruins. ruined.png is an approved finished sheet of another country: match its degree of destruction and its finish, but not its monuments.
+
+The story: a nuclear war destroyed the world, then decades of storms, decay and a second war followed. Not one monument is left standing whole. Of each, 60 to 80 percent has collapsed. What is left is a jagged stump, a shell or a few broken sections, never higher than about half of the original, with exposed cores, bent steel, burn marks and wind-blown sand. The missing parts lie beside it as large recognisable fragments in wide heaps of rubble. The silhouette is broken and irregular, no intact roof, no intact spire, no intact symmetrical outline, no neat single hole in an otherwise whole building. Yet one or two typical parts of each, standing or fallen, still tell which monument it was.
+
+Subject: wrecks of six famous monuments of a modern metropolis: high-rise buildings, not monuments. They are the tallest things on the map, so here the stumps may reach two thirds of the picture row's height, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size and seen from the same direction, on plain reddish brown wasteland soil. The descriptions name the monument; where they describe less damage, the story above counts:
+
+1. A concrete office tower snapped in the middle, the upper half hanging down beside it, bare floors and reinforcing steel showing.
+2. A former glass tower: only the bent steel skeleton is left, with a few dull panes.
+3. A high-rise that has toppled over as a whole and lies slanting across the ground, its floors compressed.
+4. A tall residential block sliced open from top to bottom, rooms visible, one side collapsed into a slope of rubble.
+5. A leaning high-rise half sunk in the ground, resting on the rubble of its neighbour.
+6. Two linked round concrete towers of which one is a low stump and the other a burnt shell.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, labels, numbers, captions or frames.

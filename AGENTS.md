@@ -76,6 +76,21 @@ node mac/test/run.mjs       # automatic test, see mac/README.md; run it after ev
 - A new map must not look too much like one that is there. Before making it, compare its landscape, layout and main pieces with all Kaos Mode maps
   and choose something different: another landscape than the last new map, no arrangement of cliffs, bases and oil taken over from another map.
   `make_map.py` compares the obstacles and stops when they are too similar. Look at the previews side by side as well.
+- Ruins of landmarks have to be recognised at first glance without being whole. They are broken, never bent or warped. Landmarks the original has are not painted again.
+- Landmark maps are made one at a time; the user approves each before the next. Every draft of a map shown to the user has the starting bases of all six sides on it,
+  in their team colours and at their real size, and all oil and bunkers. The user chose the form of `art/design/maps/landmarks/tokyo-troops.jpg`
+  for all drafts: the whole map from `troops.py`, a ring in the team colour around each base, oil as black dots (contested: yellow ring), bunkers as light blue squares.
+- Real landmarks on maps: decades after a nuclear war none is standing whole. Model: the Statue of Liberty of Survivors level 11, one or two giant broken
+  pieces half buried, a few fragments, bare soil. A map only holds landmarks that are neighbours in reality, in the right direction from each other.
+- The same drawing of a landmark, a wall or any other striking piece appears only once on a map; scaling it does not make it a new one. Walls follow the real line of the
+  wall, with corner towers and gaps, in pieces of different shape. Only small ordinary houses may repeat, never the same one side by side.
+- Scenery has to make sense: ordinary buildings of that country, ruined as well, beside a road. Maps of big cities need wrecks of high-rises, open country has none.
+- In Kaos Mode the same faction is the same side: three Survivors against three Evolved. The three bases of a side stand together, never one alone among enemies.
+- Games are not always three against three: each side has one to three players at positions drawn by lot. Every draw has to be fair, from 1 against 1 to 1 against 3:
+  no enemy next door at the start, nobody between two enemies, enough oil for everybody.
+- Oil has to be fair for bases and sides: every base has two deposits for its rigs and two more nearby, both sides get about the same number, and at least three
+  deposits lie between the sides, about equally far from both. No oil and no bunker behind a building.
+- Bases, oil and bunkers of a new map are measured against the original maps. Details: "Maps with landmarks" in [art/README.md](art/README.md).
 - Keep every drawing Codex makes, including rejected ones, with its prompt, in `art/design/<unit>/` (map pieces in
   `art/design/maps/<level>/work/`). Never overwrite or delete one: rename the older version to `<name>-v1.png` first.
 - Blue is the team colour in the drawings and has to dominate; the engine recolours it for other teams.

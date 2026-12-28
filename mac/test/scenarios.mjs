@@ -196,7 +196,7 @@ async function startCampaign(g, level = 0) {
 }
 
 async function leaveLevel(g) {
-    await g.click(-15, 47);
+    await g.click(-15, (await g.state()).hd ? 47 : 80);      // the original strip has the oil above it
     await g.until('menu opens', s => s.paused);
     await g.frames(30);
     const s = await g.state();
@@ -235,6 +235,36 @@ async function otherSides(g, map) {
         g.note(`${count(s)}, moved ${moved}, nearest enemy ${nearest | 0}`);
     }
     await g.picture('end');
+}
+
+// One soldier walks from one place to another, both in pixels of the map; look is the corner of the screen
+async function walk(g, map, from, to, look) {
+    const start = await startKaos(g, false, map);
+    await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${from})`);
+    await g.js(`Module._test_look(${look})`);
+    await g.frames(60);
+    const near = s => s.units.filter(u => u.side === s.side && u.unit === UNIT.rifleman).sort((a, b) => Math.hypot(a.mapX - from[0], a.mapY - from[1]) - Math.hypot(b.mapX - from[0], b.mapY - from[1]))[0];
+    const u = near(await g.state());
+    for (let i = 0; i < 3; ++i) {      // a click can miss a soldier who still turns or walks
+        const now = (await g.state()).units.find(o => o.id === u.id);
+        if (Math.hypot(now.mapX - u.mapX, now.mapY - u.mapY) > 20) break;
+        await g.click(now.x, now.y);
+        await g.frames(10);
+        await g.click(to[0] - look[0], to[1] - look[1]);
+        await g.frames(60);
+    }
+    const way = [];
+    for (let i = 0; i < 110; ++i) {
+        const now = (await g.state()).units.find(o => o.id === u.id);
+        if (!now) break;
+        way.push(`${now.mapX},${now.mapY}`);
+        if (Math.hypot(now.mapX - to[0], now.mapY - to[1]) < 40) break;
+        await g.frames(20);
+    }
+    await g.picture('end');
+    const [x, y] = way.at(-1).split(',');
+    check(Math.hypot(x - to[0], y - to[1]) < 40, `stopped at ${x}, ${y}`);
+    g.note(way.filter((p, i) => i % 6 === 0 || i === way.length - 1).join(' '));
 }
 
 // Starting money and colour in Kaos Mode
@@ -785,13 +815,95 @@ export default {
             await g.picture('end');
         },
     },
+    oilstates: {
+        about: 'the four states of an oil deposit, free and under a rig of each side; a rig runs dry', slow: true,
+        query: '?window=1&OPENKKND_LEVEL=47',
+        async run(g) {
+            const start = await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
+            const enemy = start.units.find(u => u.enemy && u.side)?.side, left = 40 * 32, top = 58 * 32;
+            for (const [i, amount] of [100000, 40000, 4000, 1].entries()) {
+                for (const row of [0, 1, 2]) await g.js(`Module._test_add_oil(${left + 96 + 160 * i}, ${top + 64 + 160 * row}, ${amount})`);
+            }
+            await g.frames(20);
+            for (const row of [0, 1, 2]) {     // new ones come first in the list
+                const s = await g.state(), n = s.oil.findIndex(o => Math.abs(o.x - left - 96 - 480) < 32 && Math.abs(o.y - top - 64 - 160 * row) < 32);
+                check(n >= 0, 'the new deposit is missing');
+                await g.js(`Module._test_set_oil(${n}, 0)`);
+                await g.frames(5);
+            }
+            for (const i of [0, 1, 2, 3]) {
+                await g.js(`Module._test_spawn(46, ${start.side}, ${left + 96 + 160 * i}, ${top + 224})`);
+                await g.js(`Module._test_spawn(47, ${enemy}, ${left + 96 + 160 * i}, ${top + 384})`);
+            }
+            await g.mouse('mouseMoved', 320, 240);     // at the border it would scroll
+            await g.js(`Module._test_look(${left}, ${top})`);
+            await g.frames(200);
+            const s = await g.state(), here = s.oil.filter(o => o.x > left && o.x < left + 640 && o.y > top && o.y < top + 480);
+            g.note(here.map(o => `${o.left}${o.rig ? ' rig' : ''}`).join(', '));
+            for (const n of [1, 2, 3]) { await g.picture(`${n}`); await g.frames(22); }
+            check(here.filter(o => o.rig).length === 8, 'rigs are missing');
+            g.note(`${await g.fps()} fps`);
+            await g.js('Module._test_show_original(1)');
+            await g.frames(10);
+            await g.picture('original');
+        },
+    },
+    debugpanel: {
+        about: 'the debug panel: into a campaign level, units, oil, destroying, the original art', slow: true,
+        query: '?debug&OPENKKND_LEVEL=5',
+        async run(g) {
+            const start = await g.until('level starts', s => s.screen === 'level' && s.units.length > 3, 120);
+            check(start.level === 5, `level ${start.level} started`);
+            const press = async text => { check(await g.js(`(() => { const b = [...document.querySelectorAll('#debug button')].find(b => b.textContent === '${text}'); b?.click(); return !!b; })()`), `no button ${text}`); await g.frames(10); };
+            await press('去掉迷雾');
+            await press('排列整类');
+            await g.until('a row of units', s => s.units.length >= start.units.length + 9);
+            await press('富矿');
+            await g.click(start.width / 2 + 60, start.height - 90);
+            await g.until('a new deposit', s => s.oil.length === start.oil.length + 1);
+            await press('加 10000 石油');
+            const rich = await g.state();
+            check(rich.cash >= start.cash + 10000, 'no money');
+            await g.frames(60);
+            await g.picture('units');
+            await press('点击摧毁');
+            const u = (await g.state()).units.find(u => u.x > 260 && u.x < start.width - 100 && u.y > 40 && u.y < start.height - 60);
+            await g.click(u.x, u.y);
+            await g.until('it is destroyed', s => !s.units.some(o => o.id === u.id));
+            await g.picture('destroyed');
+            await press('看原版画面');
+            await g.picture('original');
+        },
+    },
+    debugevolved: {
+        about: 'the debug page starts Kaos Mode as the Evolved and an Evolved campaign level', slow: true,
+        query: '?debug&OPENKKND_LEVEL=35&OPENKKND_FACTION=1',
+        async run(g) {
+            const s = await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
+            check(s.level === 35 && s.units.some(u => u.side === s.side && u.unit % 2 === 1), `side ${s.side} is not Evolved`);
+            await g.frames(60);
+            await g.picture('kaos');
+            await g.js(`location.search = '?debug&OPENKKND_LEVEL=17'`);
+            await new Promise(r => setTimeout(r, 1500));
+            const m = await g.until('campaign starts', s => s.screen === 'level' && s.level === 17 && s.units.length > 3, 120);
+            check(m.side === 2, `side ${m.side}`);
+            await g.frames(60);
+            await g.picture('campaign');
+        },
+    },
     surv02: { about: 'as map04, Survivors level 2', slow: true, run: g => wholeMap(g, 1, 1600, 1280, true) },
     surv03: { about: 'as map04, Survivors level 3', slow: true, run: g => wholeMap(g, 2, 1600, 1280, true) },
     surv04: { about: 'as map04, Survivors level 4', slow: true, run: g => wholeMap(g, 3, 1408, 2240, true) },
     surv05: { about: 'as map04, Survivors level 5', slow: true, run: g => wholeMap(g, 4, 2560, 2560, true) },
+    surv06: { about: 'as map04, Survivors level 6', slow: true, run: g => wholeMap(g, 5, 2880, 2560, true) },
+    surv07: { about: 'as map04, Survivors level 7', slow: true, run: g => wholeMap(g, 6, 6400, 1408, true) },
     map17: {
         about: 'as map04, Hunter Valley', slow: true,
         run: g => wholeMap(g, 16, 3200, 2880),
+    },
+    map18: {
+        about: 'as map04, Fallen Capital', slow: true,
+        run: g => wholeMap(g, 17, 3200, 3200),
     },
     map16: {
         about: 'as map04, the map of make_map.py', slow: true,
@@ -801,43 +913,30 @@ export default {
         about: 'map of make_map.py without music files: every rig stands on oil, then back to the main menu', slow: true,
         files: noMusic, run: g => newMap(g, 15),
     },
+    fallencapital: {
+        about: 'as oilbasin', slow: true,
+        files: noMusic, run: g => newMap(g, 17),
+    },
+    fallencapitaloriginal: {
+        about: 'the same without HD/', slow: true, withoutHd: true, run: g => newMap(g, 17),
+    },
     huntervalley: {
         about: 'as oilbasin', slow: true,
         files: noMusic, run: g => newMap(g, 16),
     },
     cliffs: {
         about: 'map of make_map.py: a soldier has to walk around a cliff', slow: true,
-        async run(g) {
-            const start = await startKaos(g, false, 15);
-            await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, 700, 1040)`);
-            await g.js('Module._test_look(420, 960)');
-            await g.frames(60);
-            const near = s => s.units.filter(u => u.side === s.side && u.unit === UNIT.rifleman).sort((a, b) => Math.hypot(a.mapX - 700, a.mapY - 1040) - Math.hypot(b.mapX - 700, b.mapY - 1040))[0];
-            const u = near(await g.state());
-            for (let i = 0; i < 3; ++i) {      // a click can miss a soldier who still turns or walks
-                const now = (await g.state()).units.find(o => o.id === u.id);
-                if (Math.hypot(now.mapX - u.mapX, now.mapY - u.mapY) > 20) break;
-                await g.click(now.x, now.y);
-                await g.frames(10);
-                await g.click(850 - 420, 1400 - 960);
-                await g.frames(60);
-            }
-            const way = [];
-            for (let i = 0; i < 110; ++i) {
-                const now = (await g.state()).units.find(o => o.id === u.id);
-                if (!now) break;
-                way.push(`${now.mapX},${now.mapY}`);
-                if (Math.hypot(now.mapX - 850, now.mapY - 1400) < 40) break;
-                await g.frames(20);
-            }
-            await g.picture('end');
-            const [x, y] = way.at(-1).split(',');
-            check(Math.hypot(x - 850, y - 1400) < 40, `stopped at ${x}, ${y}`);
-            g.note(way.filter((p, i) => i % 6 === 0 || i === way.length - 1).join(' '));
-        },
+        run: g => walk(g, 15, [700, 1040], [850, 1400], [420, 960]),
+    },
+    gate: {
+        about: 'Fallen Capital: a soldier has to walk around the gate', slow: true,
+        run: g => walk(g, 17, [1400, 1200], [1400, 800], [1100, 760]),
     },
     computer: {
         about: 'Oil Basin: what the other sides do in the first minute', slow: true, run: g => otherSides(g, 15),
+    },
+    computer18: {
+        about: 'as computer, Fallen Capital', slow: true, run: g => otherSides(g, 17),
     },
     computer17: {
         about: 'as computer, Hunter Valley', slow: true, run: g => otherSides(g, 16),

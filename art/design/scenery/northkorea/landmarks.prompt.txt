@@ -1,0 +1,20 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+original.png is the model for everything here: this is how the old real-time strategy game itself drew the Statue of Liberty after the nuclear war. Only two giant pieces are left, the arm with the torch sticking out of the ground and the spiked crown half buried, with a few small fragments and bare soil around them. Everybody knows at once what it was, although nearly all of it is gone. example.png is an approved modern sheet; its first piece is that statue repainted: match its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail and muted dusty colours. reference.jpg is a piece of the game map.
+
+Treat every monument in the list below in the same way:
+- Choose the one or two parts that are the most typical of it, and show only these, as giant broken pieces, stuck in the ground at an angle, toppled or half buried. The rest of the monument is gone, swallowed by the soil.
+- Clear, bold silhouettes, clean readable breaks with the hollow inside, the ribs or the core showing.
+- Only a few separate fragments around, much bare soil. No carpet of rubble, no heaps of small stones and beams, no complete ground plan of a ruined building.
+- The two pieces lie apart with a gap between them, as in original.png.
+
+Subject: remains of six famous monuments of Pyongyang, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size, on plain reddish brown wasteland soil. The list says what the intact monuments looked like, not what to paint:
+
+1. The Ryugyong Hotel: gigantic three-winged concrete pyramid skyscraper with a cone of ring floors at the top, partly glazed.
+2. The Arch of Triumph: massive pale stone arch with a three-tiered stepped roof.
+3. The tower of the Juche idea: tall slender pale granite tower in steps, topped by a dull metal torch flame.
+4. The May Day Stadium: huge round stadium whose roof consists of sixteen scalloped arched shells like a parachute.
+5. The Taedong Gate: old stone city gate with a two-storey wooden pavilion on top.
+6. An old steel truss bridge over the Taedong river with curved upper chords.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, emblems, labels, numbers, captions or frames.

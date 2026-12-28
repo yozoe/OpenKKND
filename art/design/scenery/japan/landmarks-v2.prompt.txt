@@ -1,0 +1,16 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+reference.jpg is a piece of the game map of a real-time strategy game. intact.png is an earlier sheet that was rejected because the monuments are far too complete. Keep its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail, muted dusty colours and layout, and replace every monument with its wreck. If the list below names other monuments than intact.png shows, the list counts. ruined.png is an approved finished sheet of another country: match its degree of destruction and its finish, but not its monuments.
+
+The story: a nuclear war destroyed the world, then decades of storms, decay and a second war followed. Not one monument is left standing whole. Of each, 60 to 80 percent has collapsed. What is left is a jagged stump, a shell or a few broken sections, never higher than about half of the original, with exposed cores, bent steel, burn marks and wind-blown sand. The missing parts lie beside it as large recognisable fragments in wide heaps of rubble. The silhouette is broken and irregular, no intact roof, no intact spire, no intact symmetrical outline, no neat single hole in an otherwise whole building. Yet one or two typical parts of each, standing or fallen, still tell which monument it was.
+
+Subject: wrecks of six famous monuments of Japan, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size and seen from the same direction, on plain reddish brown wasteland soil. The descriptions name the monument; where they describe less damage, the story above counts:
+
+1. Himeji castle keep: white many-gabled tower with grey roofs on a sloping stone base, one side burnt.
+2. A five-storey wooden pagoda with a long finial, leaning slightly.
+3. A great shrine gate (torii), its paint worn to pale weathered wood, standing in a dried cracked basin.
+4. A large seated bronze Buddha statue, green patina, on a stone base, cracked.
+5. Tokyo Tower: lattice steel tower on four legs, paint faded to pale rust and dirty white, top bent.
+6. The Golden Pavilion: three-storey pavilion with dull tarnished gold walls beside a dry pond.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, labels, numbers, captions or frames.

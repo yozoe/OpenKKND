@@ -1682,7 +1682,7 @@ LevelDesc levels[68] =
 		0
 	},
 	{
-		"MLTI_10.LVL",
+		"MLTI_18.LVL",
 		"SURV1.WAV",
 		NULL,
 		5000,
@@ -2540,7 +2540,7 @@ const char *player_colors[15] =
 	"Gold",
 	"Bronze"
 };
-char *off_46C358[17] =
+char *off_46C358[18] =
 {
 	"Urbane Assault",
 	"War is Heck",
@@ -2558,7 +2558,8 @@ char *off_46C358[17] =
 	"Hardware War",
 	"Black Ice",
 	"Oil Basin",    // this one and those after it are made by art/prototype/make_map.py, listed if the file is there
-	"Hunter Valley"
+	"Hunter Valley",
+	"Fallen Capital"
 }; // weak
 const char *difficulties[3] = { "EASY  ", "NORMAL", "HARD  " };
 char aAreYouSureYo_0[34] = "Are you sure\nYou want to\n   quit?"; // weak

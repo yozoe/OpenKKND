@@ -138,7 +138,31 @@ void Game::Run() {
 
     WaitScreen();
 
-    if (VIDEO_Play(0))
+    bool direct = false;
+#ifdef __EMSCRIPTEN__
+    // the page of mac/debug.js: straight into a level, without videos and menus
+    if (const char *level = getenv("OPENKKND_LEVEL")) {
+        int index = atoi(level);
+        if (index >= 0 && index <= LEVEL_MUTE_25) {
+            direct = true;
+            single_player_game = 1;
+            current_level_idx = (LEVEL_ID)index;
+            is_demo_build = index >= 30 && index < LEVEL_SURV_16;    // Kaos Mode, as script_main_menu_kaos_start()
+            if (is_demo_build) {
+                const char *faction = getenv("OPENKKND_FACTION");
+                _47C658_faction_index = faction ? atoi(faction) != 0 : 0;    // 1: Evolved
+                _46E420_starting_cash_idx = (index - 30) << 24 | 0x500;
+                _47C6DC_dont_execute_unit_handlers = 1;
+                player_side = (PLAYER_SIDE)(_47C658_faction_index ? 2 : 1);
+            } else {
+                set_player_side_by_level();
+            }
+            netz_42E7F0();
+            game_state = GAME_STATE::Mission;
+        }
+    }
+#endif
+    if (direct || VIDEO_Play(0))
     {
     LABEL_5:
         bool is_auto_loading = false;
@@ -154,7 +178,7 @@ void Game::Run() {
             }
         }
 
-        if (!is_auto_loading) {
+        if (!is_auto_loading && !direct) {
             MainMenu();
         }
 
@@ -169,7 +193,11 @@ void Game::Run() {
             while (1)
             {
                 gRenderer->ClearTarget(64, 64, 64);
-                if (!is_game_loading())
+                if (direct)
+                {
+                    direct = false;
+                }
+                else if (!is_game_loading())
                 {
                     if (current_level_idx < LEVEL_SURV_16 || current_level_idx > LEVEL_MUTE_25)
                     {

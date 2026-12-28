@@ -322,6 +322,20 @@ static void construct(const Entity *entity, const Building *building, float seco
     }
 }
 
+static double oil_clock = 0;    // stands still while the game does
+
+MobdSprtImage *hd_oil_image(int x, int y, int oil_left, bool has_rig, const MobdSprtImage *original) {
+    if (!hd_is_enabled()) return nullptr;
+    static const int NORMAL = 50000, LOW = 5000;    // LOW: when the game begins to warn, see entity_mode_4446B0_oiltanker_load_oil()
+    static const int FRAMES = 16, FRAMES_PER_SECOND = 8;
+    char state = oil_left <= 0 ? 'e' : oil_left <= LOW ? 'l' : oil_left <= NORMAL ? 'n' : 'r';
+    // neighbours do not bubble in step
+    int frame = state == 'e' ? 0 : ((int)(oil_clock * FRAMES_PER_SECOND) + (x / 32 * 7 + y / 32 * 5)) & (FRAMES - 1);
+    char name[16];
+    snprintf(name, sizeof(name), "#oil_%c%d%02d", state, has_rig && state != 'e' ? 1 : 0, frame);
+    return hd_text_image(name, original);
+}
+
 void hd_draw_effects() {
     static auto last = std::chrono::steady_clock::now();
     static int frame = 0;
@@ -333,6 +347,7 @@ void hd_draw_effects() {
     ++frame;
     float left = _47C380_mapd.mapd_cplc_render_x / 256.f, top = _47C380_mapd.mapd_cplc_render_y / 256.f;
     if (!hd_is_dimmed()) {    // else the game is stopped by its menu
+        oil_clock += seconds;
         for (auto entity : entityRepo->FindAll()) {
             if (!entity->sprite || entity->destroyed) continue;
             float x = entity->sprite->x / 256.f - left, y = entity->sprite->y / 256.f - top;

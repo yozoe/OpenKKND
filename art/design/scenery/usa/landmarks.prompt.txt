@@ -1,0 +1,16 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+reference.jpg is a piece of the game map of a real-time strategy game. intact.png is an earlier sheet that was rejected because the monuments are far too complete. Keep its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail, muted dusty colours and layout, and replace every monument with its wreck. If the list below names other monuments than intact.png shows, the list counts. original.png (and original2.png, if given) shows how the old game itself drew such ruins. ruined.png is an approved finished sheet of another country: match its degree of destruction and its finish, but not its monuments.
+
+The story: a nuclear war destroyed the world, then decades of storms, decay and a second war followed. Not one monument is left standing whole. Of each, 60 to 80 percent has collapsed. What is left is a jagged stump, a shell or a few broken sections, never higher than about half of the original, with exposed cores, bent steel, burn marks and wind-blown sand. The missing parts lie beside it as large recognisable fragments in wide heaps of rubble. The silhouette is broken and irregular, no intact roof, no intact spire, no intact symmetrical outline, no neat single hole in an otherwise whole building. Yet one or two typical parts of each, standing or fallen, still tell which monument it was.
+
+Subject: wrecks of six famous monuments of the United States, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size and seen from the same direction, on plain reddish brown wasteland soil. The descriptions name the monument; where they describe less damage, the story above counts:
+
+1. The Statue of Liberty exactly as in original.png, left part: the torn off green copper forearm sticks upright out of the ground, the hand holding the torch, its brass flame shaped as in the picture; right part: the spiked crown and the top of the hollow head half buried, ribs visible, small green fragments around. Keep this composition, only paint it in high detail.
+2. The Chrysler Building: only its art deco crown with stepped arches and spire, leaning and half sunk in the ground among bent sheets of metal, as the dark tower in original2.png.
+3. The Capitol of Washington.
+4. Mount Rushmore: the rock cliff, faces shattered, only parts of worn, unidentifiable giant faces left, one broken off and lying in front.
+5. The Golden Gate Bridge: one snapped tower and a piece of hanging roadway, paint faded to grey-brown rust.
+6. The Gateway Arch: one leg standing as a stump, the other fallen in sections.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, labels, numbers, captions or frames.

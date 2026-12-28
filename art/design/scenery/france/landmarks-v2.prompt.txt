@@ -1,0 +1,16 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+reference.jpg is a piece of the game map of a real-time strategy game. intact.png is an earlier sheet that was rejected because the monuments are far too complete. Keep its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail, muted dusty colours and layout, and replace every monument with its wreck.
+
+The story: a nuclear war destroyed the world, then decades of storms, decay and a second war followed. Not one monument is left standing whole. Of each, 60 to 80 percent has collapsed. What is left is a jagged stump, a shell or a few broken sections, never higher than about half of the original, with exposed cores, bent steel, burn marks and wind-blown sand. The missing parts lie beside it as large recognisable fragments in wide heaps of rubble. The silhouette is broken and irregular, no intact roof, no intact spire, no intact symmetrical outline, no neat single hole in an otherwise whole building. Yet one or two typical parts of each, standing or fallen, still tell which monument it was.
+
+Subject: wrecks of six famous monuments of France, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size and seen from the same direction, on plain reddish brown wasteland soil. The descriptions name the monument; where they describe less damage, the story above counts:
+
+1. The Eiffel Tower: lattice iron tower on four arched legs, rusted, top bent over.
+2. The Arc de Triomphe: massive stone arch, one corner blown off.
+3. Notre-Dame cathedral: two square front towers, rose window and flying buttresses, roof burnt away.
+4. Mont-Saint-Michel: rocky mound with houses climbing up to an abbey with a pointed spire.
+5. A Loire castle with round corner towers and steep conical slate roofs, one tower fallen.
+6. A Roman aqueduct: three storeys of arches like the Pont du Gard, broken off at one end.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, labels, numbers, captions or frames.

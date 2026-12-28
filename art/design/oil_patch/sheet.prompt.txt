@@ -1,0 +1,14 @@
+Use your built-in image generation tool to paint one concept sheet and save it as sheet.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+It shows a natural oil deposit on the ground for a real-time strategy game set decades after a nuclear war, in four states that a player has to tell apart at a glance. style.png is an approved sheet of the same game: match its camera (high three-quarter view from above, about 50 degrees, orthographic, no perspective), its light from the upper left, its painterly detail and muted colours. current.png shows how the deposit looks in the game now (eight animation frames of one flat black puddle with bubbles). rig.png is the drill rig that is built on the middle of a deposit; do not draw a rig.
+
+Four deposits in two rows of two, clear space around each, none overlapping or cut off, all in the same scale. All are flat on the ground and seen from above, clearly wider than high.
+
+1. Upper left, RICH: by far the largest pool, about one and a half times as wide as number 2, thick glossy black crude oil with an irregular outline, several tongues of oil running outwards in different directions and two or three separate smaller puddles, so that it is still seen when a rig covers the middle. A restrained dark iridescent sheen of dull violet, bronze and green on part of the surface, broad soft highlights, three large bubbles, and in the middle a low thick spout of oil welling up, about as high as a man. A wide rim of oil-soaked dark soil.
+2. Upper right, NORMAL: a medium pool of matt to glossy black oil, one lobe to the left and a rounded body to the right as in current.png, two or three medium bubbles, a narrow soaked rim, two small drops of oil beside it.
+3. Lower left, NEARLY EMPTY: the pool has shrunk to about half the width of number 2: a small dull puddle and a second tiny one lying inside a much larger dried stain, the old shore line visible as brown-black rings, sticky wrinkled tar at the edge, one single tiny bubble.
+4. Lower right, EMPTY: no liquid at all: a shallow dry hollow of the same size as number 2 with a dull charcoal-grey tar crust, cracked into polygonal plates with slightly raised edges, reddish brown soil showing through the cracks, no gloss, no bubbles.
+
+The four must differ in outline and size, not only in detail, and stay distinguishable when each is shown only 60 pixels wide.
+
+Background: perfectly flat, uniform pure green (#00FF00) without texture, gradient or cast shadow, so that everything can be cut out; around each deposit only its own narrow irregular rim of soaked, dry reddish brown soil that ends softly. No saturated blue or red, because those are team colours. No people, machines, barrels, pipes, plants, fire, smoke, lettering, labels, numbers, arrows or frames.

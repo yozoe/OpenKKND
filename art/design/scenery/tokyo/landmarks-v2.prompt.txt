@@ -1,0 +1,23 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+original.png is the model for everything here: this is how the old real-time strategy game itself drew the Statue of Liberty after the nuclear war. Only two giant pieces are left, the arm with the torch sticking out of the ground and the spiked crown half buried, with a few small fragments and bare soil around them. Everybody knows at once what it was, although nearly all of it is gone. example.png is an approved modern sheet; its first piece is that statue repainted: match its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail and muted dusty colours. reference.jpg is a piece of the game map.
+
+Treat every monument in the list below in the same way:
+- Choose the one or two parts that are the most typical of it, and show only these, as giant broken pieces, stuck in the ground at an angle, toppled or half buried. The rest of the monument is gone, swallowed by the soil.
+- rejected.png shows what was refused: a whole roof with all its storeys and eaves that is merely tilted. A tilted building is not a ruin. Of every part at least two thirds are missing: of a roof only one torn corner or strip of eaves with broken rafters, of a tower only the lower stump or one snapped section, of a colonnade one or two columns with a piece of the beam, of a wall one jagged slab. No storey, roof or front may be complete from end to end.
+- Every piece is half buried: its lower part disappears in the ground. Burnt, bleached by decades of sun, tiles mostly fallen off, wood charred, edges torn and irregular.
+- Broken, not deformed: every remaining part keeps the exact shape, proportions and straight lines or true curves of the real building. Parts are missing, cracked, snapped off, fallen over or buried, but never bent, twisted, stretched, melted, curled or warped; walls stay flat, columns and towers straight, domes and arches in their true geometry, lattice beams straight, only the loose ends of cables and reinforcing steel may hang. A fallen part is a rigid piece lying at an angle.
+- Clear, bold silhouettes, clean readable breaks with the hollow inside, the ribs or the core showing.
+- Only a few separate fragments around, much bare soil. No carpet of rubble, no heaps of small stones and beams, no complete ground plan of a ruined building.
+- The two pieces lie apart with a gap between them, as in original.png.
+
+Subject: remains of six famous monuments of Tokyo, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size, on a perfectly flat, uniform pure green background (#00FF00) without any texture, gradient or cast shadow, so that the pieces can be cut out. Only a narrow irregular rim of dry reddish brown soil lies around the foot of each piece, where it is buried. The list says what the intact monuments looked like, not what to paint:
+
+1. Tokyo Tower: lattice steel tower. Show one of the four curved legs with its foot, broken off, its true gentle curve unchanged, paint faded to pale rust and dirty white, and a short straight piece of the top mast.
+2. The five-storey pagoda of Asakusa: show one torn corner of a single tiled eave with bare rafters, and the tall bronze ring finial stuck in the ground at an angle.
+3. The Kaminarimon gate: show one thick wooden post with a piece of the beam, and the giant paper lantern, one side missing, only its bamboo ribs and scraps of faded paper left. No writing.
+4. The Imperial Palace: show a broken corner of the sloping dry stone wall and one white plastered piece of a turret with a few grey tiles.
+5. The Diet building: show one snapped slab of granite with two square pillars, and one step of the pyramid roof lying apart.
+6. The Rainbow Bridge: show the lower stump of a pale steel pylon with torn cables, and a broken section of the two-deck roadway.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, emblems, labels, numbers, captions or frames.

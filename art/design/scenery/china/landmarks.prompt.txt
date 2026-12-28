@@ -1,0 +1,20 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+original.png is the model for everything here: this is how the old real-time strategy game itself drew the Statue of Liberty after the nuclear war. Only two giant pieces are left, the arm with the torch sticking out of the ground and the spiked crown half buried, with a few small fragments and bare soil around them. Everybody knows at once what it was, although nearly all of it is gone. example.png is an approved modern sheet; its first piece is that statue repainted: match its camera (high three-quarter view from above, orthographic, no perspective), light, painterly detail and muted dusty colours. reference.jpg is a piece of the game map.
+
+Treat every monument in the list below in the same way:
+- Choose the one or two parts that are the most typical of it, and show only these, as giant broken pieces, stuck in the ground at an angle, toppled or half buried. The rest of the monument is gone, swallowed by the soil.
+- Clear, bold silhouettes, clean readable breaks with the hollow inside, the ribs or the core showing.
+- Only a few separate fragments around, much bare soil. No carpet of rubble, no heaps of small stones and beams, no complete ground plan of a ruined building.
+- The two pieces lie apart with a gap between them, as in original.png.
+
+Subject: remains of six famous monuments of China, in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size, on plain reddish brown wasteland soil. The list says what the intact monuments looked like, not what to paint:
+
+1. A section of the Great Wall with two square watchtowers, the wall between them breached.
+2. The Temple of Heaven: round hall with three stacked conical roofs on a round stepped terrace, roof tiles faded grey-green, part of the roof open.
+3. A Forbidden City style palace gate hall with a double-eaved ochre roof on a high stone base, one corner collapsed.
+4. The Giant Wild Goose Pagoda: square seven-storey brick pagoda, cracked, top storey broken.
+5. The Oriental Pearl Tower: concrete tower on slanted legs with two large spheres and a snapped spire, the spheres dull rust and grey.
+6. An excavated pit of terracotta warriors under a torn arched steel hall roof, rows of clay figures.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, emblems, labels, numbers, captions or frames.

@@ -36,7 +36,7 @@ static const char *const pack_names[] = {
     "outpost", "machine_shop", "power_station", "guard_tower", "cannon_tower", "missile_battery", "research_lab",
     "repair_bay", "detention_center", "clanhall", "blacksmith", "beast_enclosure", "mute_power_station",
     "machinegun_nest", "grapeshot_tower", "rotary_cannon", "alchemy_hall", "menagerie", "holding_pen", "tech_bunker", "hut",
-    "explosions", "effects", "debris",
+    "explosions", "effects", "debris", "oil_patch",
     "cursors", "projectiles", "dire_wolf_death", "sidebar_extra"
 };
 static const char *const map_names[] = {
@@ -72,7 +72,7 @@ typedef std::tuple<int, int, uint32_t, bool> SpriteKey;    // original width, he
 static std::map<SpriteKey, HdSprite> sprites;
 static std::vector<HdSprite *> hd_sprites;
 static std::vector<HdPack> packs;
-static bool loaded = false, enabled = false, dimmed = false;
+static bool loaded = false, enabled = false, dimmed = false, original_only = false;
 
 // The ground, one block of SCALE x SCALE pixels for every original pixel.
 struct HdMap {
@@ -731,7 +731,7 @@ bool hd_draw_map(
         if (left < right && top < bottom) draw_fog(layer, x + clip_left, y + clip_top, left, top, right, bottom);
         return true;
     }
-    if (maps.empty()) return false;
+    if (maps.empty() || original_only) return false;
 
     int index = -1;
     bool lower = false;
@@ -941,6 +941,7 @@ bool hd_draw_sprite(
     int x, int y, int clip_left, int clip_top, int clip_right, int clip_bottom
 ) {
     if (!enabled) return false;
+    if (original_only && original->height > 1) return false;    // 1: a text, see hd_text_image()
     HdSprite *sprite = find_sprite(original, mirrored);
     if (!sprite) return false;
 
@@ -1029,7 +1030,11 @@ void hd_end_frame() {
 }
 
 bool hd_is_enabled() {
-    return enabled;
+    return enabled && !original_only;
+}
+
+void hd_show_original(bool original) {
+    original_only = original;
 }
 
 bool hd_is_dimmed() {

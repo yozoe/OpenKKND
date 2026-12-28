@@ -9,6 +9,8 @@
 #include "src/HdSprites.h"
 #include "src/kknd.h"
 #include "src/Config.h"
+#include "src/ScriptEvent.h"
+#include "src/Sprite.h"
 #include "src/Map.h"
 #include "src/_unsorted_data.h"
 #include "src/_unsorted_functions.h"
@@ -47,6 +49,16 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
             first = false;
         }
     }
+    snprintf(part, sizeof(part), "],\"viewX\":%d,\"viewY\":%d,\"oil\":[", _47C380_mapd.mapd_cplc_render_x >> 8, _47C380_mapd.mapd_cplc_render_y >> 8);
+    json += part;
+    if (is_mission_running && oilspot_sentinel.next) {
+        for (OilDeposit *o = oilspot_sentinel.next; o != &oilspot_sentinel; o = o->next) {
+            bool rig = o->drillrig && o->drillrig->entity_id == o->drillrig_entity_id && !o->drillrig->destroyed;
+            snprintf(part, sizeof(part), "%s{\"x\":%d,\"y\":%d,\"left\":%d,\"rig\":%s}", o == oilspot_sentinel.next ? "" : ",",
+                o->sprite->x >> 8, o->sprite->y >> 8, o->oil_left, rig ? "true" : "false");
+            json += part;
+        }
+    }
     json += "]}";
     return json.c_str();
 }
@@ -70,6 +82,75 @@ extern "C" EMSCRIPTEN_KEEPALIVE void test_look(int x, int y) {
     std::fill(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, nullptr);
     _47C380_mapd.mapd_cplc_render_x = x << 8;
     _47C380_mapd.mapd_cplc_render_y = y << 8;
+}
+
+// ----- for mac/debug.js; everything happens with the next step of the game
+
+struct Change {
+    enum Kind { OIL, NEW_OIL, KILL } kind;
+    int x, y, amount;
+};
+static std::vector<Change> changes;
+
+// Sets what is left in a deposit, by its place in the list of test_state()
+extern "C" EMSCRIPTEN_KEEPALIVE void test_set_oil(int number, int amount) {
+    changes.push_back({ Change::OIL, number, 0, amount });
+}
+
+// A new deposit, in pixels of the map
+extern "C" EMSCRIPTEN_KEEPALIVE void test_add_oil(int x, int y, int amount) {
+    changes.push_back({ Change::NEW_OIL, x, y, amount });
+}
+
+// Destroys a unit or building, to see how it explodes
+extern "C" EMSCRIPTEN_KEEPALIVE void test_kill(int id) {
+    changes.push_back({ Change::KILL, id });
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void test_add_cash(int amount) {
+    if (is_mission_running) game_globals_per_player.cash[player_side] += amount;
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void test_show_original(int original) {
+    hd_show_original(original != 0);
+}
+
+static void make_changes() {
+    for (auto &c : changes) {
+        if (c.kind == Change::OIL) {
+            OilDeposit *o = oilspot_sentinel.next;
+            for (int i = 0; i < c.x && o != &oilspot_sentinel; ++i) o = o->next;
+            if (o == &oilspot_sentinel) continue;
+            if (c.amount > 0) o->oil_left = c.amount;
+            else oilspot_subtract_oil(o, o->oil_left);
+        } else if (c.kind == Change::NEW_OIL) {
+            OilDeposit *o = oilspot_list_free_pool;    // as when a saved game is loaded
+            if (!o) continue;
+            Sprite *sprite = sprite_create_scripted(MOBD_OIL_PATCH, 0, UNIT_Handler_OilPatch, SCRIPT_COROUTINE, 0);
+            if (!sprite) continue;
+            oilspot_list_free_pool = o->next;
+            sprite->x = c.x << 8;
+            sprite->y = c.y << 8;
+            sprite->script->param = o;
+            o->sprite = sprite;
+            o->oil_left = c.amount;
+            o->drillrig = nullptr;
+            o->drillrig_entity_id = 0;
+            o->next = oilspot_sentinel.next;
+            o->prev = &oilspot_sentinel;
+            oilspot_sentinel.next->prev = o;
+            oilspot_sentinel.next = o;
+        } else {
+            static Sprite shot;
+            shot.field_8C_infantry_damage = shot.field_8E_vehicle_damage = shot.field_90_building_damage = 32000;
+            for (Entity *e : entityRepo->FindAll()) {
+                if (e->entity_id != c.x || e->destroyed || !e->script || !e->script->event_handler) continue;
+                e->script->event_handler(e->script, nullptr, CMD_APPLY_DAMAGE, &shot);
+                break;
+            }
+        }
+    }
+    changes.clear();
 }
 
 // ----- where the time goes. The functions are linked with --wrap, see the Makefile.
@@ -116,6 +197,7 @@ void __real__Z18script_list_updatev();
 void __wrap__Z18script_list_updatev() {
     for (auto &u : new_units) spawn_unit((UNIT_ID)u.unit, u.x << 8, u.y << 8, (PLAYER_SIDE)u.side);
     new_units.clear();
+    if (!changes.empty() && is_mission_running) make_changes();
     if (measuring) ++steps;
     Timer timer(SCRIPTS);
     __real__Z18script_list_updatev();

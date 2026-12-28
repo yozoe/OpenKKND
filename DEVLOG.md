@@ -12,7 +12,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and two new ones, Oil Basin and Hunter Valley; Survivors levels 1 to 5 |
+| HD maps | 15 of 15 Kaos Mode maps and three new ones, Oil Basin, Hunter Valley and Fallen Capital; Survivors levels 1 to 7 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
 | Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
 
@@ -58,6 +58,50 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
 ## 2026-12-27
+
+### Fallen Capital, the first landmark map
+
+- "Fallen Capital" (北京中轴线), `MLTI_18.LVL`, number 47 of the level table, made by `landmark_map.py` from the draft the user approved: Tiananmen 15 cells wide, tilted and half sunk, the
+  Forbidden City north of it, no high-rises around the square. The drawings are in `art/design/scenery/beijing/`, the paving of the square is new (`square.png`).
+- It used the last spare copy of `MLTI_10` in `levels[]`. The entry after it is a campaign level, so the next Kaos Mode map needs more room in that table first; look at everything
+  that counts from it, such as the saved games.
+- Checked in the browser (`map18`, `fallencapital`, `gate`, `computer18`, `maplist`, `fallencapitaloriginal`): whole map without seams, ruins cover units behind them, a soldier walks around the gate,
+  every rig on oil, other sides act, 63 fps, back to the main menu, the original look without `HD/`. All bases are within the limits of `plan.py`. Not checked: a whole game, the
+  Evolved. Windows: pending, last map of the list, play some minutes, walk behind Tiananmen, go back to the main menu; repeat without `HD/`.
+- All drafts of the first countries are approved (Beijing, playable; Tokyo, Moscow, Pyongyang). Next: make those three playable. New York was dropped, the original's Statue of Liberty stands for the USA; its drawings stay as
+  an archive. Moscow's ruins are painted but not reviewed, Pyongyang's main ruin is missing and its other ruins were painted before the rule against bent shapes.
+- The sides stand together since the second version: in Kaos Mode the same faction is the same side, and the two southern bases were each alone among enemies (nearest ally 54 steps,
+  nearest enemy 20). They changed places: Survivors in the west, Evolved in the east, nearest ally 20 steps, nearest enemy 38. `plan.py` checks this and the oil for every map (`alone()`,
+  `uneven()`). Oil of the finished map: 16 deposits nearer to the Survivors, 18 to the Evolved, none behind a building. All tests of the list above repeated.
+- Games with fewer players: `draws()` in `plan.py` goes through all 49 draws of starting positions, from 1 against 1 to 3 against 3. Fallen Capital passes as it is. In Tokyo the
+  north-western base moved by one cell and one deposit by 1.5 cells after the approval, because it had 8 deposits against 27 in one of the duels (now 10 to 25).
+- Pyongyang (draft approved by the user on 2026-12-27, not a playable map yet): the Ryugyong Hotel 15 cells wide (`hero.png`), the other landmarks and two kinds of apartment blocks from
+  `landmarks-2.png`. All checks of `plan.py` pass. The island with the stadium has a bridge to each bank and one
+  contested deposit, 19 steps from the nearest Survivors and 17 from the nearest Evolved; a single bridge would have given it to one side.
+- Moscow (draft approved by the user on 2026-12-27, not a playable map yet): Saint Basil's 15 cells wide, Spasskaya tower, GUM and the high-rise from `landmarks-3.png`, the Bolshoi and four different
+  pieces of the Kremlin wall from `landmarks-4.png` (the user refused one piece repeated five times).
+  All checks of `plan.py` pass, nothing is hidden behind buildings.
+- Tokyo (draft approved by the user on 2026-12-27, not a playable map yet; `levels[]` needs room first): same rules, the third Evolved base moved to the river west of the southern bridge, the contested oil moved to the middle between the sides.
+
+### Oil deposits by what is left, debug panel
+
+- Four looks of a deposit, animated: rich, normal, nearly empty, dry; see "Oil deposits" in `art/README.md`. The original hides an empty deposit, with HD art a dry stain stays.
+- Fallen Capital had one deposit of 500000 beside an Evolved base, left over from the base file. Now 200000 for one in the middle, 100000 for two on either side of it, 50000 for the rest.
+  Computer players take oil without using it up in single player games, as in the original.
+- Debug panel of the browser build: `http://localhost:8765/?debug`, see `mac/README.md`.
+- Checked in the browser: all four states free and beside rigs of both sides, 62 fps, tankers of both sides, the original look without `HD/`, both maps of the panel test. Not checked: a deposit that
+  runs dry by pumping alone, saving and loading with one. Windows: pending. Start Fallen Capital, look at the deposits in the middle and beside a rig, play until one
+  is empty: it has to become a dry stain. Repeat without `HD/`: the original puddle, which disappears.
+
+### HD map for Survivors level 7
+
+- Made with `reuse_map.py`, 62 pieces painted. Checked in the browser (`surv07`): the whole map, no seams in the overview and the pictures looked at, the road as in the original, 62.8 fps.
+  Not checked: playing it to its end. Windows: pending, as for levels 2 to 5.
+
+### HD map for Survivors level 6
+
+- Made with `reuse_map.py`, 86% from finished meadow maps, 48 pieces painted. Checked in the browser (`surv06`): the whole map without seams in the pictures looked at, 62.5 fps.
+  Not checked: playing it to its end. Windows: pending, as for levels 2 to 5.
 
 ### HD maps for Survivors levels 2 to 5
 

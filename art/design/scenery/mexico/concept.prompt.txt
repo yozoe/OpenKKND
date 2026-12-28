@@ -1,0 +1,14 @@
+Use your built-in image generation tool to paint one concept sheet and save it as concept.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+reference.jpg is a piece of the game map of a real-time strategy game set in a wasteland after a nuclear war. style.png is a finished sheet for another country. Match their camera exactly (high three-quarter view from above, orthographic, no perspective, front and one side visible), their light, painterly realistic detail, muted dusty colours and scale of damage, and the layout of style.png. Do not copy their buildings.
+
+Subject: ruined scenery buildings of modern Mexico, 20th century to today, everyday local architecture and not famous landmarks. Show six separate pieces in two rows of three, each complete, with clear space around it, none overlapping or cut off, all to the same scale and seen from the same direction, on plain reddish brown wasteland soil, with a little rubble at the foot:
+
+1. A two-storey corner shop house with faded ochre and pink plaster, flat roof with steel bars sticking out and a water tank.
+2. A roadside taco stand with a striped torn awning, a tin roof and plastic chairs lying around.
+3. A small-town bus station with a wide curved concrete roof shell, cracked in the middle.
+4. A hacienda farmhouse with an arched arcade around a small courtyard, one wing fallen.
+5. A desert factory: long corrugated hall, rooftop fans, a tall lattice mast.
+6. A cantina with swing doors, a high stepped false front and a wooden porch.
+
+Each piece needs a strong, simple silhouette that is recognisable when shown small; avoid tiny ornament. Everything is weathered: rust, cracks, dust, dry weeds, patches of corrugated iron. No large areas of saturated blue or saturated red, because those are team colours. Signs are faded and only suggest a few blurred characters; no real brands, logos, flags or political symbols. No people, weapons, vehicles of war, labels, numbers, captions or frames.

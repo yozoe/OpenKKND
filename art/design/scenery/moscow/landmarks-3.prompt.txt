@@ -1,0 +1,22 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+The sheet shows ruined landmarks of central Moscow for a real-time strategy game set decades after a nuclear war. too-whole.png is the last sheet: style, camera, light, colours and the choice of buildings are right, but the clock tower, the department store and the high-rise were refused because they are far too whole: from a distance they look intact, with their tops still in place. approved.png and example.png show the degree of destruction that was accepted.
+
+Paint the three buildings again, much more destroyed:
+- About two thirds of every building are gone, and the damage changes the OUTLINE: also as a black silhouette it must be a ruin. The top is broken off and gone. The remaining wall ends in a jagged diagonal line from high on the left to the ground on the right. Big holes go right through the walls, so that the green background is seen through them.
+- Still recognisable within a second by its one most typical part, which stays large and readable.
+- What has fallen off lies beside it as one or two big rigid pieces, half buried, with a clear gap to the standing part.
+- The foot is buried unevenly in soil. Burnt, bleached by decades of sun, soot above the openings.
+- Broken, not deformed: every remaining part keeps the exact shape, proportions and straight lines or true curves of the real building. Never bent, twisted, stretched, melted or warped.
+- Clear, bold silhouettes, hollow inside showing, no carpet of rubble.
+
+Six ruins in two rows of three, each complete within the picture, with clear space around it, none overlapping or cut off, all about the same size, on a perfectly flat, uniform pure green background (#00FF00) without any texture, gradient or cast shadow. Only a narrow irregular rim of dry reddish brown soil at the foot of each piece.
+
+1. The Spasskaya tower of the Kremlin, red brick with white stone ornaments: only a jagged stump stands, with the left half of the arched gateway and above it the storey with the big round black clock face with a golden rim, a third of the clock broken out, no hands. The whole upper part is missing. The tall green tiled tent spire has fallen: it lies on the ground beside the stump, half buried at a slant, cracked open, its ribs showing. No star.
+2. The GUM department store on Red Square, pale stone, three storeys of arched windows: only the left corner, two bays wide, stands as an empty front through which one looks, its corner tower without a roof; behind it three bare half-round iron ribs of the glass roof, one snapped, nearly all glass gone. A fallen piece of the front with one arched window lies to the right.
+3. A Stalinist high-rise, pale beige, plain rows of rectangular windows, stepped wings with small square corner turrets: only the left stepped wing and a narrow jagged slab of the centre stand, floors hanging open, windows empty; the top with its tall thin spire has come down as one piece and is stuck in the ground at a slant beside it. A big twentieth century apartment tower, never like a church. No star.
+4. Second version of number 1, broken in another way to the same degree.
+5. Second version of number 2, broken in another way to the same degree.
+6. Second version of number 3, broken in another way to the same degree.
+
+No large areas of saturated blue or saturated red, because those are team colours; brick is dull brownish red. No people, skeletons, weapons, vehicles, lettering, logos, flags, emblems, labels, numbers, captions or frames.

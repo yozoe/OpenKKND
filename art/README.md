@@ -118,6 +118,11 @@ others can use it. The engine finds packs named like the levels (`surv_`, `mute_
 tiles; a level without a pack keeps its original ground. As soon as any HD pack is loaded, the border of
 the explored area is drawn soft instead of dithered, on every map.
 
+### Oil deposits
+
+A deposit looks rich above 50000, normal down to 5000, nearly empty below, where the game also warns, and dry at 0. Under a drill rig the oil shows beside it. Codex painted the
+four states once (`art/design/oil_patch/sheet.png`), `art/prototype/units/oil_patch.py` computes the animation and writes `bin/HD/oil_patch.hds`. `hd_oil_image()` chooses the picture.
+
 ### A new map
 
 `art/prototype/make_map.py mlti_17` builds `bin/LEVELS/640/MLTI_17.LVL` and `bin/HD/mlti_17.hdm` from landscape of finished maps, canyon or meadow. An entry of
@@ -126,6 +131,68 @@ nearest free ground. The script writes a plan to `art/prototype/out/maps/` and s
 
 For one more map: add the entry, a line in `levels[]` and in `off_46C358[]` (`src/_unsorted_data.cpp`, size also in the header), the Chinese name in `menu.py` and the number in
 `map_previews.py`. Run these two scripts and tests like `map17`, `huntervalley`, `computer17` and `maplist`. Both files of the map belong into Git (`git add -f`).
+
+### Maps with landmarks
+
+Drafts are in `art/design/maps/landmarks/`: `plan.py` holds the layouts, checks them and draws `plans.html` (older versions: `plans-v*.html`). After the
+user has approved the picture of a map, `landmark_map.py mlti_18` turns it into a level: run `one.py` and `mock.py` for its plan first, add an entry to `MAPS` there and list
+the map like any other new one ("A new map"). `plan.py` stops nothing, it prints what is wrong with a map or `ok`.
+
+`landmark_map.py` takes ground, roads, houses and trees from the finished maps `mlti_13` and `mlti_01`, by reference like `make_map.py`. Only tiles changed by a ruin, its shadow or a
+square are stored in the pack. A ruin blocks the cells under its foot; what is higher covers units behind it. The script measures the finished level against the limits of
+`plan.py` and writes `<map>_plan.png` (red: blocked, black: oil) to `art/prototype/out/maps/`. The paving of a square is a drawing, `square.png` in the scenery folder.
+
+Rules, those marked (c) are checked by `plan.py`:
+
+- **Ruins.** No monument and no building is intact. Of a landmark only the one or two most typical parts are left, as giant pieces stuck in the ground, toppled or half
+  buried, with clean breaks, few fragments and much bare soil, no carpet of rubble. The original game shows how: `art/design/scenery/usa/original-liberty.png`
+  (Survivors level 11) and `art/design/scenery/towers/original.png` (level 9). Give the first to Codex as the model for every landmark.
+- **Recognisable at first glance, but not whole.** Keep the most characteristic part of the building, large and readable, and tear the rest away, about half of it or more. For
+  Tiananmen that is the red wall with its arches and a corner of the double-eaved roof; one arch alone was not enough, two bare columns do not say Great Hall of the People.
+- **Tilted is not ruined.** An example of what was rejected: `art/design/scenery/beijing/too-complete.png`, a whole roof that merely leans.
+- **Broken, not deformed.** Whatever is left keeps the shape, proportions and lines of the real building. Parts are missing, snapped, fallen or buried, never bent or warped.
+- **Sunk in at a tilt.** Every piece leans as a rigid whole and is partly buried, one side deeper than the other, with earth heaped along its foot. `slump()` in `mock.py` does this
+  when the picture is put together; the drawing itself stands upright. What makes the building recognisable has to stay above the ground.
+- **One main landmark** (`hero` in `plan.py`, `hero.png` in the drawing folder) is much larger than everything else on the map, with nothing small beside or in front of it.
+  Size: the whole group about 15 cells wide, its largest piece at most 9, because a 640 pixel wide screen shows 10; gateways at least 2 cells, a tank is one cell long. The original's
+  Statue of Liberty is 8 cells wide. Minor landmarks are 5 to 6 cells. `troops.py` puts units of the real size on the picture and the starting
+  bases of all six sides, all oil and the bunkers, which every draft for the user has to show.
+- **The original's own landmarks** are used as they are and not painted anew: the Statue of Liberty (Survivors level 11) and the leaning spire that looks like the Chrysler
+  Building (Survivors level 9). The original has no others; the portico on `MLTI_01` is just a museum.
+- **Sides.** In Kaos Mode the same faction is the same side (Survivors: starting positions 1, 3 and 6 of the base file `MLTI_13`, Evolved: 2, 4 and 5).
+  `alone()` in `plan.py` rejects a map where a base has two enemies nearer than its nearest ally, or that ally more than half as far again as its nearest enemy.
+  The order of `base` in a plan decides the faction.
+- **No copies.** The same drawing of a landmark, a wall or any other striking piece appears once on a map; scaling or mirroring does not make it a new one. Have Codex
+  draw every piece of a wall with an outline of its own and lay them along the real line of the wall, with corner towers and gaps for units. `sensible()` in `plan.py` reports
+  a landmark or wall piece that appears twice. Small ordinary houses may repeat, but never the same one side by side.
+- **Islands.** An island with oil needs a bridge to each side, or it belongs to one of them. The base file `MLTI_13` has 35 deposits, all in use: one for an island is moved
+  there, not added.
+- **Any number of players.** Each side has one to three players and the starting positions are drawn by lot, 49 draws in all. `draws()` in `plan.py` goes through them:
+  enemies at least 20 steps apart, the second nearest enemy at least 30, in a duel no side has more than 2.5 times the oil of the other, and in at most 5% of the cases a
+  base with allies is cut off from them.
+- **What a deposit holds.** 50000 near a base, 100000 for those the sides fight over, as many for either side, and 200000 for one in the middle, at most 5 steps nearer to
+  one side. `landmark_map.py` writes it (`landmark_map.py mlti_18 oil` changes only this) and `check_reserves()` compares the sides. Levels of the original keep theirs.
+- **Oil.** Steps are walking distance. Every base: two deposits within 9 steps, the third within 12, the fourth within 15; within 16 steps no base has more than
+  three more than another. The numbers nearer to each side differ by at most 3. At least three deposits lie in the middle (at most 7 steps nearer to one side), leaning
+  to neither. `uneven()` in `plan.py` checks this in the draft and `landmark_map.py` in the finished level. `behind()` keeps oil and bunkers from standing behind
+  buildings; `mock.py` names those that do, and none may be left.
+- **One map at a time.** Finish one, show it to the user, and start the next only after it is approved.
+- **Green background.** Codex paints the pieces on plain green, so that they can be cut out.
+- **Layout** as in the original city maps `MLTI_01`, `MLTI_13` and Survivors level 11: straight main roads through the whole map, side roads in T-junctions, broken asphalt;
+  buildings loose along the roads and never in rows, one tight block, much open ground; the minor landmarks small, within the blocks. `settle_town()` places the buildings.
+- **Real places.** All landmarks of a map are within 15 km of each other in reality and lie in the same direction from each other as there (c); coordinates are in `REAL`.
+  Landscape and buildings belong to the place: no railway on Miyajima, the Sugarloaf at the bay in the east. The Great Wall is not on the map of Beijing's centre.
+- **Big cities** (`city=True`) have at least five wrecks of high-rises along the streets, open country and villages none (c). There are none where reality has none: within `low`, a
+  circle around Tiananmen, only low houses stand (c).
+- **Ordinary buildings** are those of the country and stand beside a road, not on it and not on water or something else (c).
+- **Bases** have free ground around them, a way to every other base that is two cells wide, and at least 18 steps to the next one (c). Vary their places from map to map.
+- **Supplies.** Every base gets the same: two deposits for its rigs, two of its own outside (three on maps of the ruins) and a bunker about 9 steps away. Five more
+  deposits lie at places worth fighting for, with the other bunkers beside them. Share of the land, oil within 10 and 16 steps and the way to a bunker have to stay
+  within `LIMITS`, which come from the 15 original maps (c).
+- **New.** At most 30% of the obstacles in common with any other map, drafts included (c).
+
+Drawings are in `art/design/scenery/<place>/`: `landmarks.png` is the version in use, `-v1` was too complete, `-v2` too much rubble. `concept.png` are ordinary buildings,
+still too complete as well.
 
 ## Menus
 

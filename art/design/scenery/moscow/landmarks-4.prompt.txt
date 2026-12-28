@@ -1,0 +1,18 @@
+Use your built-in image generation tool to paint one concept sheet and save it as landmarks.png in the current directory. Paint it once, landscape format, as large as the tool allows. Do not draw it with code and do not paint a second version.
+
+The sheet shows ruins of central Moscow for a real-time strategy game set decades after a nuclear war. approved.png is the approved sheet: match its style, camera (high three-quarter view from above, orthographic, no perspective), light from the upper left, colours and degree of destruction. old.png shows, at the lower right, the only piece of the Kremlin wall there was so far; it was repeated many times on the map, which looked copied. too-whole.png shows, in the middle of the upper row, a Bolshoi Theatre that is not ruined enough.
+
+Paint six ruins in two rows of three. Five of them are remains of the same Kremlin wall, dull brownish red brick with swallow-tailed (M-shaped) battlements capped with pale stone, about twice as high as it is thick, but every piece has a completely different outline and size, so that nobody sees the same shape twice:
+
+1. A long stretch of the wall running from left to right, five or six battlements wide, with a wide V-shaped breach in the middle through which one sees the ground, battlements of different height, some missing.
+2. The round corner tower of the wall: a stout cylindrical brick tower stump, broken off diagonally, hollow, with a short piece of wall attached on each side; its pointed green tiled roof gone except for a few rafters.
+3. A stretch of the wall running diagonally from the upper left to the lower right, stepped down by collapse from full height to knee height.
+4. A long low remnant running from left to right: the wall is broken down to a quarter of its height, one single full-height battlement section stands at the right end, one big slab with two battlements has fallen flat in front of it.
+5. A small square wall tower of brick, split from top to bottom, only its left half standing, with a narrow arched window, and a leaning slab of wall beside it.
+6. The Bolshoi Theatre, much more destroyed than in too-whole.png: four tall white columns of the portico at the left still carry a broken third of the triangular pediment; the building behind them is gone except for one low jagged wall; the dark bronze chariot with two horses has fallen down and lies tilted, half buried, on the ground at the right, clearly apart from the columns; two snapped column stumps between them.
+
+Broken, not deformed: every remaining part keeps the exact shape, proportions and straight lines or true curves of the real building. Never bent, twisted, stretched, melted or warped. The foot is buried unevenly in soil. Burnt, bleached by decades of sun. Clear, bold silhouettes, no carpet of rubble.
+
+Each ruin complete within the picture, with clear space around it, none overlapping or cut off, on a perfectly flat, uniform pure green background (#00FF00) without any texture, gradient or cast shadow; the green is also seen through every hole. Only a narrow irregular rim of dry reddish brown soil at the foot of each piece.
+
+No large areas of saturated blue or saturated red, because those are team colours. No people, skeletons, weapons, vehicles, lettering, logos, flags, emblems, stars, labels, numbers, captions or frames.
