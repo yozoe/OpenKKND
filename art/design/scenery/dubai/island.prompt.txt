@@ -1,0 +1,15 @@
+Use your built-in image generation tool to paint one sheet of six small wrecks for a real-time strategy game set decades after a nuclear war, and save it as art/design/scenery/dubai/island.png, 1536 x 1024 pixels, landscape. Do not draw it with code. Change no other file.
+The attached pictures are approved sheets of the same game: match their camera (high three-quarter view from above, orthographic, parallel lines stay parallel, no vanishing point), light from the upper left, painterly detail, muted dark colours and degree of decay.
+
+They lie on and beside the artificial island of a luxury hotel at the coast of Dubai, about 2010 to 2025. Layout: three columns and two rows of equal fields, one subject in the middle of each field, wide clear gaps between all of them, nothing reaches into the next field.
+Upper row:
+1. a crashed civil passenger helicopter lying on its side, tail boom snapped off and lying beside it, two of the straight rotor blades broken, cabin burnt out
+2. a motor yacht about 25 metres long, seen from the side and above, heeled over, stern and lower hull under water: the lower edge of the hull is cut off in one soft, slightly irregular water line, no sand and no water painted; superstructure smashed, windows gone, white hull stained with rust
+3. a group of three dead date palms: one still upright with a few dry hanging fronds, one snapped off half way, one trunk lying on the ground
+Lower row:
+4. a small dry swimming pool terrace: rectangular basin with broken pale blue-grey tiles, half filled with sand, cracked stone edge, two broken loungers and a fallen parasol frame
+5. a burnt-out long luxury saloon car of today, doors open, wheels sunk in sand
+6. two dead date palms of another shape: one leaning straight trunk without a crown, one short stump with dry fronds on the ground
+
+All corroded by decades of rain, salt and sandstorms: rust, peeled paint, dark stains, cracks. Broken, not deformed: clean breaks, no melted, bent or warped parts, nothing hangs in the air. Except the yacht everything is sunk a little in dry reddish brown sand with a narrow irregular rim of sand at its foot.
+Background: perfectly flat uniform pure green (#00FF00) without texture, gradient or cast shadow. No green on the objects: palm fronds are dry brown and grey. No people, letters, logos, flags or labels.

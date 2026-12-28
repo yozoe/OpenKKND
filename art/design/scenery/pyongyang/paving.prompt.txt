@@ -1,0 +1,5 @@
+Use your built-in image generation tool to paint one square picture, as large as the tool allows, and save it as art/design/scenery/pyongyang/paving.png. Do not draw it with code.
+
+Subject: the ground of a destroyed socialist city square, decades after a nuclear war, seen exactly from straight above, filling the whole picture edge to edge, for a real-time strategy game. The attached picture shows the painting style and light of the game.
+Large square concrete slabs in a regular grid parallel to the borders of the picture, about ten by ten slabs, worn grey-brown, muted and rather dark. Many slabs are cracked, some are missing or crumbled so that reddish brown soil shows, dry dull grass and weeds grow in the joints, sand has blown over parts of it, some old soot and water stains. Fine and even: no single striking object, no strong light or dark spots, the same average brightness everywhere, because it is used repeatedly as a texture and units have to stay readable on it.
+No buildings, rubble heaps, shadows of objects, roads, markings, lettering, people, plants higher than grass, saturated colours or frame.

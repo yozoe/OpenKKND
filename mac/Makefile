@@ -31,7 +31,7 @@ LDFLAGS := $(OPT) -g2 -sUSE_SDL=2 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
   $(foreach f,$(WRAPPED),-Wl,--wrap=$(f))
 
 .PHONY: all objs sdl clean
-all: $(OUT)/openkknd.js $(OUT)/index.html $(OUT)/debug.js
+all: $(OUT)/openkknd.js $(OUT)/index.html $(OUT)/debug/index.html $(OUT)/debug/debug.js
 objs: $(OBJS)
 
 $(OUT)/obj/%.o: $(ROOT)/%.cpp
@@ -42,6 +42,7 @@ $(OUT)/openkknd.js: $(OBJS) $(ROOT)/mac/Makefile
 	$(EMXX) $(OBJS) $(LDFLAGS) -o $@
 
 $(OUT)/%: $(ROOT)/mac/%
+	@mkdir -p $(dir $@)
 	cp $< $@
 
 clean:

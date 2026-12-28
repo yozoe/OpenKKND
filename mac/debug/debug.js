@@ -1,4 +1,4 @@
-// The debug panel of the browser build: http://localhost:8765/?debug
+// The debug panel of the browser build: http://localhost:8765/debug/
 // Goes straight into a level, puts units, buildings and oil on the map, destroys them, and compares with the original art.
 // Uses the functions of mac/state.cpp.
 (() => {
@@ -12,10 +12,10 @@
     '中立': { 67: '科技地堡', 68: '小屋' },
   };
   const OIL = { '富矿': 100000, '普通': 40000, '快枯竭': 4000, '枯竭': 0 };
-  const KAOS = { 16: '中央油田', 17: '猎人谷', 18: '北京中轴线' };
+  const KAOS = { 16: '中央油田', 17: '猎人谷', 18: '北京中轴线', 19: '平壤大同江', 20: '迪拜海岸', 21: '东京湾' };
   const two = n => String(n).padStart(2, '0'), range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const LEVELS = [    // the order of levels[] in src/_unsorted_data.cpp
-    ['混战地图', range(1, 18).map(n => [29 + n, `mlti_${two(n)}`, `${n} ${KAOS[n] ?? ''}`])],
+    ['混战地图', range(1, 21).map(n => [n < 19 ? 29 + n : n + 49, `mlti_${two(n)}`, `${n} ${KAOS[n] ?? ''}`])],
     ['幸存者战役', range(1, 25).map(n => [n < 16 ? n - 1 : n + 32, `surv_${two(n)}`, `第 ${n} 关`])],
     ['进化者战役', range(1, 25).map(n => [n < 16 ? n + 14 : n + 42, `mute_${two(n)}`, `第 ${n} 关`])],
   ];
@@ -61,11 +61,11 @@
     const group = add(levels, 'optgroup', '', { label: title });
     for (const [index, file, name] of list) {
       const o = add(group, 'option', name, { value: index });
-      fetch(`data/HD/${file}.hdm`, { method: 'HEAD' }).then(r => { o.textContent += r.ok ? '（高清）' : '（原版画面）'; }).catch(() => {});
+      fetch(`../data/HD/${file}.hdm`, { method: 'HEAD' }).then(r => { o.textContent += r.ok ? '（高清）' : '（原版画面）'; }).catch(() => {});
     }
   }
   if (current !== null) levels.value = current;
-  const enter = faction => { location.search = `?debug&OPENKKND_LEVEL=${levels.value}&OPENKKND_FACTION=${faction}`; };
+  const enter = faction => { location.search = `?OPENKKND_LEVEL=${levels.value}&OPENKKND_FACTION=${faction}`; };
   button('用幸存者进入', () => enter(0));
   button('用进化者进入', () => enter(1));
   add(box, 'small', '战役的阵营由关卡决定');

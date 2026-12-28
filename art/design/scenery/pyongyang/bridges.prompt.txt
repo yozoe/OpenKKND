@@ -1,0 +1,20 @@
+The attached picture shows two road bridges of a strategy game, seen from the game's fixed viewpoint: from above and a little from the south, no perspective.
+Draw a sheet of six more ruined road bridges in exactly this viewpoint, scale, light (from the upper left) and painting style, for a map of the river city Pyongyang
+decades after a nuclear war. Save it as art/design/scenery/pyongyang/bridges.png, about 1536 x 1024 pixels, landscape.
+
+Layout: 3 columns, 2 rows, one bridge in the middle of each field, nothing touches the border of its field. The background is one flat pure green (0, 255, 0), without
+shadow, water, soil or text. Every bridge runs exactly horizontally from left to right and is as wide as 85% of its field.
+The deck is seen from above as a level horizontal band with straight parallel upper and lower edges, about a third as high as the bridge is long, worn dark asphalt or
+concrete like in the attached picture, with a faded broken centre line. Below the lower edge of the deck its southern side with piers or arches is seen, about half as high as
+the deck. Both ends of the deck are cut off straight, open, without rails across, so that a road joins.
+
+All six are plainly different from each other:
+1. old stone bridge with three low arches, stone parapet with pieces missing
+2. steel girder bridge, low rusty lattice sides, bent rail, asphalt with holes at the edge
+3. concrete beam bridge on two thick piers, part of the southern edge broken off with reinforcing bars sticking out
+4. short concrete bridge, one missing slab replaced by rusty steel plates
+5. short stone bridge with a single arch, cracks, moss, one lamp post left
+6. concrete bridge with two flat arches, scorched, some rubble at the parapet
+
+Everything is broken but every bridge can still be driven over: no gap across the whole deck, at least three quarters of the deck stay whole. Broken with clean breaks, not melted, bent out of
+shape or tilted. No vehicles, no people, no signs, no letters.

@@ -78,8 +78,9 @@ Leave about 4 seconds between menu clicks. Take a screenshot before relying on a
 
 ### Debug panel
 
-`http://localhost:8765/?debug` opens a panel beside the game: enter any level as either side without videos and menus, put units, buildings and
+`http://localhost:8765/debug/` is a page of its own, apart from the game: its saved games go to a folder `debug`, and the game's page has neither the panel nor its
+options. A panel beside the game: enter any level as either side without videos and menus, put units, buildings and
 oil deposits on the map with a click, destroy something, remove the fog, get money, and switch to the original art to compare.
-`?debug&OPENKKND_LEVEL=47` goes straight into a level, by its place in `levels[]`; `OPENKKND_FACTION=1` plays the Evolved in Kaos Mode.
-The panel is `mac/debug.js`, its functions are in `mac/state.cpp`. Only the browser build has it. Tests: `debugpanel`, `debugevolved`, `oilstates`.
+`debug/?OPENKKND_LEVEL=47` goes straight into a level, by its place in `levels[]`; `OPENKKND_FACTION=1` plays the Evolved in Kaos Mode.
+The debug page skips the opening video. The page is `mac/debug/`, its functions are in `mac/state.cpp`. Only the browser build has it. Tests: `debugpanel`, `debugevolved`, `debugintro`, `debugapart`, `oilstates`.
 

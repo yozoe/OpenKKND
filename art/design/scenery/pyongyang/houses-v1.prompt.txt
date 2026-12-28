@@ -1,0 +1,14 @@
+Use your built-in image generation tool to paint one picture, 1536 x 1024, and save it as art/design/scenery/houses/small.png. Do not draw it with code.
+
+The first attached picture shows six ruined buildings of the game in two rows of three, each on a patch of sand. The second shows the style wanted: how paint, stains and decay look on the ruined landmarks of the same game.
+
+Paint the same six buildings again, in the same places, order, size, shape, viewing angle (from above at an angle, front to the lower left, right side visible) and with the same number of floors and windows, but as ruins that have stood in rain and dust for decades after a nuclear war, so that they match the second picture:
+- colours muted, dull and rather dark, warm grey, dirty beige and brown. No bright green, orange or white anywhere. Of the former paint only pale, faded remains are left.
+- paint and plaster have peeled off in large ragged patches with bare brick or concrete showing underneath; long dark water stains run down from the roof edges and window sills; rust, cracks, black mould, some dull moss.
+- the top edges are broken off unevenly, a corner or a piece of wall is missing, roof beams hang down, but every building is still recognised as the same type. Broken, never bent or warped.
+- the foot of the walls is buried in a little reddish brown soil and rubble, no paved plate, no dark diamond and no shadow on the ground.
+Details have to stay readable when the picture is shown at a quarter of the size.
+
+Flat pure green background (0, 255, 0) everywhere around the buildings, nothing else on it: no sand patch, no cast shadow, no lettering, frame, people or vehicles. A clear gap between the six buildings; none is cut off at the border.
+
+Upper row: a small two-storey house, a two-storey shop house, a two-storey house with an open front and a collapsed roof. Lower row: a two-storey house (green in the first picture), a low single-storey shop without a roof, a dark burnt-out block.

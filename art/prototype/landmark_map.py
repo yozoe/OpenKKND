@@ -3,6 +3,7 @@
     python art/design/maps/landmarks/one.py beijing     from the repository root: checks the plan
     python art/design/maps/landmarks/mock.py beijing    the drawings of the ruins, how they lean and how deep they sit
     python art/prototype/landmark_map.py mlti_18        writes bin/LEVELS/640/MLTI_18.LVL, bin/HD/mlti_18.hdm and map.jpg
+    python art/prototype/landmark_map.py mlti_18 layout only where everything stands, in seconds
     python art/prototype/landmark_map.py mlti_18 oil    only what the deposits of the finished level hold
 
 Ground, roads, houses and trees are cells of finished maps as in make_map.py. Only tiles that a landmark, its shadow, the square or a road
@@ -16,6 +17,8 @@ sys.path[:0] = [HERE, HERE + "/../design/maps/landmarks"]
 import kknd_assets as K
 import make_map as M
 import repaint_map as R
+import ground as soils
+import river
 import reuse_map as U
 import ruins
 
@@ -29,12 +32,95 @@ GREEN, SHOP, TALL = (A, 38, 10, 3, 2, 2.5, 1), (A, 36, 42, 2, 2, 1.4, .8), (A, 2
 HUT, ROOF, HUTS = (A, 41, 29, 2, 3, 1.95, 1.6), (A, 44, 0, 3, 3, 2.5, 1.2), (A, 38, 2, 3, 3, 2.7, 1.4)
 HOUSES, RUBBLE = [WHITE, DARK, ORANGE, GREEN, WHITE, SHOP, DARK], [HUT, ROOF, HUTS]
 TREES = (B, 26, 0, 3, 4, 2.5, 1.8)
+# high-rises; two that look alike share the last value
+TOWERS = [(A, 2, 6, 4, 2, 2.9, 1.1, "brown"), (A, 18, 20, 4, 2, 2.9, .9, "green"), (A, 12, 17, 3, 3, 2, .9, "dark"), (A, 27, 32, 3, 2, 2.9, .85, "grey"),
+          (A, 17, 5, 5, 3, 3.9, 1.7, "white"), (A, 16, 11, 6, 3, 4, 1.3, "leaning"), (A, 0, 44, 3, 2, 2.4, .9, "green")]
+# The houses of the original are too bright and clean beside the weathered landmarks: their places and what is passable stay, the picture comes from
+# art/design/scenery/houses/. Row and column of the piece: sheet, number, column of the middle, row of the foot, width in cells, lean
+AGED = {(10, 21): ("small", 0, .85, 2, 1.7, 3), (48, 16): ("small", 1, 1.25, 1.62, 1.6, -3), (36, 13): ("small", 2, 1, 2.68, 2.1, 2), (38, 10): ("small", 3, 1, 2.6, 2, -2),
+        (36, 42): ("small", 4, .85, 1.5, 1.7, 3), (27, 2): ("small", 5, 1.36, 3.05, 1.95, -2), (12, 17): ("small", 5, 1.36, 2.1, 1.9, 3), (2, 6): ("towers", 0, 1.1, 3.05, 1.9, -2),
+        (18, 20): ("towers", 1, .88, 3.05, 1.95, 2), (0, 44): ("towers", 1, .87, 2.6, 1.95, -2), (27, 32): ("towers", 2, 1, 3, 2.15, 2), (17, 5): ("towers", 3, 1.65, 4.1, 2.9, 0),
+        (0, 0): ("towers", 3, 1.8, 2.45, 2.9, 0), (16, 11): ("towers", 4, 1.3, 4.2, 2.25, 0), (36, 18): ("towers", 5, 2.6, 4.6, 5.2, 0)}
+# the huts: collapsed concrete houses, because cities of today have no wooden huts; only Pyongyang keeps old houses, cars and rotten huts ("old")
+AGED.update({(41, 29): ("rubble", 0, 1.6, 1.95, 2.2, 3), (44, 0): ("rubble", 1, 1.3, 2.6, 2.5, -2), (38, 2): ("rubble", 2, 1.4, 2.75, 2.6, 2)})
 # pieces at a fixed place: row and column of the upper left corner
 MAPS = {
-    "mlti_18": dict(plan="beijing", seed=18, row=(1700, 2200),
+    "mlti_18": dict(plan="beijing", seed=18, mend=[(25, 38)], without=[0], row=(1700, 2200), keep="art/design/maps/mlti_18/places.json",
         fixed=[((A, 0, 0, 3, 4), 0, 6), ((A, 36, 18, 5, 6), 41, 16), ((B, 26, 0, 6, 8), 32, 0), (TALL, 20, 47)],
         # what becomes plain ground: arms of a crossing that has to be a corner or an end, a scrap of road beside the houses; left, top, right, bottom in cells
-        erase=[(17.6, 31, 18.52, 33), (31.48, 31, 32.4, 33), (39.48, 37, 40.4, 39), (11, 37, 12.4, 39), (15.9, 40.9, 16.95, 41.6)]),
+        erase=[(17.6, 31, 18.52, 33), (31.48, 31, 32.4, 33), (39.48, 37, 40.4, 39), (15.9, 40.9, 16.95, 41.6)],
+        ends=[((10.8, 36.8, 14.6, 39.2), "right")],
+        # the parks round the palace and the Temple of Heaven are dry grass, the square and what stands at it, the courts and the high-rises are paved
+        ground=dict(sand=True, slabs="pyongyang", grass=[(30, 8.5, 4.5, 4), (16.5, 9, 4, 3.6), (22, 12, 5, 2.4), (33.5, 44, 7.5, 5.5), (45.5, 34, 4.5, 4), (5, 35.5, 6, 4), (47.5, 12.5, 4, 3), (3, 3, 4, 3),
+                (42, 2, 5, 2.4), (10, 48, 5, 3.4), (8, 24.5, 4, 3), (29.5, 34.8, 3.6, 2.4)],
+            paving=[(25, 25.5, 5.4, 6, 5), (25, 17, 9.4, 1.9, 3), (15, 27, 3.6, 2.7), (35, 27, 3.6, 2.7), (24.5, 7.2, 4.4, 1.9), (33.5, 43.4, 4, 2), (18.6, 43.6, 4.2, 3)]),
+        props=[("common/shops", 3, 3, 36.3, 21.1, 2.8, 4), ("common/shops", 3, 5, 41.3, 32.3, 2.2, 3), ("common/wrecks", 5, 2, 21.3, 21.2, 2.1, 6), ("common/wrecks", 5, 6, 22.7, 40.2, 1.4, -5),
+            ("common/wrecks", 5, 3, 45.7, 21.1, 1.8, 5), ("common/wrecks", 5, 9, 19.5, 39.9, 1.8, -5), ("common/billboards", 3, 0, 7.8, 21.0, 1.9, 5),
+            ("common/wrecks", 5, 0, 20.8, 34.0, 1.2, 9), ("common/wrecks", 5, 1, 13.0, 8.4, 1.2, -8), ("common/wrecks", 5, 4, 32.9, 21.1, 1.1, -7),
+            ("common/wrecks", 5, 5, 26.8, 43.2, 1, 8),
+            # The wall of the palace, measured on a satellite picture: 1 : 1.24, foreshortened here by the view from above; the hall on its axis, a little south of the
+            # middle; a corner tower much smaller than the hall. Open where the Meridian Gate was, in the northwest, west and east, where oil and bunkers need a way
+            ("beijing/walls", 3, 0, 22.1, 2.3, 2.3, 2), ("beijing/walls", 3, 4, 24.4, 2.3, 2.3, -2), ("beijing/walls", 3, 5, 26.7, 2.4, 2.3, 2),
+            ("beijing/landmarks-weathered", 3, 5, 29.5, 3.5, 3.2, 4), ("beijing/walls-side", 4, 4, 29.6, 7, .95, -2),
+            ("beijing/walls-side", 4, 0, 19.7, 5.7, .95, 2), ("beijing/walls-side", 4, 5, 20.0, 11.3, 2.4, -2),
+            ("beijing/walls", 3, 1, 22.1, 11.1, 2.45, 2), ("beijing/walls", 3, 3, 26.6, 11.1, 2.45, -2), ("beijing/walls-side", 4, 7, 28.75, 11.3, 2.4, 2)]),
+    "mlti_19": dict(plan="pyongyang", seed=19, mend=[(17, 17), (39, 28), (12, 40), (39, 40)], row=(1700, 2200), keep="art/design/maps/mlti_19/places.json", old=dict(small="pyongyang/houses", towers="pyongyang/towers", rubble="pyongyang/huts"), towers=True, tight=True, no_forest=[(46.4, 17.4)],
+        fixed=[((A, 36, 18, 4, 6), 23, 31)], foot={(36, 18): 4.3},      # its last row belongs to the road,
+        erase=[(17.45, 16.3, 18.15, 17.7), (15.85, 20.3, 16.55, 21.7), (10.85, 39.3, 11.55, 40.7), (43.5, 14.3, 44.15, 15.7), (23.85, 14.3, 24.55, 15.7), (30.9, 22.8, 31.95, 23.7)],
+        # where roads are lost under sand: box, and the side where the road goes on
+        ends=[((34.2, 1.9, 36.9, 4.1), "right")],
+        # the roads of the draft with right angles, because the tiles have no others
+        road=[[(17, 0), (17, 21)], [(0, 17), (17, 17)], [(17, 21), (50, 21)], [(12, 28), (12, 50)], [(12, 28), (39, 28)], [(12, 40), (50, 40)], [(39, 21), (39, 50)], [(35, 3), (50, 3)],
+              [(25, 15), (25, 21)], [(25, 15), (43, 15)], [(43, 15), (43, 21)]],
+        contested=[(18.5, 35), (34, 16.5), (36.5, 1.3), (32, 22.6), (23.6, 41.4)],
+        swap=[((37, 23), (48, 1.5))],       # the eastern base had eight deposits near it, the one in the northeast four
+        rich=(34, 16.5),
+        size={0: 7.9, 1: 5.2},        # width in cells: in reality the stadium is 320 m wide, the arch 50 m
+        without=[7],        # the second ruin of the same block of flats, there is a restaurant instead
+        props=[("pyongyang/shops", 3, 4, 14.2, 19.9, 2.8, 5), ("pyongyang/shops", 3, 2, 20.2, 24, 3.2, -4), ("pyongyang/shops", 3, 3, 46.3, 42.6, 2.9, 4), ("pyongyang/shops", 3, 1, 41.9, 37.6, 2.9, -5), ("pyongyang/shops", 3, 5, 23.2, 20, 2, 5),
+            ("pyongyang/wrecks", 5, 0, 18, 6.6, 1.2, 9), ("pyongyang/wrecks", 5, 1, 18.2, 9.5, 1.2, -8), ("pyongyang/wrecks", 5, 2, 8.6, 18.8, 2.1, 6), ("pyongyang/wrecks", 5, 4, 3.2, 18.1, 1.1, -7),
+            ("pyongyang/wrecks", 5, 3, 31.4, 41.1, 1.8, 5), ("pyongyang/wrecks", 5, 6, 45.4, 22, 1.8, -5), ("pyongyang/wrecks", 5, 7, 37, 14.4, 1.1, 7), ("pyongyang/wrecks", 5, 5, 13, 33.6, 1, 8),
+            ("pyongyang/wrecks", 5, 9, 40.1, 45.6, 1.8, -5), ("pyongyang/wrecks", 5, 8, 40.1, 33.3, 1.2, 5),
+            ("common/billboards", 3, 0, 18.9, 20, 1.9, 5), ("common/billboards", 3, 3, 14.2, 39.1, 1.9, -4), ("common/billboards", 3, 1, 28.2, 41.7, 1.8, 5),
+            ("common/billboards", 3, 2, 40.6, 29.4, 1.1, 6), ("common/billboards", 3, 4, 13.6, 16.3, 1.9, -3)],
+        # as in reality: grass along the river, on Rungra island and round the hill of parks behind the arch, paving at the monuments and the high-rises, else sand
+        ground=dict(sand=True, banks=3.4, grass=[(34, 13, 6, 5), (22, 9.5, 4.5, 5), (3, 31, 4.5, 4), (46, 44, 5, 4.5), (47, 17.5, 4, 3), (12, 4, 3.4, 3), (43, 36, 3, 3), (9, 46, 3.6, 3)],
+            paving=[(10, 26, 7.6, 2.8), (19.2, 34, 6.2, 2.4, 3), (28.4, 35.8, 4.4, 2.1, 3), (21, 15.6, 3.8, 1.6), (34, 13.4, 4, 1.4), (34.6, 25.6, 4.6, 3.2)]),
+        # drawing on bridges.png, middle and length in cells
+        bridges=[(0, 40.1, 3, 6), (3, 27, 15, 5), (4, 41, 15, 5), (1, 29.5, 21, 6), (2, 21.1, 40, 6.6), (5, 26.2, 28, 5.9)]),
+    "mlti_20": dict(plan="dubai", seed=20, keep="art/design/maps/mlti_20/places.json", row=(1480, 1760), sheet="common/bridges", beach=True, towers=True, tight=True, wells="plan",
+        base=[(18, 7), (44, 13), (15, 24), (44, 31), (30, 45), (11, 43)],
+        free=[(4, 34), (5, 34), (4, 35), (5, 35)],      # the bunker on the island stands beside its road and near the bank
+        fixed=[((A, 36, 18, 4, 6), 29, 27)], foot={(36, 18): 4.3},
+        erase=[(19.85, 13.3, 20.55, 14.7), (37.45, 13.3, 38.15, 14.7), (35.85, 21.3, 36.55, 22.7), (21.45, 33.3, 22.15, 34.7), (16.85, 36.3, 17.55, 37.7)], mend=[(37, 22), (18, 37), (37, 37)],
+        ends=[((3.6, 32.8, 6.6, 35.2), "right")],
+        # open sea on one side, no river: no grass at the bank. Dry grass where the parks are in reality: Zabeel Park at the frame, Safa Park between hotel and tower, the gardens
+        # of Jumeirah near the coast, the golf courses inland; paving at the tower, the museum, the station, the hotel and the high-rises, else sand
+        ground=dict(sand=True, slabs="pyongyang", grass=[(40, 8.8, 6, 4), (15.5, 28.6, 4.4, 3.4), (12.5, 11.5, 3.2, 4.6), (44.5, 43, 5, 4), (9.5, 46.5, 4, 3), (46.5, 27, 3.6, 4), (29, 18.4, 5, 2.2)],
+            paving=[(28.4, 27, 7.6, 2.4, 3), (30, 12, 4.4, 1.8), (21.6, 42.2, 3.8, 1.7), (31, 33.6, 4.6, 2, 3), (4.8, 34, 2.8, 1.9), (27.6, 4.4, 3, 3.4)]),
+        bridges=[(0, 8.7, 34, 5.3)],
+        props=[("common/shops", 3, 4, 24.2, 16.9, 3.2, -4), ("common/shops", 3, 1, 31, 16.9, 2.6, 4), ("common/shops", 3, 3, 25.5, 35.75, 2.8, 4), ("common/shops", 3, 2, 12.5, 32.6, 2.5, -3), ("common/shops", 3, 5, 26.4, 12.8, 2, 5),
+            ("common/wrecks", 5, 0, 19.3, 25.6, 1.2, 9), ("common/wrecks", 5, 1, 38.8, 28.6, 1.2, -8), ("common/wrecks", 5, 2, 45.9, 20.9, 2.1, 6), ("common/wrecks", 5, 3, 16.2, 44.6, 1.8, 5), ("common/wrecks", 5, 4, 35.3, 19.6, 1.1, -7),
+            ("common/wrecks", 5, 5, 42.3, 39, 1, 8), ("common/wrecks", 5, 6, 29.6, 13, 1.4, -5), ("common/wrecks", 5, 7, 16.3, 35.9, 1.1, 7), ("common/wrecks", 5, 8, 38.8, 31.6, 1.7, 5), ("common/wrecks", 5, 9, 23.2, 27.6, 1.8, -5),
+            ("common/billboards", 3, 0, 27.6, 16.4, 1.9, 5), ("common/billboards", 3, 1, 42, 35.8, 1.8, 5), ("common/billboards", 3, 2, 26.5, 10, 1.1, 6), ("common/billboards", 3, 3, 28.8, 35.9, 1.9, -4), ("common/billboards", 3, 4, 47.2, 36, 1.9, -3)],
+        # shipwrecks: sheet, columns, number, middle and foot, width, share under water
+        ships=[("common/ships", 3, 0, 3.4, 7.4, 4.6, .2), ("common/ships", 3, 1, 7.3, 12.6, 3.6, .2), ("common/ships", 3, 2, 3, 18.6, 4.4, .11), ("common/ships", 3, 3, 6.2, 24.2, 2.6, .08),
+            ("common/ships", 3, 4, 2.2, 42.6, 2, .12), ("common/ships", 3, 5, 8.4, 3.2, 1.6, .03), ("dubai/island", 3, 1, 8.25, 31.9, 1.9, .08)]),
+    "mlti_21": dict(plan="tokyo", seed=21, keep="art/design/maps/mlti_21/places.json", mend=[(24, 17), (24, 28)], row=(1860, 1300), sheet="common/bridges", beach=True, towers=True, tight=250, wells="plan",
+        own=[(14.0, 8.5), (41.0, 8.5), (12.0, 27.0), (39.0, 21.0), (30.5, 37.0), (1.5, 48.0), (18.5, 6.0), (48.5, 10.0), (16.0, 22.0), (45.0, 41.0), (26.0, 36.0), (11.0, 48.0), (14.0, 13.5), (44.5, 7.5), (4, 31), (39.0, 26.0), (32.5, 34.5), (1.5, 43.0)],
+        contested=[(22.0, 27.5), (26.0, 11.0), (22, 34), (26.0, 20.5), (20.5, 46.0)], bunkers=[(1.5, 2.0), (47.0, 1.0), (10.5, 19.0), (48.0, 19.0), (29.5, 39.0), (6.0, 36.0), (22.0, 31.5), (29.0, 13.5), (19.5, 24.0), (29.0, 19.0), (22.0, 36.0), (32.0, 22.0)],
+        fixed=[((A, 36, 18, 4, 6), 35, 39)], foot={(36, 18): 4.3},
+        erase=[(22.85, 27.3, 23.55, 28.7), (24.45, 37.3, 25.15, 38.7)],
+        # as in reality: grass in the park round the palace, Shiba Park at the tower, along the Sumida, Ueno Park in the north and on the reclaimed land in the east; paving at temple,
+        # parliament, Skytree and the high-rises, else sand
+        ground=dict(sand=True, banks=2, slabs="pyongyang", grass=[(19.5, 21.4, 5, 3.4), (9, 36, 6.4, 2.4), (34, 7, 3.4, 5), (17.4, 3.4, 4, 3), (44, 44.6, 4.4, 4), (4, 30.6, 4, 2.6), (28, 45, 4, 2.6)],
+            paving=[(28.6, 8.6, 3.8, 1.6), (31.4, 14, 3.4, 1.3), (13.4, 27, 4, 1.7), (43.4, 15.2, 3.6, 1.2), (42.6, 40.2, 4.8, 2.2, 3), (18.4, 12, 4.6, 2.6, 3), (29.4, 26, 3.4, 1.6)]),
+        bridges=[(2, 36.9, 17, 6.6), (4, 36.1, 28, 6)],
+        props=[("common/shops", 3, 4, 18.8, 40.3, 2.8, -4), ("common/shops", 3, 1, 28.2, 15.7, 2.4, 4), ("common/shops", 3, 3, 42.7, 41.8, 2.5, 4), ("common/shops", 3, 2, 7, 15.7, 2.3, -3), ("common/shops", 3, 5, 14.4, 19.4, 2, 5),
+            ("common/wrecks", 5, 0, 22.3, 20.2, 1.2, 9), ("common/wrecks", 5, 1, 25.9, 31.5, 1.2, -8), ("common/wrecks", 5, 2, 14.6, 15.8, 2.1, 6), ("common/wrecks", 5, 3, 48.9, 33.4, 1.8, 5), ("common/wrecks", 5, 4, 22.4, 12.2, 1.1, -7),
+            ("common/wrecks", 5, 5, 25.7, 14.4, 1, 8), ("common/wrecks", 5, 6, 31.2, 15.8, 1.4, -5), ("common/wrecks", 5, 7, 17.6, 42.6, 1.1, 7), ("common/wrecks", 5, 8, 48.9, 38.6, 1.7, 5), ("common/wrecks", 5, 9, 2.8, 16, 1.8, -5),
+            ("common/billboards", 3, 0, 48.9, 31.6, 1.8, 5), ("common/billboards", 3, 2, 22.2, 25.2, 1.1, 6), ("common/billboards", 3, 4, 49, 45.5, 1.9, -3)],
+        ships=[("common/ships", 3, 0, 31, 45.8, 4.2, .2), ("common/ships", 3, 1, 36.6, 45.6, 3.4, .2), ("common/ships", 3, 4, 28.4, 49, 1.9, .12), ("common/ships", 3, 5, 39.6, 48, 1.5, .03)]),
 }
 
 
@@ -42,11 +128,16 @@ class Own:
     """New tiles in the form of a level, for M.write_level()."""
     def __init__(s, ny, nx):
         s.name, s.l, s.box = "own", type("", (), {"d": bytearray(4)})(), {}
+        s.known = {}
         s.tiles = [np.zeros((ny, nx), int) for _ in range(2)]
 
     def add(s, k, y, x, pixels):
         if not pixels.any(): return
-        s.tiles[k][y, x] = len(s.l.d)
+        key = pixels.astype(np.uint8).tobytes()
+        if key in s.known:
+            s.tiles[k][y, x] = s.known[key]
+            return
+        s.known[key] = s.tiles[k][y, x] = len(s.l.d)
         s.l.d += bytes(4) + pixels.astype(np.uint8).tobytes()
 
     def rects(s, y, x): return s.box.get((y, x), [])
@@ -59,9 +150,10 @@ def lay(plan, p, levels, names, cells, taken):
         if taken[row:row + h, column:column + w].any(): return False
         for y, x in np.ndindex(h, w): cells[row + y, column + x] = names.index(source), a + y, b + x
         taken[row:row + h, column:column + w] = True
+        if source == A and (a, b) in AGED: old_houses.append((a, b, h, w, row, column))
         return True
 
-    open_road, stand = np.zeros(taken.shape, bool), []
+    open_road, stand, old_houses = np.zeros(taken.shape, bool), [], []
 
     def road(y, x, v, u):
         cells[y, x] = names.index(A), v, u
@@ -94,14 +186,21 @@ def lay(plan, p, levels, names, cells, taken):
         for dy, dx in sorted(np.ndindex(5, 5), key=lambda q: np.hypot(q[0] - 2, q[1] - 2)):
             if put(piece, round(y - piece[5]) + dy - 2, round(x - piece[6]) + dx - 2): return
         print("  left out: a building at %.1f, %.1f" % (x, y))
+    used = []
+    for _, x, y, dx, dy in plan["tower"] if p.get("towers") else ():
+        if any(np.hypot(x - a, y - b) < 3.4 for a, b in p["apart"]): continue      # the block, or a drawing of its own
+        piece = max(TOWERS, key=lambda q: min([99] + [np.hypot(x - a, y - b) for k, a, b in used if k == q[7]]))
+        near(piece, x, y + dy / 2)
+        used.append((piece[7], x, y))
     for i, (_, x, y, dx, dy) in enumerate(plan["house"]):
         beside = [k for _, k in sorted((np.hypot(x - a, y - b), k) for a, b, k in stand)[:3]]      # not the same as the next three
         k = next(k for k in (j % len(HOUSES) for j in range(i, i + len(HOUSES))) if HOUSES[k] not in [HOUSES[b] for b in beside])
         near(HOUSES[k], x, y + dy / 2)
         stand.append((x, y, k))
     for i, (x, y, dx, dy) in enumerate(plan["rubble"]): near(RUBBLE[i % len(RUBBLE)], x, y + dy)
-    for _, x, y, dx, dy in plan["blob"]: near(TREES, x, y + dy)
-    return open_road
+    for kind, x, y, dx, dy in plan["blob"]:
+        if kind == "forest" and (x, y) not in p.get("no_forest", ()): near(TREES, x, y + dy)
+    return open_road, old_houses
 
 
 def soft_noise(r, h, w, size):
@@ -127,19 +226,112 @@ def square(canvas, area, path, r):
     return x0, y0, w, h
 
 
-def erase(canvas, box, plain, r):
+def erase(canvas, box, plain, r, side=None):
     x0, y0, x1, y1 = [int(v * Z) for v in box]
     v, u = plain
     h, w, e = y1 - y0, x1 - x0, 40
     y, x = np.mgrid[:h, :w]
     d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) + (soft_noise(r, h, w, 60) - .5) * 50
+    if side:        # the road comes out of the sand in patches
+        d = (h - y if side == "bottom" else w - x) - .45 * (h if side == "bottom" else w)
+        d = np.minimum(d + (soft_noise(r, h, w, 170) - .5) * 420 + (soft_noise(r, h, w, 40) - .5) * 260 + (soft_noise(r, h, w, 9) - .5) * 60, np.minimum(np.minimum(x, w - 1 - x) if side == "bottom" else x, y if side == "bottom" else np.minimum(y, h - 1 - y)))
+        d, e = np.minimum(d, 3 * (h - 1 - y if side == "bottom" else w - 1 - x)), 9
     m = np.clip(d / e, 0, 1)[..., None]
     canvas[y0:y1, x0:x1] = np.clip(canvas[y0:y1, x0:x1] * (1 - m) + canvas[v:v + h, u:u + w] * m + .5, 0, 255)
 
 
-def main(name):
+def mend(canvas, x, y):
+    """The original drawing of a crossing has a piece of a broken ditch below it, which leads nowhere here: road and sand from a little further down go over it."""
+    x0, y0, x1, y1 = [int(v * Z) for v in (x + .04, y + .54, x + .95, y + 1.06)]
+    v, u = np.mgrid[:y1 - y0, :x1 - x0]
+    m = np.clip(np.minimum(np.minimum(u, x1 - x0 - 1 - u), np.minimum(v, y1 - y0 - 1 - v)) / (.05 * Z), 0, 1)[..., None]
+    down = int(.55 * Z)
+    canvas[y0:y1, x0:x1] = canvas[y0:y1, x0:x1] * (1 - m) + canvas[y0 + down:y1 + down, x0:x1] * m + .5
+    return [x0, y0, x1, y1]
+
+
+def ground_colours(base):
+    used = np.zeros(256, int)
+    for level in (M.Level(n) for n in (A, B, river.SOURCE)):
+        same = (level.palette == base.palette).all(1)
+        for t in np.unique(level.tiles[0]):
+            if t: used += np.bincount(np.frombuffer(level.l.d, np.uint8, 1024, int(t) + 4), minlength=256) * same
+    return used > 0
+
+
+def weathered(stored, i):
+    return ruins.fade(stored["p%d" % i].astype(np.float32), stored["med"], bool(stored["worn"])), stored["a%d" % i].astype(np.float32) / 255
+
+
+def aged(p, old_houses, busy, canvas, before, even, r):
+    """Takes the old houses out of the picture and returns the weathered ones as things; busy without them; which cells they had."""
+    there, found = np.zeros(busy.shape, bool), []
+    path = p.get("old") or {n: "houses/" + n for n in ("small", "towers", "rubble")}
+    sheets = {n: R.read_image(K.R + "art/design/scenery/%s.png" % q)[..., :3].astype(np.float32) for n, q in path.items()}
+    for a, b, h, w, row, column in old_houses:
+        there[row:row + h, column:column + w] = True
+        for y, x in np.ndindex(h, w):
+            v, u = even[r.integers(len(even))]
+            canvas[(row + y) * Z:(row + y + 1) * Z, (column + x) * Z:(column + x + 1) * Z] = before[v * Z:v * Z + Z, u * Z:u * Z + Z]
+        name, number, middle, foot, wide, lean = AGED[a, b]
+        foot = p.get("foot", {}).get((a, b), foot)
+        found.append((column + middle, row + foot, wide, lean, .1, *dusty(*cut_out(sheets[name], 3, number))))
+    return found, busy & ~there, there
+
+
+def dusty(q, a):
+    """The red rubble and bricks of the drawings under the dust of the map."""
+    grey = q.mean(-1, keepdims=True)
+    red = np.clip((q[..., :1] / (q[..., 1:2] + 1) - 1.25) * 3, 0, 1)
+    dust = grey * np.array([1.2, .97, .74], np.float32) * .86
+    return (q * (1 - red * .65) + dust * red * .65) * .93, a
+
+
+def cut_out(sheet, columns, number):
+    """One drawing of a sheet with two rows on green."""
+    h, w = sheet.shape[0] // 2, sheet.shape[1] // columns
+    # the drawings do not keep to equal fields: cut in the gaps between them, not through a bonnet that reaches into the next field
+    row = sheet[h * (number // columns):h * (number // columns + 1)]
+    full = np.concatenate([[False], (row[..., 1] - np.maximum(row[..., 0], row[..., 2]) < 40).sum(0) > 2, [False]])
+    edge = np.flatnonzero(full[1:] != full[:-1]).reshape(-1, 2)
+    mine = edge[((edge.sum(1) / 2) // w == number % columns) & (edge[:, 1] - edge[:, 0] > 8)]
+    q = row[:, mine[0, 0]:mine[-1, 1]].copy()
+    green = q[..., 1] - np.maximum(q[..., 0], q[..., 2])
+    a = 1 - np.clip((green - 12) / 50, 0, 1)
+    q[..., 1] = np.minimum(q[..., 1], np.maximum(q[..., 0], q[..., 2]) + 4)
+    a = a * river.whole(a)
+    rows, cols = np.flatnonzero((a > .5).sum(1) > 3), np.flatnonzero((a > .5).sum(0) > 3)
+    return q[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1], a[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
+
+
+def props(p, busy, water):
+    """Wrecked cars, signs and shops: (sheet, columns, number, x, y, width, lean) in MAPS, x and y are the middle of the foot. What has no room is left out."""
+    found, sheets = [], {}
+    for name, columns, number, x, y, wide, lean in p.get("props", ()):
+        path = K.R + "art/design/scenery/%s.png" % name
+        if not os.path.exists(path): continue
+        if name not in sheets: sheets[name] = R.read_image(path)[..., :3].astype(np.float32)
+        q, a = cut_out(sheets[name], columns, number)
+        foot = np.s_[int(y - .9):int(y + .1) + 1, int(x - wide * .42):int(x + wide * .42) + 1]
+        if busy[foot].mean() > .3 and wide > 2.2 or water and water.near[foot].any(): print("  no room for %s %d at %.1f, %.1f" % (name, number, x, y)); continue
+        if name.endswith("-side"): p.setdefault("deep", set()).add((x, y))
+        grey = q.mean(-1, keepdims=True)
+        found.append((x, y, wide, lean, .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
+    return found
+
+
+def ships(p, canvas):
+    """Wrecks in the sea, where nothing can go anyway."""
+    for name, columns, number, x, y, wide, low in sorted(p.get("ships", ()), key=lambda q: q[4]):
+        q, a = cut_out(R.read_image(K.R + "art/design/scenery/%s.png" % name)[..., :3].astype(np.float32), columns, number)
+        grey = q.mean(-1, keepdims=True)
+        ruins.sink(canvas, Z, (grey + (q - grey) * .7) * np.array([.93, .93, .8], np.float32), a, x, y, wide, low)
+
+
+def main(name, quick=False):
     p, r = MAPS[name], np.random.default_rng(MAPS[name]["seed"])
     plan = json.load(open(PLANS + p["plan"] + ".json"))
+    for k in ("road", "contested", "bunkers", "base", "own"): plan[k] = p.get(k, plan[k])
     names = [A, B]
     levels = [M.Level(n) for n in names]
     base = levels[0]
@@ -151,9 +343,15 @@ def main(name):
         tall = wide * stored["a%d" % i].shape[0] / stored["a%d" % i].shape[1]
         taken[max(int(y - tall), 0):int(y + .6), int(x - wide / 2):int(x + wide / 2) + 1] = True
     for _, a, b, dx, dy in plan["area"]: taken[int(b - dy / 2):int(b + dy / 2) + 1, int(a - dx / 2):int(a + dx / 2) + 1] = True
+    water = river.River(plan, p, H, W) if p.get("bridges") else None
+    if water: taken |= water.near
+    p["apart"] = [(x, y - 1) for x, y, wide, _, _ in stored["how"] if wide < 4.6] + [tuple(plan["block"])]
     reserved = taken.copy()
-    roads = lay(plan, p, levels, names, cells, taken)
+    roads, old_houses = lay(plan, p, levels, names, cells, taken)
+    busy = taken & ~reserved | roads
+    things = [(x, y, p.get("size", {}).get(i, wide), lean, depth, *weathered(stored, i)) for i, (x, y, wide, lean, depth) in enumerate(stored["how"]) if i not in p.get("without", ())] + ([] if quick else props(p, busy, water))
     M.fill(base, cells, r)
+    if quick: return layout(base, levels, plan, p, cells, taken, reserved, water, stored)
 
     # the HD picture of the cells, as the engine will put it together
     library, first, packs = [], {}, [M.read_refs(n) for n in names]
@@ -175,51 +373,103 @@ def main(name):
     # what is new
     windows = []
     even = [(y, x) for y, x in np.argwhere(~taken[:H - 1, :W - 1]) if not taken[y:y + 2, x:x + 2].any()]
+    houses, open_ground, housed = aged(p, old_houses, busy, canvas, before, even, r)
     for box in p["erase"]:
         y, x = even[r.integers(len(even))]
         erase(canvas, box, (y * Z, x * Z), r)
         windows.append([int(v * Z) for v in box])
-    for area in plan["area"]:
+    for x, y in p.get("mend", ()): windows.append(mend(canvas, x, y))
+    for box, side in p.get("ends", ()):
+        room = [(y, x) for y, x in even if y < H - 4 and x < W - 3 and not taken[y:y + 4, x:x + 3].any()]
+        y, x = room[r.integers(len(room))]
+        erase(canvas, box, (y * Z, x * Z), r, side)
+        windows.append([int(v * Z) for v in box])
+    for area in plan["area"] if not p.get("ground") else ():
         x, y, w, h = square(canvas, area, K.R + "art/design/scenery/%s/square.png" % p["plan"], r)
         windows.append([x, y, x + w, y + h])
+    if p.get("ground"):
+        bare = soils.lay(canvas, p["ground"], p["plan"], open_ground, water, river.region_of, r)
+        river.packs_of.clear()
+    if water: water.paint(canvas, r)
+    ships(p, canvas)
+    if not p.get("ground"): bare = None
     front, blocked = np.zeros(canvas.shape[:2], np.uint8), np.zeros((H, W), bool)
-    for i, (x, y, wide, lean, depth) in enumerate(stored["how"]):
-        picture, alpha = stored["p%d" % i].astype(np.float32), stored["a%d" % i].astype(np.float32) / 255
+    n_things = len(things)
+    json.dump([[float(q[0]), float(q[1]), float(q[2]), float(q[2] * q[6].shape[0] / q[6].shape[1])] for q in things + houses], open(U.OUT + name + "_things.json", "w"))      # for look.py
+    for i, (x, y, wide, lean, depth, picture, alpha) in sorted(enumerate(things + houses), key=lambda q: q[1][1]):
         tall = wide * alpha.shape[0] / alpha.shape[1]
         x0, x1 = max(int(x - wide / 2 - 2), 0), min(int(x + wide / 2 + 3), W)
         y0, y1 = max(int(y - tall - 1.5), 0), min(int(y + 2), H)
         G, laid = canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z].astype(np.float32), []
-        ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, laid=laid)
+        ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, (2, -2, 1, -1, 2) if i >= n_things else (9, -11, 12, -8, 10), laid=laid)
         canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z] = np.clip(G + .5, 0, 255)
-        windows.append([x0 * Z, y0 * Z, x1 * Z, y1 * Z])
+        if i < n_things: windows.append([x0 * Z, y0 * Z, x1 * Z, y1 * Z])
         for a, b, al, line in laid:
             h, w = al.shape
             rows = np.arange(a, a + h)[:, None]
             stands = ((al > .5) & (rows > line - .7 * Z)).any(0)                    # columns in which the piece reaches the ground
             part = front[y0 * Z + a:y0 * Z + a + h, x0 * Z + b:x0 * Z + b + w]
-            np.maximum(part, np.where(rows < line - .6 * Z, al * 255, 0).astype(np.uint8), out=part)     # lower down it stays behind units
+            behind, solid_part = rows < line - .6 * Z, stands & (rows > line - 1.25 * Z) & (rows < line + .1 * Z)
+            if (x, y) in p.get("deep", ()):          # a wall that runs away from the viewer stands on the ground along its whole length
+                low = int(.7 * Z)
+                solid_part = (al > .5) & (np.pad(al, ((low, 0), (0, 0)))[:h] > .5)
+                behind = ~solid_part & behind
+            np.maximum(part, np.where(behind, al * 255, 0).astype(np.uint8), out=part)     # lower down it stays behind units
+            if i >= n_things: continue         # what is passable there stays as it was
             ground = np.zeros((y1 * Z - y0 * Z, x1 * Z - x0 * Z), np.float32)
-            ground[a:a + h, b:b + w] = stands & (rows > line - 1.25 * Z) & (rows < line + .1 * Z)
+            ground[a:a + h, b:b + w] = solid_part
             share = ground.reshape(y1 - y0, Z, x1 - x0, Z).mean((1, 3))
             blocked[y0:y1, x0:x1] |= share > .3
         print("ruin %d done" % i, flush=True)
 
     changed = (np.abs(canvas.astype(np.int16) - before).max(-1) > 1).reshape(2 * H, HT, 2 * W, HT).any((1, 3))
+    # tiles with nothing but smoother sand keep their original tile for the game without HD files
+    redrawn = changed & (np.abs(canvas.astype(np.int16) - bare).max(-1) > 1).reshape(2 * H, HT, 2 * W, HT).any((1, 3)) if bare is not None else changed
+    del bare
+    # new ground around a house: what hides units there still does
+    for y, x in np.argwhere(changed):
+        n, v, u = cells[y // 2, x // 2]
+        _, _, there, d, at = packs[n]
+        k = int(there[2 * v + y % 2, 2 * u + x % 2])
+        if not k or housed[y // 2, x // 2]: continue
+        a = np.frombuffer(d, np.uint8, 8192, at + (k - 1) * 8192).reshape(32, 32, 4, 2)
+        a = np.stack([a & 15, a >> 4], -1).reshape(32, 32, 4, 4).transpose(0, 2, 1, 3).reshape(HT, HT) * 17
+        np.maximum(front[y * HT:y * HT + HT, x * HT:x * HT + HT], a, out=front[y * HT:y * HT + HT, x * HT:x * HT + HT])
     del before
+    # the river has no windows of its own: runs of new tiles that are in no window yet
+    left = changed.copy()
+    for x0, y0, x1, y1 in windows: left[max(y0 // HT, 0):-(-y1 // HT), max(x0 // HT, 0):-(-x1 // HT)] = False
+    tight = []
+    # whole tiles of one ground are the same: only the first is stored
+    same, seen = {}, {}
+    for y, x in np.argwhere(changed):
+        key = canvas[y * HT:y * HT + HT, x * HT:x * HT + HT].tobytes()
+        if key in seen: same[y, x] = seen[key]; left[y, x] = False
+        else: seen[key] = y, x
+    print("%d different new tiles, %d repeated" % (len(seen), len(same)))
+    del seen
+    for y in range(0, 2 * H, 4):
+        row = np.flatnonzero(left[y:y + 4].any(0))
+        for run in np.split(row, np.flatnonzero(np.diff(row) > 3) + 1) if len(row) else (): tight.append((y, run[0], min(y + 4, 2 * H), run[-1] + 1))
+    wet = water.wet if water else np.zeros((H, W), bool)
     # the level: new tiles in the palette
     own = Own(2 * H, 2 * W)
     n_own = len(levels)
-    pal = base.palette[1:240]
+    pal = base.palette[1:240].astype(np.float32)
+    # only colours that the ground of the original maps uses: the others belong to units and team colours, and the game changes them
+    pal[~ground_colours(base)[1:240]] = 9999
+    warm = np.where((pal[:, 2] > pal[:, 0] + 8)[:, None], 9999, pal)         # no blue in dark grass or shadows either
     small = canvas.reshape(2 * H * 32, 4, 2 * W * 32, 4, 3).mean((1, 3), dtype=np.float32)
     over = front.reshape(2 * H * 32, 4, 2 * W * 32, 4).mean((1, 3), dtype=np.float32) > 128
     new = np.zeros((H, W), bool)
-    for y, x in np.ndindex(H, W): new[y, x] = changed[2 * y:2 * y + 2, 2 * x:2 * x + 2].any() or blocked[y, x] or roads[y, x] and levels[cells[y, x, 0]].blocked[cells[y, x, 1], cells[y, x, 2]]
+    for y, x in np.ndindex(H, W): new[y, x] = redrawn[2 * y:2 * y + 2, 2 * x:2 * x + 2].any() or blocked[y, x] or wet[y, x] or roads[y, x] and levels[cells[y, x, 0]].blocked[cells[y, x, 1], cells[y, x, 2]]
     for y, x in np.ndindex(2 * H, 2 * W):
         if not new[y // 2, x // 2]: continue
         n, v, u = cells[y // 2, x // 2]
         q = np.s_[y * 32:y * 32 + 32, x * 32:x * 32 + 32]
-        if changed[y, x]:
-            t = 1 + ((small[q].reshape(-1, 1, 3) - pal) ** 2).sum(-1).argmin(1).reshape(32, 32)
+        if redrawn[y, x]:
+            s = small[q].reshape(-1, 3)
+            t = 1 + np.where(s[:, 2] > s[:, 0] + 6, ((s[:, None] - pal) ** 2).sum(-1).argmin(1), ((s[:, None] - warm) ** 2).sum(-1).argmin(1)).reshape(32, 32)
             own.add(0, y, x, t)
             own.add(1, y, x, np.where(over[q], t, 0))
         else:
@@ -228,19 +478,17 @@ def main(name):
                 if t: own.add(k, y, x, np.frombuffer(levels[n].l.d, np.uint8, 1024, t + 4).reshape(32, 32))
     for y, x in np.argwhere(new):
         n, v, u = cells[y, x]
-        own.box[y, x] = [(6, 0, 0, -2147483648, 16384, 16384)] if blocked[y, x] else [] if roads[y, x] else levels[n].rects(v, u)
+        own.box[y, x] = [(6, 0, 0, -2147483648, 16384, 16384)] if blocked[y, x] else [(7, 0, 0, -2147483648, 16384, 16384)] if wet[y, x] else [] if roads[y, x] or water and water.near[y, x] else levels[n].rects(v, u)
     hides = (front > 128).reshape(H, Z, W, Z).mean((1, 3)) > .15
     free = ~(taken & ~reserved) & ~blocked & ~hides
+    if water: free &= ~water.shore
     for _, a, b, dx, dy in plan["area"]: free[int(b - dy / 2) - 1:int(b + dy / 2) + 2, int(a - dx / 2) - 1:int(a + dx / 2) + 2] &= True
     old = cells.copy()
     for y, x in np.argwhere(new): cells[y, x] = n_own, y, x
-    # an oil well of the plan can lie in a corner that is hidden now: arrange() moves it to the nearest free ground
-    spots = lambda *keys: [(a * C, b * C) for k in keys for a, b in plan[k]]
-    solid = blocked | np.array([[bool(own.rects(y, x)) if new[y, x] else levels[old[y, x, 0]].blocked[old[y, x, 1], old[y, x, 2]] for x in range(W)] for y in range(H)])
-    g, wells = rules(), spots("own", "contested")
-    for turn in range(2):       # the second time with the oil of each base at the right distance from where everything stands now
-        moved, starts = M.arrange(base, free, spots("base"), wells, spots("bunkers"), p["row"], 400)
-        if turn == 0: wells = nearby(g["ways"], base, free, solid, moved, starts) + spots("contested")
+    solid = blocked | wet | np.array([[bool(own.rects(y, x)) if new[y, x] else levels[old[y, x, 0]].blocked[old[y, x, 1], old[y, x, 2]] for x in range(W)] for y in range(H)])
+    for x, y in p.get("free", ()): free[y, x] = not solid[y, x]
+    np.savez_compressed(PLANS + p["plan"] + "_free.npz", free=free, solid=solid)
+    moved, starts = place(base, plan, p, free, solid)
     M.write_level(base, levels + [own], cells, moved, K.R + "bin/LEVELS/640/%s.LVL" % name.upper())
     reserves(name)
     level = M.Level(name)
@@ -250,12 +498,13 @@ def main(name):
 
     # the pack
     pictures = []
-    for x0, y0, x1, y1 in windows:
-        a, b, c, d = max(y0 // HT - 1, 0), max(x0 // HT - 1, 0), min(-(-y1 // HT) + 1, 2 * H), min(-(-x1 // HT) + 1, 2 * W)
+    boxes = [(max(y0 // HT - 1, 0), max(x0 // HT - 1, 0), min(-(-y1 // HT) + 1, 2 * H), min(-(-x1 // HT) + 1, 2 * W)) for x0, y0, x1, y1 in windows]
+    for a, b, c, d in boxes + tight:
         k = len(pictures)
         for y, x in np.argwhere(changed[a:c, b:d]) + (a, b):
             if refs[y, x, 0]: refs[y, x] = 0, k, y - a, x - b
         pictures.append((a, b, c - a, d - b, R.encode_blocks(canvas[a * HT:c * HT, b * HT:d * HT].astype(np.float32)).reshape((c - a) * 32, -1, U.B)))
+    for (y, x), (v, u) in same.items(): refs[y, x] = refs[v, u]
     assert (refs[changed][:, 0] == 0).all()
     for y, x in np.ndindex(2 * H, 2 * W):
         if changed[y, x]:
@@ -289,6 +538,75 @@ def main(name):
     R.write_image(U.OUT + name + "_original.png", level.rgb[::2, ::2])
 
 
+def layout(base, levels, plan, p, cells, taken, reserved, water, stored):
+    """Where everything stands, in seconds and without the pictures: the ruins count as boxes. Writes <plan>_layout.png."""
+    H, W = base.h, base.w
+    blocked, hides = np.zeros((H, W), bool), np.zeros((H, W), bool)
+    for i, (x, y, wide, _, _) in enumerate(stored["how"]):
+        tall = wide * stored["a%d" % i].shape[0] / stored["a%d" % i].shape[1]
+        a, b = max(int(x - wide * .42), 0), int(np.ceil(x + wide * .42))
+        blocked[int(y - 1.2):int(y), a:b] = True
+        hides[max(int(y - tall), 0):int(y - 1.2), a:b] = True
+    wet = water.wet if water else np.zeros((H, W), bool)
+    roads = water.near & ~water.wet if water else wet
+    free = ~(taken & ~reserved) & ~blocked & ~hides
+    if water: free &= ~water.shore
+    solid = blocked | wet | np.array([[bool(levels[n].blocked[v, u]) for n, v, u in row] for row in cells]) & ~roads
+    for x, y in p.get("free", ()): free[y, x] = not solid[y, x]
+    known = PLANS + p["plan"] + "_free.npz"
+    if os.path.exists(known): free, solid = (np.load(known)[k] for k in ("free", "solid"))       # measured by the last whole run
+    show = np.full((H * 24, W * 24, 3), (150, 95, 50), np.float32)
+    def fill(m, colour):
+        for y, x in np.argwhere(m): show[y * 24 + 1:y * 24 + 23, x * 24 + 1:x * 24 + 23] = colour
+    fill(~free, (100, 70, 45)); fill(hides, (90, 60, 90)); fill(solid, (40, 30, 25)); fill(wet, (60, 90, 130))
+    try: moved, starts = place(base, plan, p, free, solid)
+    except SystemExit as e: print(e); moved = [(None, a * C, b * C) for a, b in plan["base"]]
+    kinds = {q[3]: q[0] for q in base.places()}
+    for q, x, y in moved:
+        kind = kinds.get(q, M.START)
+        if kind == M.UNIT: continue
+        colour = {M.START: (255, 255, 255), M.OIL: (0, 0, 0), M.BUNKER: (0, 200, 255)}.get(kind, (255, 0, 200))
+        show[int(y * 24 / C) - 7:int(y * 24 / C) + 7, int(x * 24 / C) - 7:int(x * 24 / C) + 7] = colour
+    R.write_image(PLANS + p["plan"] + "_layout.png", show)
+    if moved[0][0] is None: return
+    # free cells about equally far from both sides: places for the oil between them
+    way = [rules()["ways"](solid, x / C, y / C) for q, x, y in moved if kinds[q] == M.START]
+    a, b = [np.min([w for w, s in zip(way, rules()["SIDE"]) if s == k], 0) for k in (0, 1)]
+    print("in the middle:", " ".join("%d,%d:%d/%d" % (x, y, a[y, x], b[y, x]) for y, x in np.argwhere(free & (abs(a - b) <= 4) & (np.minimum(a, b) > 9))))
+    at = lambda kind: [(x / C, y / C) for q, x, y in moved if kinds[q] == kind]
+    g = rules()
+    report(solid, at(M.START), at(M.OIL), at(M.BUNKER), g)
+    far, side = np.array(g["measure"].oil), np.array(g["SIDE"])
+    for i in range(6): print("  base %d:" % (i + 1), " ".join("%.0f,%.0f:%.0f" % (*at(M.OIL)[k], far[i, k]) for k in np.argsort(far[i])[:9]))
+    for (x, y), a, b in zip(at(M.OIL), far[side == 0].min(0), far[side == 1].min(0)):
+        if abs(a - b) < 9 and min(a, b) > 8: print("  oil at %.1f, %.1f: %d and %d steps from the sides" % (x, y, a, b))
+
+
+def place(base, plan, p, free, solid):
+    """An oil well of the plan can lie in a corner that is hidden now: arrange() moves it to the nearest free ground.
+    Places of an approved map stay as they are: keep names the file with them."""
+    if p.get("keep"):
+        kept = json.load(open(K.R + p["keep"]))
+        assert [q[0] for q in kept] == [q[3] for q in base.places()], "the places belong to another level"
+        bad = ["%.1f, %.1f" % (x / C, y / C) for (_, x, y), q in zip(kept, base.places()) if (x, y) != (q[1], q[2]) and solid[int(y // C), int(x // C)]]      # what never moved is no base, oil or bunker
+        if bad: raise SystemExit("something new stands on a place of a base, oil or bunker at " + "; ".join(bad))
+        return kept, None
+    spots = lambda *keys: [(a * C, b * C) for k in keys for a, b in plan[k]]
+    g, wells = rules(), spots("own", "contested")
+    common = np.zeros(free.shape, bool)
+    for a, b, rx, ry in plan.get("island", ()):
+        y, x = np.mgrid[:free.shape[0], :free.shape[1]] + .5
+        common |= ((x - a) / (rx + 1)) ** 2 + ((y - b) / (ry + 1)) ** 2 < 1
+    for turn in range(2):       # the second time with the oil of each base at the right distance from where everything stands now
+        moved, starts = M.arrange(base, free, spots("base"), wells, spots("bunkers"), p["row"], 400, p.get("tight", False), common)
+        if p.get("wells") == "plan": break         # the oil stays where the approved draft has it
+        if turn == 0: wells = nearby(g["ways"], base, free & ~common, solid, moved, starts) + spots("contested")
+        for (a, b), (c, d) in p.get("swap", ()) if turn == 0 else ():
+            i = min(range(len(wells)), key=lambda i: np.hypot(wells[i][0] / C - a, wells[i][1] / C - b))
+            wells[i] = c * C, d * C
+    return moved, starts
+
+
 def nearby(ways, base, free, solid, moved, starts):
     """Three deposits for every base: steps to it as in the plans, clear of its buildings, nearer to it than to any other base."""
     kinds = {q[3]: q[0] for q in base.places()}
@@ -317,12 +635,17 @@ def check(level):
     """The limits of plan.py, measured on the finished level."""
     g = rules()
     at = lambda kind: [(q[1] / C, q[2] / C) for q in level.places() if q[0] == kind]
-    m = g["measure"](level.blocked, at(M.START), at(M.OIL), at(M.BUNKER))
+    report(level.blocked, at(M.START), at(M.OIL), at(M.BUNKER), g)
+    for w in check_reserves(level, g): print("  " + w)
+
+
+def report(blocked, starts, oil, bunkers, g):
+    m = g["measure"](blocked, starts, oil, bunkers)
     print("  ".join("%s %s" % (k, " ".join("%.0f" % v for v in m[k])) for k in m))
     for what, low, high in g["LIMITS"]:
         for i, v in enumerate(m[what]):
             if not low <= v <= high: print("  base %d: %s %.0f is outside of %d to %d" % (i + 1, what, v, low, high))
-    for w in g["alone"](g["measure"].between) + g["uneven"](g["measure"].oil) + g["draws"](g["measure"].between, g["measure"].oil) + check_reserves(level, g): print("  " + w)
+    for w in g["alone"](g["measure"].between) + g["uneven"](g["measure"].oil) + g["draws"](g["measure"].between, g["measure"].oil): print("  " + w)
 
 
 HOME, FOUGHT, RICH = 50000, 100000, 200000      # what a deposit holds, by whose it is
@@ -338,9 +661,13 @@ def reserves(name):
     ruled = np.array([min(np.hypot(q[1] - r[1], q[2] - r[2]) for r in rigs) < 40 for q in wells])
     fought = (lead <= 7) & (np.minimum(a, b) > 9) & ~ruled
     middle = [np.hypot(q[1] / C - level.w / 2, q[2] / C - level.h / 2) for q in wells]
-    order = sorted(np.nonzero(fought)[0], key=lambda i: (lead[i], middle[i])); rich, rest = [i for i in order[:1] if lead[i] <= 5], order[1:]
+    centre = MAPS[name].get("rich")       # the place of the richest, if the map has a middle of its own
+    order = sorted(np.nonzero(fought)[0], key=lambda i: (np.hypot(wells[i][1] / C - centre[0], wells[i][2] / C - centre[1]) if centre else 0, lead[i], middle[i])); rich, rest = [i for i in order[:1] if lead[i] <= 5], order[1:]
     # as many rich ones for either side: the one with fewer decides
-    one, two = [i for i in rest if a[i] <= b[i]], [i for i in rest if a[i] > b[i]]; n = min(len(one), len(two))
+    one, two = [i for i in rest if a[i] < b[i]], [i for i in rest if a[i] > b[i]]
+    for i in rest:
+        if a[i] == b[i]: min(one, two, key=len).append(i)
+    n = min(len(one), len(two))
     amount = np.full(len(wells), HOME); amount[one[:n] + two[:n]] = FOUGHT; amount[rich] = RICH
     data = bytearray(open(path, "rb").read())
     for q, v in zip(wells, amount): struct.pack_into("<I", data, 8 + q[3] + 60, int(v) // 500)
@@ -363,4 +690,4 @@ def check_reserves(level, g):
 
 if __name__ == "__main__":
     if sys.argv[2:] == ["oil"]: reserves(sys.argv[1]); check(M.Level(sys.argv[1]))      # only the reserves of a finished map
-    else: main(sys.argv[1])
+    else: main(sys.argv[1], sys.argv[2:] == ["layout"])

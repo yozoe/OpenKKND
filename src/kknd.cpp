@@ -5615,6 +5615,12 @@ bool LVL_SysInit()
 	return false;
 }
 
+// The index of a Kaos Mode map in levels[]. The 18 places after the campaign are full; more maps stand at the end, so that saved games keep their level.
+int kaos_level(int map)
+{
+	return map < 18 ? LEVEL_MUTE_15 + 1 + map : LEVEL_MUTE_25 + 1 + map - 18;
+}
+
 // False for a level that is not installed, such as the map of art/prototype/make_map.py, and for a wrong number.
 bool level_file_exists(int level)
 {
@@ -11755,7 +11761,7 @@ void script_441F10(Script *a1)
 			single_player_game = 0;
 			_47C6DC_dont_execute_unit_handlers = 1;
 			netz_42E7F0();
-			current_level_idx = (LEVEL_ID)(SBYTE3(_46E420_starting_cash_idx) + 30);
+			current_level_idx = (LEVEL_ID)kaos_level(SBYTE3(_46E420_starting_cash_idx));
 			game_state = GAME_STATE::Mission;
 			if (_47C6E0_task)
 				script_deinit(_47C6E0_task);

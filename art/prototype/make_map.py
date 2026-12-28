@@ -19,6 +19,7 @@ ALIKE = .3  # obstacles a new map may have in common with another one
 GROUND = {"canyon": ((152, 101, 43), 42, 66), "meadow": ((76, 80, 11), 60, 60), "ruins": ((117, 72, 36), 60, 80)}
 INTERFACE = {7, 8, 39, 72, 75, 77, 78, 80, 81, 84}
 START, OIL, BUNKER, UNIT = 0, 123, 89, 1       # kinds of places
+TOWERS = {109, 110, 140, 142}                  # one cell each
 RIGS = {96, 129}                               # drill rigs of both sides, each has to stand on oil of its own
 
 # landscape: a cell of the object, so that component() finds the rest of it, and the row and column where its upper left corner goes
@@ -209,21 +210,25 @@ def write_hd(name, levels, cells, h, w):
     print(path, os.path.getsize(path) // 1024, "KB, uses", *names)
 
 
-def arrange(base, free, bases, oil, bunkers, row, reach=9999):
-    """New positions: every base as a whole, single items moved to the nearest free ground. reach: how far from the start the items of a base may be."""
+def arrange(base, free, bases, oil, bunkers, row, reach=9999, tight=False, common=None):
+    """New positions: every base as a whole, single items moved to the nearest free ground. reach: how far from the start the items of a base may be.
+    tight: rather put them a little closer together than far away. common: cells where nothing of a base may stand, only the last five deposits, those between the sides."""
     places = [p for p in base.places() if p[0] not in INTERFACE]
     starts = [p for p in places if p[0] == START]
     near = lambda p: min(range(6), key=lambda i: np.hypot(p[1] - starts[i][1], p[2] - starts[i][2]))
     done, result, W, H = [], [], base.w * C, base.h * C
+    everywhere = free
+    if common is not None: free = free & ~common
 
     def settle(x, y, gap, clear):
         """The nearest point with free cells around it and enough distance to what is there."""
-        for radius in range(0, 1600, 16):
+        for share, radius in [(share, radius) for share in (1, .85, .72) for radius in range(0, 320, 16)] * bool(tight) + [(1, radius) for radius in range(0, 1600, 16)]:
             for angle in np.arange(0, 2 * np.pi, 2 * np.pi / max(1, radius // 12)):
                 px, py = x + radius * np.cos(angle), y + radius * np.sin(angle)
                 if not (clear + 16 < px < W - clear - 16 and clear + 16 < py < H - clear - 16): continue
-                if not free[int(py - clear) // C:int(py + clear) // C + 1, int(px - clear) // C:int(px + clear) // C + 1].all(): continue
-                if all(np.hypot(px - a, py - b) >= (gap + g) / 2 for a, b, g in done):
+                c = clear * share if tight else clear
+                if not free[int(py - c) // C:int(py + c) // C + 1, int(px - c) // C:int(px + c) // C + 1].all(): continue
+                if all(np.hypot(px - a, py - b) >= (gap + g) / 2 * share for a, b, g in done):
                     done.append((px, py, gap))
                     return px, py
         raise SystemExit("no room for a place at %d, %d" % (x, y))
@@ -241,7 +246,7 @@ def arrange(base, free, bases, oil, bunkers, row, reach=9999):
     for p in sorted((p for p in places if p[0] not in (START, UNIT, OIL, BUNKER)), key=lambda p: (reach < 9999 and p[0] not in RIGS, np.hypot(p[1] - starts[near(p)][1], p[2] - starts[near(p)][2]))):
         i = near(p)
         part = min(.85, reach / max(1, np.hypot(p[1] - starts[i][1], p[2] - starts[i][2])))
-        add(p, *settle(new[i][0] + (p[1] - starts[i][1]) * part, new[i][1] + (p[2] - starts[i][2]) * part, 190 if p[0] != 90 else 60, 70))
+        add(p, *settle(new[i][0] + (p[1] - starts[i][1]) * part, new[i][1] + (p[2] - starts[i][2]) * part, *((120, 40) if tight and p[0] in TOWERS else (190 if p[0] != 90 else 60, 70))))
     # the oil under a rig moves with it; without oil the game crashes on Windows
     at = {q: (x, y) for q, x, y in result}
     rigs, under = [p for p in places if p[0] in RIGS], []
@@ -257,11 +262,16 @@ def arrange(base, free, bases, oil, bunkers, row, reach=9999):
     for kind, spots in lists.items():
         here = [p for p in places if p[0] == kind and p not in under]
         assert len(here) == len(spots), "%d places of kind %d" % (len(here), kind)
-        for p, spot in zip(here, spots): add(p, *settle(*spot, 150, 40))
+        for n, (p, spot) in enumerate(zip(here, spots)):
+            if kind == OIL and n == len(here) - 5: free = everywhere
+            add(p, *settle(*spot, 150, 40))
     group = [p for p in places if p[0] == UNIT and np.hypot(p[1] - starts[near(p)][1], p[2] - starts[near(p)][2]) >= 12]
     if group:
         x0, y0 = min(p[1] for p in group), min(p[2] for p in group)
         shape = [(p[1] - x0, p[2] - y0) for p in group]
+        if tight:           # in two rows, half as long, or in more with the length given
+            long = 500 if tight is True else tight
+            shape = [(a % long, b - a // long * 9) for a, b in shape]
         def fits(x, y):
             return all(16 < x + a < W - 16 and 16 < y + b < H - 16 and free[int(y + b) // C, int(x + a) // C]
                        and all(np.hypot(x + a - c, y + b - d) > gap / 2 - 20 for c, d, gap in done) for a, b in shape)

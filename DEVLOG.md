@@ -12,7 +12,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and three new ones, Oil Basin, Hunter Valley and Fallen Capital; Survivors levels 1 to 7 |
+| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; Survivors levels 1 to 7 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
 | Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
 
@@ -68,7 +68,7 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Checked in the browser (`map18`, `fallencapital`, `gate`, `computer18`, `maplist`, `fallencapitaloriginal`): whole map without seams, ruins cover units behind them, a soldier walks around the gate,
   every rig on oil, other sides act, 63 fps, back to the main menu, the original look without `HD/`. All bases are within the limits of `plan.py`. Not checked: a whole game, the
   Evolved. Windows: pending, last map of the list, play some minutes, walk behind Tiananmen, go back to the main menu; repeat without `HD/`.
-- All drafts of the first countries are approved (Beijing, playable; Tokyo, Moscow, Pyongyang). Next: make those three playable. New York was dropped, the original's Statue of Liberty stands for the USA; its drawings stay as
+- All drafts of the first countries are approved (Beijing, playable; Tokyo, Moscow, Pyongyang). All but Moscow are playable now; Moscow has to be corrected to the standard first. After Pyongyang the user wants a carefully designed draft of Dubai (2026-12-27): Burj Khalifa broken into pieces, the skeleton of the Burj Al Arab, half buried in the desert; no landmark of it is in the original. New York was dropped, the original's Statue of Liberty stands for the USA; its drawings stay as
   an archive. Moscow's ruins are painted but not reviewed, Pyongyang's main ruin is missing and its other ruins were painted before the rule against bent shapes.
 - The sides stand together since the second version: in Kaos Mode the same faction is the same side, and the two southern bases were each alone among enemies (nearest ally 54 steps,
   nearest enemy 20). They changed places: Survivors in the west, Evolved in the east, nearest ally 20 steps, nearest enemy 38. `plan.py` checks this and the oil for every map (`alone()`,
@@ -81,17 +81,86 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Moscow (draft approved by the user on 2026-12-27, not a playable map yet): Saint Basil's 15 cells wide, Spasskaya tower, GUM and the high-rise from `landmarks-3.png`, the Bolshoi and four different
   pieces of the Kremlin wall from `landmarks-4.png` (the user refused one piece repeated five times).
   All checks of `plan.py` pass, nothing is hidden behind buildings.
-- Tokyo (draft approved by the user on 2026-12-27, not a playable map yet; `levels[]` needs room first): same rules, the third Evolved base moved to the river west of the southern bridge, the contested oil moved to the middle between the sides.
+- Tokyo (first draft, 2026-12-27; replaced by the second one, see "Tokyo Bay"): same rules, the third Evolved base moved to the river west of the southern bridge, the contested oil moved to the middle between the sides.
 
 ### Oil deposits by what is left, debug panel
 
 - Four looks of a deposit, animated: rich, normal, nearly empty, dry; see "Oil deposits" in `art/README.md`. The original hides an empty deposit, with HD art a dry stain stays.
 - Fallen Capital had one deposit of 500000 beside an Evolved base, left over from the base file. Now 200000 for one in the middle, 100000 for two on either side of it, 50000 for the rest.
   Computer players take oil without using it up in single player games, as in the original.
-- Debug panel of the browser build: `http://localhost:8765/?debug`, see `mac/README.md`.
+- Debug page of the browser build, apart from the game and with saved games of its own: `http://localhost:8765/debug/`, see `mac/README.md`.
 - Checked in the browser: all four states free and beside rigs of both sides, 62 fps, tankers of both sides, the original look without `HD/`, both maps of the panel test. Not checked: a deposit that
   runs dry by pumping alone, saving and loading with one. Windows: pending. Start Fallen Capital, look at the deposits in the middle and beside a rig, play until one
   is empty: it has to become a dry stain. Repeat without `HD/`: the original puddle, which disappears.
+
+### Taedong River, a fourth new map
+
+- "Taedong River" (平壤大同江), `MLTI_19.LVL`, the last entry of the level table (68), so that saved games keep their level. River with five bridges, May Day Stadium on its island with the
+  richest deposit, Ryugyong Hotel, Arch of Triumph, Grand People's Study House, Juche Tower. First map with several kinds of ground (sand, dry olive grass, paving; a version with bright meadow did not fit the original), weathered ruins, cars, billboards and shops.
+- Fallen Capital was polished to the same standard: broken grey paving, dry grass, modern wrecks, billboard, petrol station and underground entrance beside the roads. The wooden halls have half collapsed, each roof
+  damaged in its own way. Ordinary houses of both maps are new weathered drawings, modern ones in Beijing, old ones and rotten wooden huts in Pyongyang. A ruined wall with gaps runs round the palace, its proportions measured on Google Maps
+  (1 : 1.24, foreshortened); the corner tower became smaller and moved to its northeast corner. In reality Tiananmen is nearer to the wall. The test `palace` walks through the gap in the south.
+  Bases, oil and bunkers did not move. Both maps are the
+  model for later ones; the drawings for Tokyo and Moscow are older and have to be corrected first.
+- Windows: pending for both maps. Start each in Kaos Mode with and without `HD/`, drive round the new wrecks, over the bridges (Taedong River) and past Tiananmen; units must not get stuck and nothing may flicker.
+- Checked in the browser (`taedong`, `taedongoriginal`, `map19`, `bridge19`, `computer19`, `maplist`): the whole map, 62.5 fps, every rig on oil, a soldier walks over a bridge to the island, other sides
+  move and build, back to the main menu, playable without `HD/`. Not checked: a whole game, vehicles on the bridges, playing it as the Evolved.
+- Compared with satellite pictures (2026-12-27): landmarks lie on the right bank and in the right direction. Different in reality: the Potong river separates the hotel from the city; Rungra is a
+  long narrow island, the stadium at its northern end; the river comes from the east; most main roads are slanted. The approved layout stays.
+- Proofread against satellite pictures (2026-12-28, one cell is about 160 m): stadium, arch, Study House and Juche Tower are within about 1.5 cells of their real places, the hotel is about 2 cells too
+  far south. The line from the Study House over the river to the tower has the real slope, and the river has about the real width. Corrected: stadium larger (7.9 cells), arch smaller (5.2), the squares of the
+  Study House and of the tower reach the river. The Okryu Bridge north of the Study House was added with a road on both sides
+  (about 1.6 cells too far north, because a bunker stands in the way); the block of flats moved one cell north for it. The ways between the bases changed by one cell at most. Test: `okryu19`.
+  Different from reality, kept as approved: the bridge at the upper edge does not exist.
+- Both maps (Fallen Capital and Taedong River) were approved by the user on 2026-12-28 and are the standard for the next ones.
+- "Dubai Coast" (迪拜海岸), `MLTI_20.LVL`, entry 69 of the level table. The user approved the draft `art/design/maps/landmarks/dubai-troops.jpg` with the Dubai Frame on 2026-12-28. Plan `dubai` in `plan.py`, drawings in `art/design/scenery/dubai/`. Measured on Google Maps:
+  directions between Burj Khalifa, Burj Al Arab, Dubai Frame and Museum of the Future are off by at most 20 degrees; museum and frame lie farther from the tower than in reality, because the ruins are
+  far larger than true to scale. The hotel stands on its island with a causeway.
+  The sea was narrowed to 16% of the map at the wish of the user (`dubai-troops-v1.jpg` is the wide one).
+  On the island lie a helicopter, a pool, a car and palms (`dubai/island.png`) and one tech bunker; its counterpart for the other side is in the southeast corner (`prize` of the plan).
+  Shipwrecks in the sea: `common/ships.png`. Left out: Dubai Canal, The Palm (17 km from the frame).
+  The coast is a beach (`beach=True`), the rocks of rivers did not fit there. The oil stays where the draft has it (`wells="plan"`).
+  Tests: `dubai`, `dubaioriginal`, `causeway`, `map20`, `computer20`.
+- "Tokyo Bay" (东京湾), `MLTI_21.LVL`, entry 70 of the level table, from the second draft (2026-12-28, `tokyo-troops.jpg`, the first one is `tokyo-troops-v1.jpg`): weathered drawings, ordinary houses of today, bridges of `common/bridges.png`, shipwrecks. Compared with Google Maps:
+  the Rainbow Bridge lay east-southeast of Tokyo Tower instead of south-southeast and was moved to the western shore of the bay; Tokyo Skytree on the eastern bank was missing; the bay is smaller, the
+  block of high-rises stands on the reclaimed land in the east. Water 11%, all 49 draws fine. The northeastern base has 9 open cells towards one side, the original maps have at least 10: river, border and Skytree leave no more.
+  Tests: `tokyo`, `tokyooriginal`, `bridge21`, `bay21`, `map21`, `computer21`.
+- Review of all four city maps (2026-12-28): the original drawing of a crossing leaves a piece of a ditch below it, it is painted over now (`mend`); the sea of Dubai had a light stripe and dark specks. Places of
+  bases, oil and bunkers did not change. Checked in the browser: the whole maps, about 62 fps, soldiers walk over the bridges, the other sides act, back to the menu, playable without `HD/`.
+  Not checked: whole games, vehicles on the bridges.
+- Windows: pending. Kaos Mode, last three maps of the list: look at the river, move tanks over every bridge, play some minutes, return to the main menu (Kaos Mode has no saved games); repeat without `HD/`.
+
+### Debug page of its own
+
+- `http://localhost:8765/debug/`: no videos, saved games in a folder `debug`; the page of the game has neither the panel nor its options (`debugapart`).
+  `debugevolved` failed once with "both async and sync fetching of the wasm failed" while five tests ran at once and passed three times after; the cause is not known.
+
+### Review of the earlier maps for weathering, tilt, ground, bridges and wrecks
+
+| Map | Ruins | Ground | Bridges | Wrecks |
+|---|---|---|---|---|
+| Fallen Capital | Weathered, tilted, wood collapsed | Sand, dry grass, paving | None | Modern cars, bus, lorries, billboard, petrol station |
+| Tokyo | Weathered drawings (2026-12-28) | Dry grass in the parks and along the river, paving, sand | `common/bridges.png` | Added |
+| Moscow (draft) | Too bright, red walls | Sand only | Grey slabs: use `bridges.png` | None: add |
+| Oil Basin | No ruins | Desert with plateaus and a dune, fits | None | A few wrecks possible |
+| Hunter Valley | No ruins | Meadow with bare earth, fits | None | A few wrecks possible |
+
+### Dubai, notes for the draft
+
+Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and bearing from Burj Khalifa:
+
+| Place | Distance | Bearing |
+|---|---|---|
+| Museum of the Future | 2.6 km | 17° |
+| Dubai Frame | 5.0 km | 31° |
+| Burj Al Arab, 280 m off the coast, bridge to the southeast | 10.9 km | 235° |
+| Mouth of the water canal | 4.3 km | 270° |
+
+- Coast and Sheikh Zayed Road run parallel from northeast to southwest (about 37°), the sea is in the northwest, 3.5 km from Burj Khalifa, the desert in the southeast.
+- Burj Al Arab and Dubai Frame are 15.6 km apart, more than the 15 km allowed on one map. The draft of 2026-12-28 has the frame all the same (`far=16` in the plan); the user decides.
+- Broken pieces that are recognised: Burj Khalifa's three wings with their steps and the fallen spire; the curved frame of Burj Al Arab with torn sail and its helipad;
+  two thirds of the ring of the museum with its hole.
+- First idea for the layout, not used: tower in the middle at (33, 20), dry lake south of it, canal from east to west as the contested line, three bases north and three south.
 
 ### HD map for Survivors level 7
 
@@ -259,7 +328,7 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
   Anaconda shell (1), bomber's bomb with parachute (8).
 - Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them).
-- Screens: loading, briefing frames, the picture before a new mission. Maps: 45 of 50 campaign levels. Videos: all.
+- Screens: loading, briefing frames, the picture before a new mission. Maps: 43 of 50 campaign levels. Videos: all.
 - Walls have no art and no handler: the game does not use them.
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for

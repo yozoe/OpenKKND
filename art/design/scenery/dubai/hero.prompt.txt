@@ -1,0 +1,18 @@
+Paint the main landmark of the map: the remains of the Burj Khalifa in Dubai. File name NAME = hero. Wide landscape format, as large as the tool allows.
+
+Subject, one wide group about 1.4 times as wide as high, two pieces with a clear gap that a tank could drive through:
+- left of the middle, dominating: the lower part of the tower still stands upright: the unmistakable plan of three wings round a hexagonal core, the bundled round-ended tubes that step back one after the other in a rising spiral at different heights, close vertical steel fins and horizontal storey bands, slender and tapering. It is torn off jagged about half way up; one wing has collapsed and shows open storeys.
+- right: the upper part of the tower lies on the ground at an angle as one long straight rigid piece, half buried: the narrow stepped tubes ending in the long thin needle of the spire.
+Colours: grey-silver steel and dull blue-grey, dirty and sand-coloured.
+
+It is for a map in a real-time strategy game set decades after a nuclear war. Attached: (1) how the old game itself drew a destroyed landmark, the Statue of Liberty: a few giant broken pieces, half buried, instantly recognisable; (2) and (3) approved weathered ruins of the same game: match their camera (high three-quarter view from above, orthographic, parallel lines stay parallel, no vanishing point), light from the upper left, painterly detail, muted dark colours and degree of decay.
+
+Ruined, not whole: about half or more of each building is missing, torn away with irregular jagged edges, floors open to the sky, reinforcing steel and bare concrete showing. But the most characteristic part stays large and readable, so that anybody names the building at first glance even when the picture is small. Damage is irregular: never the same hole in every storey.
+Broken, not deformed: whatever is left keeps the exact shape, proportions, straight lines and true curves of the real building. Parts are missing, snapped off, fallen or buried, never bent, twisted, melted, stretched or warped. What broke off has fallen down and lies on the ground as a rigid piece; nothing hangs in the air. Hardly a pane of glass is left.
+The lower parts are half buried in dry sand. Few loose stones, no carpet of rubble.
+Background: perfectly flat uniform pure green (#00FF00) without texture, gradient or cast shadow, so that it can be cut out; only a narrow irregular rim of dry reddish brown sand at the foot. No green paint on the buildings. Everything completely inside the picture with a clear margin. No people, portraits, lettering, flags, emblems, vehicles, labels or frames.
+
+Work in two steps with your built-in image generation tool, never draw with code:
+Step 1: paint the picture and save it as hero.png in art/design/scenery/dubai/.
+Step 2: give that picture to the image tool again and paint the same picture with exactly the same outlines and positions on the same flat green, but corroded by decades of rain, dust and sandstorms: dull sand-blasted cladding with large parts peeled off, dark water stains running down, rust, cracks, bare concrete, sand drifted against the foot; muted dark colours, only a little lighter than ordinary ruined houses. Save it as hero-weathered.png in the same folder.
+Do not change any other file. Say only the two file names at the end.

@@ -23,15 +23,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def data_path(self, path):
         """Path relative to /data/, or None when something else is requested."""
         relative = os.path.relpath(super().translate_path(path), BUILD)
+        if relative.startswith("debug" + os.sep + "data" + os.sep):     # the debug page: the same files
+            relative = os.path.relpath(relative, "debug")
         if relative == "data" or relative.startswith("data" + os.sep):
             return os.path.relpath(relative, "data")
         return None
+
+    def saves(self, path):
+        """The debug page has a folder of its own, so that it never touches the saved games of the player."""
+        return os.path.join(SAVES, "debug") if path.startswith("/debug/") else SAVES
 
     def translate_path(self, path):
         relative = self.data_path(path)
         if relative is None:
             return super().translate_path(path)
-        saved = os.path.join(SAVES, relative)
+        saved = os.path.join(self.saves(path), relative)
         if SAVE_NAME.fullmatch(relative) and os.path.exists(saved):
             return saved
         return os.path.normpath(os.path.join(DATA, relative))
@@ -46,8 +52,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_error(403)
         if not 0 <= size <= MAX_SAVE_BYTES:
             return self.send_error(400)
-        os.makedirs(SAVES, exist_ok=True)
-        target = os.path.join(SAVES, relative)
+        os.makedirs(self.saves(self.path), exist_ok=True)
+        target = os.path.join(self.saves(self.path), relative)
         with open(target + ".tmp", "wb") as file:
             file.write(self.rfile.read(size))
         os.replace(target + ".tmp", target)

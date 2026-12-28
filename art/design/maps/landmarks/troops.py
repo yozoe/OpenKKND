@@ -58,6 +58,12 @@ def pyongyang():
     for k,(x,y) in enumerate(((7,26.9),(7.6,27.2),(12.8,26.9),(13.4,27.2))): u('rifleman',(45,60,75,83)[k],x,y)
     cannon(21,17.2); u('rifleman',60,19.4,16.8); u('sniper',45,24.2,17.6)
     tank(29.6,21); cannon(27.4,21); u('dirtbike',4,34,21); u('dirtbike',4,35,21.2); u('rifleman',45,28.4,36.6); u('rifleman',83,30.4,36.8)
+def dubai():
+    # below the tower, on the main road, on the causeway to the hotel, at the frame and the museum
+    tank(24.7,26.9); cannon(31.4,27); u('monster_truck',4,21,20); u('atv',4,21,29.4)
+    for k,(x,y) in enumerate(((27,26.5),(27.7,26.8),(28.6,26.5),(29.3,26.8))): u('rifleman',(45,60,75,83)[k],x,y)
+    cannon(13.4,34); u('dirtbike',4,15,33.8); u('dirtbike',4,16,34.2); u('rifleman',60,8.6,34); u('sniper',45,3,33)
+    tank(30,14); u('rifleman',45,28,12.6); u('rifleman',83,31.6,12.8); u('rifleman',75,37.6,8.2); u('rifleman',60,41,8)
 # the bases of all six sides at their starting positions: Survivors and Evolved as in the base file MLTI_13, drill rigs on the oil of the plan
 TEAMS=((40,110,235),(30,190,180),(205,30,150),(40,170,60),(215,35,30),(225,165,30))
 SIDES=(dict(rig=('drillrig',3),list=(('outpost',10,0,0),('power_station',4,3,-2),('machine_shop',0,3,2),('research_lab',0,-2.6,2.6),('guard_tower',3,-3,-2),('oil_tanker',5,0,3),('rifleman',45,1.2,1.8),('rifleman',60,-1.4,1.7))),
@@ -89,7 +95,7 @@ def supplies():
     for k,c in (('own',(235,235,235)),('contested',(255,215,40))):
         for x,y in P[k]: q=np.hypot(xx-x,yy-y); G[q<.42]=c; G[q<.3]=(12,12,14)
     for x,y in P['bunkers']: q=np.maximum(abs(xx-x),abs(yy-y)); G[q<.36]=(10,20,30); G[q<.27]=(90,210,255)
-CLOSE=dict(pyongyang=(1.5,24.5,13,36),moscow=(14.5,35.5,13,34),tokyo=(20,41,2,32),beijing=(9.5,31,11,41),newyork=(9,31,17,47))[MAP]
+CLOSE=dict(dubai=(2,38,16,43),pyongyang=(1.5,24.5,13,36),moscow=(14.5,35.5,13,34),tokyo=(20,41,2,32),beijing=(9.5,31,11,41),newyork=(9,31,17,47))[MAP]
 globals()[MAP](); bases(); supplies()
 for y,l,x in sorted(L,key=lambda q:q[0]):
     for q in l: put(q[0],q[1],x,y,*q[2:])

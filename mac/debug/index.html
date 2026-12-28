@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>OpenKKND 调试</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { outline: none; width: 100vw; height: 100vh; display: block; }
+</style>
+</head>
+<body>
+<canvas id="canvas" width="640" height="480" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<script>
+  // Apart from the game: this page has saved games of its own (serve.py) and starts without videos, the game's page knows nothing of it
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    preRun: [() => {
+      for (const [key, value] of new URLSearchParams(location.search)) ENV[key] = value;
+      ENV.OPENKKND_NO_INTRO = '1';
+    }],
+  };
+</script>
+<script src="debug.js"></script>
+<script src="../openkknd.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Use your built-in image generation tool to edit the first attached picture, art/design/scenery/tokyo/hero.png, and save the result as art/design/scenery/tokyo/hero-weathered.png with exactly the same width and height. Edit it once. Do not draw or filter it with code, except to bring the result to the same size and to make the background flat green again. Change no other file.
+
+The picture holds the broken Tokyo Tower for a strategy game that is set decades after a nuclear war. It looks freshly painted and far too bright. Repaint only the surfaces so that they look corroded by sixty years of rain, salt wind and dust:
+- the orange and white paint has peeled off more than half of the steel in irregular patches; below it lies dark brown rust. What is left of the paint is dull brick red and dirty grey-beige, still enough to recognise the red and white bands
+- rust streaks run down from rivets and joints, some thin braces are rusted through and missing, in an irregular way, not the same on both legs
+- the observation deck: blind and missing windows, stained grey concrete, soot
+- concrete feet cracked and stained, reddish brown soil and dust on ledges and at the foot
+- muted, dark, dirty colours, darker than before by about a third, but the lit sides stay clearly lighter than the shaded ones and the tower is recognised at once.
+The second attached picture is an approved ruin of the same game: match its degree of decay and its darkness.
+
+Keep everything else exactly: every piece at the same place and in the same size, the same outline, the same view, the same light from the upper left, the gaps between separate pieces. All beams stay straight, nothing bent, wavy or melted. The background stays one flat pure green (#00FF00), without shadow or texture. No lettering, no people.

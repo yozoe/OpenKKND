@@ -1,0 +1,22 @@
+Paint a sheet of six ruins from Dubai. File name NAME = landmarks. Landscape format 3:2, as large as the tool allows. Layout: three columns and two rows of equal fields, one subject in the middle of each field, wide clear green gaps between all of them, nothing reaches into the next field.
+
+Upper row:
+1. Burj Al Arab, the hotel shaped like a billowing sail: the tall curved white mast frame on one side, the great white cross-braced sail facade between the two legs, the round helicopter platform near the top on one side. The upper third of the sail and most of the fabric are gone, one leg is broken off half way, the storeys behind lie open.
+2. Dubai Frame, a gigantic rectangular golden picture frame, twice as high as thick towers are apart: two slender straight vertical towers with a golden ornamental cladding of rings. The left tower stands with a stump of the straight bridge at its top, the right tower is broken off at half its height, the rest of the bridge lies on the ground between them as a straight piece.
+3. Museum of the Future, a silver torus lying on edge like an upright oval ring with a big empty eye, covered with flowing engraved ornament (abstract strokes, no readable letters), on a low mound. A big piece of the ring is missing at the upper right, the steel lattice shows there, the missing piece lies beside it. The oval keeps its true curve.
+Lower row:
+4. A station of the elevated city railway: a golden shell-shaped roof on a concrete viaduct with two piers, half of the shell gone, a piece of the straight viaduct fallen down.
+5. A modern glass high-rise of about 25 storeys, slender, plain concrete frame with a slanted top, facade mostly gone, a corner collapsed. An ordinary building, no landmark.
+6. A low two-storey sand-coloured villa with a flat roof, parapet, arched windows and a square wind tower with open slots, one corner collapsed.
+
+It is for a map in a real-time strategy game set decades after a nuclear war. Attached: (1) how the old game itself drew a destroyed landmark, the Statue of Liberty: a few giant broken pieces, half buried, instantly recognisable; (2) and (3) approved weathered ruins of the same game: match their camera (high three-quarter view from above, orthographic, parallel lines stay parallel, no vanishing point), light from the upper left, painterly detail, muted dark colours and degree of decay.
+
+Ruined, not whole: about half or more of each building is missing, torn away with irregular jagged edges, floors open to the sky, reinforcing steel and bare concrete showing. But the most characteristic part stays large and readable, so that anybody names the building at first glance even when the picture is small. Damage is irregular: never the same hole in every storey.
+Broken, not deformed: whatever is left keeps the exact shape, proportions, straight lines and true curves of the real building. Parts are missing, snapped off, fallen or buried, never bent, twisted, melted, stretched or warped. What broke off has fallen down and lies on the ground as a rigid piece; nothing hangs in the air. Hardly a pane of glass is left.
+The lower parts are half buried in dry sand. Few loose stones, no carpet of rubble.
+Background: perfectly flat uniform pure green (#00FF00) without texture, gradient or cast shadow, so that it can be cut out; only a narrow irregular rim of dry reddish brown sand at the foot. No green paint on the buildings. Everything completely inside the picture with a clear margin. No people, portraits, lettering, flags, emblems, vehicles, labels or frames.
+
+Work in two steps with your built-in image generation tool, never draw with code:
+Step 1: paint the picture and save it as landmarks.png in art/design/scenery/dubai/.
+Step 2: give that picture to the image tool again and paint the same picture with exactly the same outlines and positions on the same flat green, but corroded by decades of rain, dust and sandstorms: dull sand-blasted cladding with large parts peeled off, dark water stains running down, rust, cracks, bare concrete, sand drifted against the foot; muted dark colours, only a little lighter than ordinary ruined houses. Save it as landmarks-weathered.png in the same folder.
+Do not change any other file. Say only the two file names at the end.

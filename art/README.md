@@ -176,6 +176,35 @@ Rules, those marked (c) are checked by `plan.py`:
   three more than another. The numbers nearer to each side differ by at most 3. At least three deposits lie in the middle (at most 7 steps nearer to one side), leaning
   to neither. `uneven()` in `plan.py` checks this in the draft and `landmark_map.py` in the finished level. `behind()` keeps oil and bunkers from standing behind
   buildings; `mock.py` names those that do, and none may be left.
+- **Weathered.** Drawings of ruins are painted twice: `<name>.png` for the shape, then `<name>-weathered.png` by Codex from it (same outline, peeled, stained, rusty). `mock.py` takes the weathered one if
+  there is one; `fade()` in `ruins.py` only mutes it a little. The prompts are beside the pictures.
+- **Ordinary houses.** Those of the original are too bright and clean. `AGED` in `landmark_map.py` names for each piece of the original the drawing that replaces it in the HD picture; place and passability
+  stay. The drawings are in `scenery/houses/` (`small`, `towers`, `rubble`), of today. `old` in `MAPS` names other sheets, as for Pyongyang (`houses`, `towers`, `huts` in `scenery/pyongyang/`).
+  Shops and wrecks of today are in `scenery/common/`, the old ones in `scenery/pyongyang/`. `dusty()` greys the red bricks at their feet.
+- **Sheets.** Two rows on plain green. `cut_out()` cuts in the gaps between the drawings, not in equal fields, so each needs a clear gap round it. No green paint on the drawings, it would be keyed out.
+- **Places that must not move.** `keep` in `MAPS` is a `places.json` with the bases, oil and bunkers of the approved map. The script stops when something new stands on one of them.
+- **Ground.** `ground` of a map in `MAPS`: ellipses of `grass` (dry, olive, for sandy maps), `meadow`, `earth` and `paving` in cells, `banks` is how far the grass reaches from the river. `ground.py` paints them over
+  the sand: grass ends in the tufts of its texture (`tufts()`), paving in broken slabs partly under sand (`slabs()`), the end of a road gets a box in `ends`, where it breaks up under sand; in cells with houses, trees and roads it replaces only the sand between them and keeps their shadows. The textures repeat every six cells, so equal tiles are stored once, but
+  every border costs new tiles: Taedong River takes 64 MB, the largest pack of a map. Few large areas are cheaper than many small ones. `sand=True` renews the sand of the whole map as one weave, without the seams between the cells of the original. The paving is `paving.png` in the scenery folder.
+  The tiles in the original look use only colours that the ground of the original maps uses; other entries of the palette belong to units and show up as blue dots.
+  The original never mixes bright meadow with red or orange sand: it has orange desert with olive plateaus, red earth with rivers and cities, and meadow with grey-brown earth (60 maps looked at).
+- **River and bridges.** `river.py` cuts water and rocks from `mlti_05` and puts the drawings of `bridges.png` over them: the deck takes the colour of the road, the ends are worn off under dust
+  and rubble, no rock lies on a road. A bridge has to be longer than the water is wide, or water shows at its ends.
+  Pyongyang has old bridges of its own; modern ones for all other cities are in `scenery/common/bridges.png` (`sheet="common/bridges"` of the map). `DECKS` in `river.py` holds the height of the white line of each drawing: a new sheet
+  needs its own, or the lines of road and bridge do not meet. Both ends lie on land, also the foot of the southern
+  side: make the bank straight enough there. The drafts of `mock.py` show the real bridge too, no placeholder.
+- **Broken ditch at crossings.** The original drawing of a crossing has a piece of a ditch below it, which leads nowhere. `mend` lists these crossings, road and sand go over it.
+- **Coast of sand.** `beach=True` of a map paints wet sand, shallow water and foam instead of the rocks of a river, for a sea or a desert coast. `free` lists cells beside a road or a bank where a bunker
+  may stand all the same.
+- **Shipwrecks** (`scenery/common/ships.png`) lie in open sea of harbour cities, each once per map. About a fifth of the hull is cut off at the water line and the rest fades into the colour
+  of the water there (`ships` of the map, `ruins.sink`); with the whole hull visible they seem to float.
+- **Small wrecks.** `props` of a map: sheet, columns, number, foot, width and lean. Sizes in cells: car 1.2, lorry and bus 2, billboard 1.9, shop 3. What has no room is left out and named in the output.
+- **Checking a map enlarged.** `look.py mlti_18 <folder>` writes `<map>-look-N.png`, twelve objects a sheet, each enlarged with its surroundings, after `landmark_map.py` has run. Look at every one:
+  foot sunk in and covered with soil, no straight cut edge, no light fringe or stripes from the green background, nothing hidden behind or touching a neighbour, borders of the ground in tufts and broken
+  slabs, no seam in the sand, no drawing twice except small houses, period and decay as in [AGENTS.md](../AGENTS.md). Afterwards run `map_previews.py` and the tests of the map.
+- **Walls.** Pieces that run left to right and pieces that run away from the viewer are separate drawings (`beijing/walls`, `beijing/walls-side`). The latter have the same width at top and bottom, because
+  the game has no vanishing point; a sheet whose name ends in `-side` blocks the ground along its whole length. Pieces that meet have the same height and size of bricks. Leave gaps for units.
+- **Trying a layout.** `landmark_map.py <map> layout` shows bases, oil and steps in seconds, with what the last whole run measured. A whole run takes about two minutes.
 - **One map at a time.** Finish one, show it to the user, and start the next only after it is approved.
 - **Green background.** Codex paints the pieces on plain green, so that they can be cut out.
 - **Layout** as in the original city maps `MLTI_01`, `MLTI_13` and Survivors level 11: straight main roads through the whole map, side roads in T-junctions, broken asphalt;

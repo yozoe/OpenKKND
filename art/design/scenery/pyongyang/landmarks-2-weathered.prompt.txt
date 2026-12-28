@@ -1,0 +1,13 @@
+Use your built-in image generation tool to edit the first attached picture, art/design/scenery/pyongyang/landmarks-2.png, and save the result as art/design/scenery/pyongyang/landmarks-2-weathered.png with exactly the same width and height. Edit it once. Do not draw or filter it with code, except to bring the result to the same size and to make the background flat green again.
+
+The picture holds ruined buildings for a strategy game that is set decades after a nuclear war. They look too fresh and too bright. Repaint only their surfaces so that they look weathered and corroded by sixty years of rain, wind, dust and frost:
+- plaster, paint and cladding have peeled off in irregular patches, rough bare concrete, stone or brick shows below
+- long dark water stains and streaks run down from edges, window sills and holes; old soot above the openings
+- orange-brown rust on steel, and rust streaks below bars and beams; dull green-black patina and lichen in shaded places
+- stone edges worn round and chipped, fine cracks, pitted surfaces, glass blind or missing
+- dust and reddish brown soil lies on floors, ledges and at the foot
+- muted, dark, dirty colours: grey, umber, ochre. No clean cream, white, pink or yellow areas. Darker than before by about a quarter, but the lit sides stay clearly lighter than the shaded ones and the building is recognised at once.
+The second attached picture is a landmark of the original game and shows how old and eroded things look there; take only its worn surface as an example.
+
+Keep everything else exactly: every building stays at the same place and in the same size, with the same outline, the same view from above, the same missing parts, the same number of pieces and the same light from the upper left. Nothing added, nothing removed, nothing bent, melted or leaning in another way. The gaps between separate pieces stay. The six fields of the sheet stay where they are.
+The background stays one flat pure green (#00FF00), without shadow or texture. No saturated blue or red, no lettering, no people.

@@ -179,14 +179,14 @@ PLANS = {
         base=[(7, 6), (28, 5), (45, 9), (5, 22), (9, 39), (37, 41)],
         oil=[(22, 26), (34, 32), (24, 17), (43, 24), (15, 34)]),
     # the tower west of the river, the pagoda in the low old town in the north, palace and parliament in the west, the bay in the south-east
-    "tokyo": dict(name="东京湾", land="ruins", size=(50, 50), site="东京", city=True, landmark=["东京塔", "浅草寺五重塔", "雷门", "皇居", "国会议事堂", "彩虹大桥"],
-        line=[("water", 3, [(38, 0), (37, 14), (36, 28), (38, 38)])],
-        blob=[("water", 46, 46, 13, 9), ("forest", 14, 13, 1.6, 1.3)], open=[(37, 17, 8, 4), (36.5, 28, 8, 4)],
-        mark=[("东京塔", 8, 34, 2, 1.4), ("东京塔", 13.4, 33.6, 7.6, 2), ("东京塔", 20.6, 34, 3, 1.6), ("浅草寺五重塔", 28, 6.4, 3, 2), ("雷门", 32.6, 11.6, 4, 2), ("皇居", 19.4, 22, 3.6, 2.2), ("国会议事堂", 13, 24.6, 4.6, 2), ("彩虹大桥", 32, 43, 4, 1.8)],
-        road=[[(0, 17), (50, 17)], [(24, 0), (24, 32), (24, 50)], [(24, 28), (50, 28)], [(24, 38), (0, 38)], [(12, 17), (12, 0)]],
-        hero=(14, 35, 15, 9), tall={"浅草寺五重塔": (4, 5.4), "雷门": (5.2, 4.4), "皇居": (4.6, 5), "国会议事堂": (4.9, 5.8), "彩虹大桥": (6, 5.6)}, clear=True, low=(30, 8, 8), block=(18, 44), seed=3, counts=dict(tower=12, house=22, rubble=7, frame=3),
-        base=[(6, 6), (43, 7), (5, 24), (45, 25), (31, 34), (7, 45)],
-        oil=[(21, 26.4), (27, 11), (18.5, 30), (27, 20.5), (21.5, 45)]),
+    "tokyo": dict(name="东京湾", land="ruins", size=(50, 50), site="东京", city=True, landmark=["东京塔", "浅草寺五重塔", "雷门", "皇居", "国会议事堂", "彩虹大桥", "晴空塔"],
+        line=[("water", 3, [(38, 0), (37, 14), (36, 28), (36.5, 42)])],
+        blob=[("water", 33.2, 48.5, 11.2, 7.5)], open=[(37, 17, 8, 4), (36.5, 28, 8, 4)],
+        mark=[("东京塔", 8, 34, 2, 1.4), ("东京塔", 13.4, 33.6, 7.6, 2), ("东京塔", 20.6, 34, 3, 1.6), ("浅草寺五重塔", 28, 6.4, 3, 2), ("雷门", 32.2, 11.6, 4, 2), ("皇居", 19.4, 22, 3.6, 2.2), ("国会议事堂", 13, 24.6, 4.6, 2), ("彩虹大桥", 21, 44, 4, 1.8), ("晴空塔", 43, 14.4, 4, 1.4)],
+        road=[[(0, 17), (50, 17)], [(24, 0), (24, 38)], [(24, 28), (50, 28)], [(24, 38), (0, 38)], [(12, 17), (12, 0)], [(16, 38), (16, 50)], [(47, 28), (47, 50)]],
+        hero=(14, 35, 15, 9), apart=5.6, gap=5, tall={"浅草寺五重塔": (6.2, 5), "雷门": (5.6, 5), "皇居": (4.6, 5), "国会议事堂": (4.9, 5.8), "彩虹大桥": (6, 5.6), "晴空塔": (4.6, 5.2)}, clear=True, strict=True, low=(30, 8, 8), block=(42.4, 37.8), seed=268, counts=dict(tower=11, house=16, rubble=6, frame=2),
+        base=[(6, 6), (44, 6), (5, 24), (45, 25), (31, 34), (7, 45)],
+        oil=[(22, 27.5), (24, 11.5), (17.5, 27.5), (26, 21.5), (20, 45.5)]),
     # hotel and arch on the western bank, the stadium on its island, the tower on the eastern bank
     "pyongyang": dict(name="平壤大同江", land="ruins", size=(50, 50), site="平壤", city=True, landmark=["柳京饭店", "平壤凯旋门", "五一体育场", "主体思想塔", "人民大学习堂"],
         line=[("water", 3, [(42, 0), (34, 12), (28, 24), (23, 36), (14, 50)])],
@@ -197,6 +197,15 @@ PLANS = {
         hero=(9.8, 25.4, 15, 9), tall={"平壤凯旋门": (6.6, 5), "五一体育场": (7.2, 4.6), "主体思想塔": (6.4, 5.4), "人民大学习堂": (7.4, 5)}, clear=True, strict=True, low=(0, 0, 0), block=(34, 26.5), seed=6, counts=dict(tower=14, house=16, rubble=7, frame=4),
         base=[(6, 7), (45, 10), (25, 6), (45, 29), (32, 46), (6, 38)],
         oil=[(31.5, 24), (33.8, 16.6), (35, 5.6), (20, 37.4), (22, 43)]),
+    # the coast runs from northeast to southwest, the hotel on its island before it, tower, museum and frame inland along the main road (Sheikh Zayed Road)
+    "dubai": dict(name="迪拜海岸", land="ruins", size=(50, 50), site="迪拜", city=True, far=16, landmark=["哈利法塔", "帆船酒店", "迪拜之框", "未来博物馆"],
+        line=[("water", 6, [(8.6, 0), (7, 6), (7.4, 12), (5.6, 17), (5.9, 22), (4.8, 26), (6.4, 31), (6.8, 34.6), (3.4, 40), (2.6, 44), (-.5, 50)]), ("water", 9.5, [(1, 0), (1, 40)])], blob=[], island=[(4, 33, 3.5, 3.5)],
+        open=[(8.6, 34, 9, 3)],
+        mark=[("哈利法塔", 25, 24.4, 5.4, 2.4), ("哈利法塔", 32, 24.2, 7, 1.6), ("帆船酒店", 4, 31.7, 4, 1.8), ("迪拜之框", 39, 6.2, 4.4, 1.6), ("未来博物馆", 30, 10.6, 4.4, 2), ("地铁站", 21.8, 40.6, 4, 1.6)],
+        road=[[(25, 0), (25, 14)], [(21, 14), (37, 14)], [(21, 14), (21, 34)], [(4, 34), (21, 34)], [(18, 34), (18, 50)], [(37, 14), (37, 37)], [(37, 22), (50, 22)], [(18, 37), (50, 37)], [(37, 37), (37, 50)]],
+        hero=(29, 24.6, 14.4, 9), apart=5.6, prize=[(4.8, 35.3), (45.5, 42.5)], tall={"帆船酒店": (5.4, 6.4), "迪拜之框": (5.4, 6), "未来博物馆": (5.6, 4.8), "地铁站": (5, 3.4)}, clear=True, strict=True, low=(0, 0, 0), block=(30.6, 31.8), seed=131, counts=dict(tower=12, house=12, rubble=6, frame=1),
+        base=[(18, 7), (44, 13), (15, 24), (44, 30), (30, 45), (11, 43)],
+        oil=[(34, 11.5), (26.5, 28), (22.5, 45.5), (24, 33), (33.5, 30.5)]),
 }
 # where the landmarks are, latitude and longitude: only neighbours may share a map, and they have to lie in the right direction from each other
 REAL = {"雷门": (35.7111, 139.7964), "熨斗大厦": (40.7411, -73.9897), "中央车站": (40.7527, -73.9772), "华盛顿广场拱门": (40.7312, -73.9971), "故宫角楼": (39.9224, 116.4018), "天安门": (39.9087, 116.3975), "故宫": (39.9163, 116.3972), "人民大会堂": (39.9033, 116.3875), "国家博物馆": (39.9051, 116.4013), "天坛": (39.8822, 116.4066), "人民英雄纪念碑": (39.9032, 116.3915),
@@ -205,12 +214,12 @@ REAL = {"雷门": (35.7111, 139.7964), "熨斗大厦": (40.7411, -73.9897), "中
         "斯大林式高楼": (55.7470, 37.6427), "克里姆林宫钟楼": (55.7525, 37.6215), "圣瓦西里大教堂": (55.7525, 37.6231), "大剧院": (55.7601, 37.6186), "自由女神像": (40.6892, -74.0445), "克莱斯勒大厦": (40.7516, -73.9755),
         "泰姬陵": (27.1751, 78.0421), "阿格拉堡": (27.1795, 78.0211), "圣彼得大教堂": (41.9022, 12.4539), "万神殿": (41.8986, 12.4769), "斗兽场": (41.8902, 12.4922),
         "帕特农神庙": (37.9715, 23.7267), "宙斯神庙": (37.9693, 23.7331), "大本钟": (51.5007, -0.1246), "圣保罗大教堂": (51.5138, -0.0984), "伦敦塔桥": (51.5055, -0.0754),
-        "吴哥窟": (13.4125, 103.8670), "巴戎寺": (13.4412, 103.8590), "柳京饭店": (39.0364, 125.7306), "平壤凯旋门": (39.0447, 125.7531), "五一体育场": (39.0496, 125.7753), "主体思想塔": (39.0176, 125.7637), "皇居": (35.6852, 139.7528), "国会议事堂": (35.6759, 139.7449), "彩虹大桥": (35.6366, 139.7631), "国立百货商场": (55.7547, 37.6215), "人民大学习堂": (39.0200, 125.7527),
-        "帝国大厦": (40.7484, -73.9857), "布鲁克林大桥": (40.7061, -73.9969), "东京塔": (35.6586, 139.7454), "浅草寺五重塔": (35.7148, 139.7967)}
+        "吴哥窟": (13.4125, 103.8670), "巴戎寺": (13.4412, 103.8590), "柳京饭店": (39.0364, 125.7306), "平壤凯旋门": (39.0447, 125.7531), "五一体育场": (39.0496, 125.7753), "主体思想塔": (39.0176, 125.7637), "皇居": (35.6852, 139.7528), "国会议事堂": (35.6759, 139.7449), "彩虹大桥": (35.6366, 139.7631), "国立百货商场": (55.7547, 37.6215), "人民大学习堂": (39.0200, 125.7527), "哈利法塔": (25.1972, 55.2744), "帆船酒店": (25.1412, 55.1853), "迪拜之框": (25.2354, 55.3003), "未来博物馆": (25.2192, 55.2820),
+        "帝国大厦": (40.7484, -73.9857), "布鲁克林大桥": (40.7061, -73.9969), "晴空塔": (35.7101, 139.8107), "东京塔": (35.6586, 139.7454), "浅草寺五重塔": (35.7148, 139.7967)}
 FAR = 15        # kilometres between two landmarks of a map
 # the maps to be made first; the others stay drafts
-FIRST = ["beijing", "newyork", "tokyo", "moscow", "pyongyang"]
-HOUSES = {"beijing": ["居民楼", "商铺"], "newyork": ["公寓", "餐车餐厅"], "tokyo": ["杂居楼", "住宅", "便利店"], "moscow": ["板楼", "木屋"], "pyongyang": ["居民楼", "平房"]}
+FIRST = ["beijing", "newyork", "tokyo", "moscow", "pyongyang", "dubai"]
+HOUSES = {"beijing": ["居民楼", "商铺"], "newyork": ["公寓", "餐车餐厅"], "tokyo": ["杂居楼", "住宅", "便利店"], "moscow": ["板楼", "木屋"], "pyongyang": ["居民楼", "平房"], "dubai": ["别墅", "公寓楼"]}
 COMPARED = {}
 # what every base must have, from the 15 original maps: steps to the next base, free cells within 8 cells, share of the land, oil within 10 and 16 steps, all oil that is nearest, steps to a bunker
 LIMITS = [("neighbour", 18, 99), ("room", 110, 999), ("land", 10, 24), ("oil10", 2, 5), ("oil16", 4, 9), ("oil", 4, 9), ("bunker", 2, 16)]
@@ -240,6 +249,7 @@ def settle_town(key, p):
             if p.get("clear") and what != "rubble" and any(way_to(q, x + u, y - v) < .9 for q in p["road"] for u in (-.9, .9) for v in np.arange(0, 5.1 if what in ("tower", "frame") else 2.2, .5)): continue
             if any(np.hypot(x - c, y - e) < g + (1.3 if g < 3 else 1) for c, e, g in done): continue
             if blocked[max(int(y - 2), 0):int(y + 2) + 1, max(int(x - 2), 0):int(x + 2) + 1].any(): continue
+            if p.get("gap") and what in ("tower", "frame") and any(abs(x - t[1]) < 2.4 and abs(y - t[2]) < p["gap"] for t in p["tower"]): continue       # one behind the other they look stacked
             done.append((x, y, 2.2)); n -= 1
             x, y = round(x, 1), round(y, 1)
             if what == "rubble": p["rubble"].append((x, y, size[0] / 2 + .2, size[1] / 2 + .2))
@@ -284,6 +294,7 @@ def behind(p, x, y):
     boxes += [(q[1], q[2] + q[4] / 2 + .4, 2.8, 5.6) for q in p["tower"]] + [(q[1], q[2] + q[4] / 2 + .4, 2.4, 2.8) for q in p["house"]]
     for k, _, points in p.get("line", []):          # the pieces of a town wall
         if k == "wall": boxes += [(a + t * (c - a), b + t * (d - b) + .9, 3.8, 3.2) for (a, b), (c, d) in zip(points, points[1:]) for t in (.2, .5, .8)]
+    if p.get("gap"): boxes.append((p["block"][0], p["block"][1] + 2.4, 5.6, 5))
     if p.get("strict"): boxes += [(a, b + d, 2.4, 2.2) for a, b, _, d in p["rubble"]]
     return any(abs(x - a) < w / 2 + .5 and b - h - .5 < y < b + .5 for a, b, w, h in boxes)
 
@@ -311,13 +322,17 @@ def supply(p, blocked):
     own, each = [], 3 if p["land"] == "ruins" else 2       # the base file of the ruins has six deposits more
     ashore = [s for s in good if all(((s[0] - a) / rx) ** 2 + ((s[1] - b) / ry) ** 2 > 1.2 for a, b, rx, ry in p.get("island", []))]       # an island belongs to nobody
     mine = lambda i: [s for s in ashore if at(field[i], s) + 4 <= min(at(f, s) for j, f in enumerate(field) if j != i)]
+    if p.get("gap"): ashore = [s for s in ashore if all(np.hypot(s[0] - a, s[1] - b) >= 4 for a, b in p["base"])]       # none among the buildings of a base
     inner = lambda i: [s for s in mine(i) if 4 <= at(field[i], s) <= 7 and np.hypot(s[0] - p["base"][i][0], s[1] - p["base"][i][1]) >= 4]
     for i in range(6):
         for _ in range(2): rigs.append(take(inner(i), lambda s: -min([np.hypot(s[0] - a, s[1] - b) for a, b in done[-1:]] + [6]), 4))
     for n in range(each):
         for i in range(6): own.append(next((q for q in (take(mine(i), lambda s: abs(at(field[i], s) - (10, 13, 15)[n]), gap) for gap in (5, 4, 3)) if q), None))
     for i in range(6): bunkers.append(take([s for s in good if at(field[i], s) + 2 <= min(at(f, s) for j, f in enumerate(field) if j != i)], lambda s: abs(at(field[i], s) - 9), 2.5))
-    for a, b in contested + [(w / 2, h / 2)]: bunkers.append(take(good, lambda s: abs(np.hypot(s[0] - a, s[1] - b) - 4), 3))
+    away = [s for s in good if all(np.hypot(s[0] - a, s[1] - b) >= p.get("apart", 0) for a, b in p["base"])]       # no bunker inside a base
+    prize = p.get("prize", [])       # bunkers far out, one for each side, instead of the last ones in the middle
+    for a, b in prize: bunkers.append(take([(a, b)], lambda s: 0, 0) if any(((a - x) / rx) ** 2 + ((b - y) / ry) ** 2 < 1 for x, y, rx, ry in p.get("island", [])) else take(away, lambda s: np.hypot(s[0] - a, s[1] - b), 3))
+    for a, b in (contested + [(w / 2, h / 2)])[:6 - len(prize)]: bunkers.append(take(away, lambda s: abs(np.hypot(s[0] - a, s[1] - b) - 4), 3))
     p["contested"], p["rigs"], p["own"], p["bunkers"] = contested, rigs, own, bunkers
 
 
@@ -404,7 +419,7 @@ def real(p):
             x, y = where[k] - where[n]
             turn = np.degrees(np.arctan2(east, north) - np.arctan2(x, -y))
             widest = max(widest, np.hypot(north, east))
-            if np.hypot(north, east) > FAR: wrong.append("%s and %s are %.0f km apart" % (n, k, np.hypot(north, east)))
+            if np.hypot(north, east) > p.get("far", FAR): wrong.append("%s and %s are %.0f km apart" % (n, k, np.hypot(north, east)))
             if abs((turn + 180) % 360 - 180) > 50: wrong.append("%s lies in the wrong direction from %s" % (k, n))
     p["widest"] = widest
     return wrong
@@ -413,7 +428,7 @@ def real(p):
 def sensible(p, kind):
     """Only the landmarks of the place, ordinary buildings beside a road, nothing on top of something else."""
     w, h = p["size"]
-    wrong = ["landmarks do not match"] if {m[0] for m in p["mark"] if not m[0].startswith("宫墙")} != set(p["landmark"]) else []
+    wrong = ["landmarks do not match"] if {m[0] for m in p["mark"] if not m[0].startswith(("宫墙", "地铁站"))} != set(p["landmark"]) else []
     names = [m[0] for m in p["mark"] if m[0] != p["mark"][0][0]]
     wrong += ["%s more than once" % n for n in sorted(set(names)) if names.count(n) > 1]
     y, x = np.mgrid[:4 * h, :4 * w] / 4 + .125

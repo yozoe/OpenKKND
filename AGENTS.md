@@ -82,6 +82,29 @@ node mac/test/run.mjs       # automatic test, see mac/README.md; run it after ev
   for all drafts: the whole map from `troops.py`, a ring in the team colour around each base, oil as black dots (contested: yellow ring), bunkers as light blue squares.
 - Real landmarks on maps: decades after a nuclear war none is standing whole. Model: the Statue of Liberty of Survivors level 11, one or two giant broken
   pieces half buried, a few fragments, bare soil. A map only holds landmarks that are neighbours in reality, in the right direction from each other.
+- Every ruin looks weathered and corroded by decades of rain and dust: peeled paint, dark water stains, rust, cracks, bare concrete or brick, soil at its foot. Muted, dark colours, only a little
+  lighter than the ordinary ruined houses. The outline stays, it is still recognised at first glance. Have Codex paint this as `<name>-weathered.png`, darkening alone is not enough.
+- Wood rots faster than stone and concrete, so everything wooden is far more ruined: a part of the building has really snapped off, fallen down and lies shattered beside it as a heap of black
+  beams, column stumps and tiles. What is broken off obeys gravity, nothing hangs in the air. The part that stands keeps the landmark recognisable.
+- Damage is irregular: never the same hole in every tier, storey or window. One roof has lost its tiles, the next is nearly whole, a third has a broken eave. Original colours stay (yellow tiles of the palace).
+- Everything on a map belongs to its time, the city of about 2010 to 2025: no trams, vintage cars, wooden huts, plank roofs, market stalls or old petrol pumps. Real monuments stay.
+  The exception is North Korea, which keeps old houses, cars, trams and huts (`old` in `MAPS`).
+- A drawing whose style, colour, period or decay does not fit is corrected as soon as it is noticed, landmarks and ordinary houses included, also on maps that are finished.
+- Every building, wreck and bridge is looked at enlarged with `art/prototype/look.py` before a map is shown: foot, shadow, border to the ground, cut edges, neighbours. Beijing and Pyongyang are the model for all later maps.
+- Every ruin and every wreck leans a little and sits slightly sunk in the ground, one side deeper than the other. Nothing stands upright on the surface as if put down there.
+- No new map has only one kind of ground, but the kinds have to belong together as in the original: sand and red earth go with dry olive grass, bright meadow only with grey-brown earth.
+  Never bright meadow beside sand. Decide from the real place where it has grass (rivers, parks, islands), is paved (squares, monuments, high-rises) or sandy (open ground far from water),
+  with irregular borders. Kinds of ground must run into each other as in nature: grass ends in single tufts, paving in broken slabs with sand over them, a road under sand.
+  No haze, no straight cut, no half transparent edge; look at every border enlarged before showing a map. Never a rectangle of the old ground around a house, a tree or a road.
+- A bridge has to blend in: its ends meet the road at the same height, its surface has the colour of the road, the ends are worn and lie under dust and rubble, rocks of the bank touch it but never lie on the
+  road, and no water shows beside its ends.
+- City maps have wrecks of everyday life beside the roads: cars, lorries, a bus, billboards, shops, a petrol station (`art/design/scenery/common/`). Each drawing once per map, clear of bases, oil and passages.
+- Before the draft of a new landmark map, look at the real place on Google Maps (satellite and photos): where the landmarks, the coast or river and the main roads lie and which way they face.
+  It is a reference only; nothing of it is copied into the picture. For maps already approved, tell the user about large differences instead of changing them.
+- Proportions come from the satellite picture: measure length to width, what lies on an axis and how large the parts are against each other. The view from above shortens north to south to about 0.7.
+  Where bases, oil or passages do not allow it, say so to the user. When unsure about anything of a real place, look at Google Maps first, never guess.
+  This holds for every map: measure, compare with the map in a table (position, direction, size, river, bridges, squares), then correct what is wrong. Maps that are finished are proofread in the same way.
+- Open sea is wasted room: no more of it than the coast and an island before it need, about a sixth of the map at most. The coast stays where it is in reality, only narrower.
 - The same drawing of a landmark, a wall or any other striking piece appears only once on a map; scaling it does not make it a new one. Walls follow the real line of the
   wall, with corner towers and gaps, in pieces of different shape. Only small ordinary houses may repeat, never the same one side by side.
 - Scenery has to make sense: ordinary buildings of that country, ruined as well, beside a road. Maps of big cities need wrecks of high-rises, open country has none.

@@ -143,15 +143,16 @@ void Game::Run() {
     // the page of mac/debug.js: straight into a level, without videos and menus
     if (const char *level = getenv("OPENKKND_LEVEL")) {
         int index = atoi(level);
-        if (index >= 0 && index <= LEVEL_MUTE_25) {
+        if (index >= 0 && level_file_exists(index)) {
             direct = true;
             single_player_game = 1;
             current_level_idx = (LEVEL_ID)index;
-            is_demo_build = index >= 30 && index < LEVEL_SURV_16;    // Kaos Mode, as script_main_menu_kaos_start()
+            const int map = index > LEVEL_MUTE_25 ? index - LEVEL_MUTE_25 + 17 : index - 30;
+            is_demo_build = index >= 30 && index < LEVEL_SURV_16 || index > LEVEL_MUTE_25;    // Kaos Mode, as script_main_menu_kaos_start()
             if (is_demo_build) {
                 const char *faction = getenv("OPENKKND_FACTION");
                 _47C658_faction_index = faction ? atoi(faction) != 0 : 0;    // 1: Evolved
-                _46E420_starting_cash_idx = (index - 30) << 24 | 0x500;
+                _46E420_starting_cash_idx = map << 24 | 0x500;
                 _47C6DC_dont_execute_unit_handlers = 1;
                 player_side = (PLAYER_SIDE)(_47C658_faction_index ? 2 : 1);
             } else {
@@ -161,8 +162,11 @@ void Game::Run() {
             game_state = GAME_STATE::Mission;
         }
     }
+    const bool skip_intro = direct || getenv("OPENKKND_NO_INTRO");      // set by the debug page
+#else
+    const bool skip_intro = direct;
 #endif
-    if (direct || VIDEO_Play(0))
+    if (skip_intro || VIDEO_Play(0))
     {
     LABEL_5:
         bool is_auto_loading = false;

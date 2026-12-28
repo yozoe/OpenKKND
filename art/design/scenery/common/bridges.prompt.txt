@@ -1,0 +1,15 @@
+The attached picture is an approved sheet of six ruined road bridges of a strategy game, seen from the game's fixed viewpoint: from above and a little from the south, orthographic, no perspective, light from the upper left.
+Use your built-in image generation tool to paint a sheet of six other ruined road bridges in exactly the same layout, viewpoint, scale, position in the fields and painting style, for modern cities of about 2010 to 2025, decades after a nuclear war. Save it as art/design/scenery/common/bridges.png, 1536 x 1024 pixels, landscape. Do not draw it with code. Change no other file.
+
+Layout: 3 columns, 2 rows, one bridge in the middle of each field, nothing touches the border of its field. The background is one flat pure green (0, 255, 0), without shadow, water, soil or text. Every bridge runs exactly horizontally from left to right and is as wide as 85% of its field.
+The deck is seen from above as a level horizontal band with straight parallel upper and lower edges, about a quarter as high as the bridge is long, worn dark asphalt with a faded broken centre line in its middle. Below the lower edge of the deck its southern side with piers or arches is seen, about half as high as the deck. Both ends of the deck are cut off straight, open, without rails across, so that a road joins.
+
+All six are plainly different from each other:
+1. low elegant causeway of pale sand-coloured concrete on four slim round-arched openings, low solid parapet with pieces broken out, sand drifted on the deck edges, dark water stains
+2. concrete box girder bridge on two slender V-shaped piers, steel guard rails partly torn off
+3. city expressway bridge with grey concrete noise barriers, half of the panels fallen, exposed reinforcing steel at the southern edge
+4. steel plate girder bridge, blue-grey paint peeled to rust, narrow side walk with a broken railing
+5. river embankment bridge clad in granite slabs, three flat arches, many slabs fallen, two stumps of lamp posts
+6. plain concrete slab bridge with three thick round piers, crash barriers, one corner of the edge broken off
+
+All corroded by decades of rain and dust: muted dark colours, stains running down, cracks, rust. Everything is broken but every bridge can still be driven over: no gap across the deck, the deck band stays whole. Clean breaks, not melted, bent out of shape or tilted. Nothing glows or burns. No green plants. No vehicles, people, signs, letters or flags.

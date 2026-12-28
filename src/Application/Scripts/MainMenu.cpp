@@ -1641,7 +1641,7 @@ void script_main_menu_kaos_color(Script *a1)
 static int kaos_map_count()
 {
     int count = 15;
-    while (count < (int)(sizeof(off_46C358) / sizeof(off_46C358[0])) && level_file_exists(30 + count))
+    while (count < (int)(sizeof(off_46C358) / sizeof(off_46C358[0])) && level_file_exists(kaos_level(count)))
         ++count;
     return count;
 }
@@ -2152,7 +2152,7 @@ void script_main_menu_kaos_start(Script *a1)
         player_side = (PLAYER_SIDE)(2 * v10 + 2);
         if (!_47C658_faction_index)
             player_side = (PLAYER_SIDE)(2 * v10 + 1);
-        current_level_idx = (LEVEL_ID)(SBYTE3(_46E420_starting_cash_idx) + 30);
+        current_level_idx = (LEVEL_ID)kaos_level(SBYTE3(_46E420_starting_cash_idx));
         game_state = GAME_STATE::Mission;
         if (_47C6E0_task)
             script_deinit(_47C6E0_task);
@@ -2166,7 +2166,7 @@ void script_main_menu_kaos_start(Script *a1)
         single_player_game = 0;
         _47C6DC_dont_execute_unit_handlers = 1;
         netz_42E7F0();
-        current_level_idx = (LEVEL_ID)(SBYTE3(_46E420_starting_cash_idx) + 30);
+        current_level_idx = (LEVEL_ID)kaos_level(SBYTE3(_46E420_starting_cash_idx));
         game_state = GAME_STATE::Mission;
         if (_47C6E0_task)
         {

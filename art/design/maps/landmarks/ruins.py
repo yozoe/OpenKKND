@@ -9,6 +9,11 @@ def turn(p,a,deg,cx,cy,down):
     im=np.concatenate([p*a[...,None],a[...,None]],2)
     o=(im[i,j]*((1-f)*(1-g))[...,None]+im[i,j+1]*((1-f)*g)[...,None]+im[i+1,j]*(f*(1-g))[...,None]+im[i+1,j+1]*(f*g)[...,None])*ok[...,None]
     return o[...,:3]/np.maximum(o[...,3:],1e-3),o[...,3]
+def fade(p,med,worn=False):
+    """Weathered for decades: darker, less colourful, a film of the soil. Still a little lighter than the ordinary houses, so that a landmark is seen at once."""
+    light,colour,dust=(.95,.85,.08) if worn else (.72,.62,.12)      # weathered drawings are dark already
+    grey=p.mean(-1,keepdims=True); p=(grey+(p-grey)*colour)*light
+    return p*(1-dust)+med*dust
 def parts(a,S):
     h,w=a.shape; m=a>.5; st=4; c=m[:h//st*st,:w//st*st].reshape(h//st,st,w//st,st).any((1,3)); lab=np.where(c,np.arange(1,c.size+1).reshape(c.shape),0)
     while True:
@@ -49,3 +54,11 @@ def slump(G,S,med,p,a,x,y,wide,deg,depth,small=(9,-11,12,-8,10),laid=None):
         al=A_[sl][...,None]; G[ya:yb,xa:xb]=G[ya:yb,xa:xb]*(1-al)+P_[sl]*al
         if laid is not None: laid.append((ya,xa,al[...,0].copy(),line[xa-ox:xb-ox]+oy))
         so=soil[sl][...,None]; G[ya:yb,xa:xb]=G[ya:yb,xa:xb]*(1-so)+((med*shade_[...,None])[sl] if laid is None else under[ya:yb,xa:xb]*(1.06-.36*u_)[sl][...,None])*so
+def sink(G,S,p,a,x,y,wide,low):
+    """A shipwreck: the share low of its height is under water, above the water line the hull fades into the colour of the sea. x, y is the middle of the foot of the drawing."""
+    k=wide*S/p.shape[1]; h,w=int(p.shape[0]*k),int(p.shape[1]*k); pad=int(.2*S); N,M=G.shape[:2]
+    p=np.pad(R.resize(p,h,w),((0,pad),(0,pad),(0,0)),mode='edge'); a=np.pad(R.resize(np.repeat(a[...,None],3,2),h,w)[...,0].clip(0,1),((0,pad),(0,pad))); top,left=int(y*S-h-pad),int(x*S-w/2-pad/2); down=low*h; h+=pad; w+=pad
+    m=a>.5; foot=np.where(m.any(0),h-1-m[::-1].argmax(0),0).astype(float); n=max(3,w//14); foot=np.convolve(np.pad(foot,n,mode='edge'),np.ones(2*n+1)/(2*n+1),'valid')-down
+    up=((foot[None]-np.arange(h)[:,None])/(S*.28)).clip(0,1); u,v=max(-top,0),max(-left,0); e=np.s_[top+u:min(top+h,N),left+v:min(left+w,M)]; q=np.s_[u:u+e[0].stop-e[0].start,v:v+e[1].stop-e[1].start]
+    sea=np.median(G[e].reshape(-1,3),0); p=p*(.55+.45*up[...,None])+sea*(.45-.45*up[...,None]); a=a*(.1+.9*up)
+    sh=np.pad(a,((int(.12*S),0),(int(.14*S),0)))[:h,:w]; part=G[e].astype(np.float32)*(1-.3*sh[q][...,None]); G[e]=np.clip(part*(1-a[q][...,None])+p[q]*a[q][...,None],0,255)

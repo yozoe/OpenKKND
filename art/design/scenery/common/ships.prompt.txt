@@ -1,0 +1,16 @@
+Use your built-in image generation tool to paint one sheet of six shipwrecks for a real-time strategy game set decades after a nuclear war, and save it as art/design/scenery/common/ships.png, 1536 x 1024 pixels, landscape. Do not draw it with code. Change no other file.
+The attached pictures are approved sheets of the same game: match their camera (high three-quarter view from above, orthographic, parallel lines stay parallel, no vanishing point), light from the upper left, painterly detail, muted dark colours and degree of decay.
+
+They lie half sunk in shallow sea off a big modern harbour city of about 2010 to 2025. Layout: three columns and two rows of equal fields, one subject in the middle of each field, wide clear gaps between all of them, nothing reaches into the next field.
+Upper row:
+1. the front half of a container ship, snapped off with a clean jagged break showing open decks and ribs, bow pointing to the upper left and raised, a few rusty containers left on it
+2. the rear half of the same container ship, listing to one side, white superstructure with bridge and funnel gutted, windows gone
+3. a small coastal oil tanker heeled far over, long flat deck with pipes and hatches, a big hole in the side
+Lower row:
+4. a large traditional wooden Arab dhow, rotted and really broken apart: only the high stern and a row of ribs stand out of the water, the mast snapped off and fallen across, loose black planks beside it
+5. a harbour tugboat, stern under water, bow up, tyres on its side, wheelhouse smashed
+6. a toppled steel navigation beacon tower on a concrete base, leaning rigidly, with a rusty buoy beside it
+
+All corroded by decades of salt and rain: thick rust, peeled paint, dark streaks, holes. Broken, not deformed: every part that is left keeps its true straight shape, clean breaks, nothing melted, bent or warped, nothing hangs in the air.
+The lower part of everything is under water: every hull ends below in one soft, slightly irregular water line with a thin darker wet band above it. Do not paint water, foam, sand or shadow.
+Background: perfectly flat uniform pure green (#00FF00). No green paint on the wrecks. No people, letters, numbers, logos, flags or labels.

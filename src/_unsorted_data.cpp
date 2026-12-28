@@ -786,7 +786,7 @@ stru7 array_466028[7] =
 };
 int _466098_cost_multiplier[4] = { 374, 312, 256, 0 };
 const char *slvs[2] = { "SURV.SLV", "MUTE.SLV" };
-LevelDesc levels[68] =
+LevelDesc levels[71] =
 {
 	{
 		"SURV_01.LVL",
@@ -2079,6 +2079,64 @@ LevelDesc levels[68] =
 		0,
 		0,
 		0
+	},
+	// Kaos Mode maps after the 18th, see kaos_level()
+	{
+		"MLTI_19.LVL",
+		"SURV1.WAV",
+		NULL,
+		5000,
+		5000,
+		0,
+		328,
+		5,
+		0,
+		0u,
+		771,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0
+	},
+	{
+		"MLTI_20.LVL",
+		"SURV1.WAV",
+		NULL,
+		5000,
+		5000,
+		0,
+		328,
+		5,
+		0,
+		0u,
+		771,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0
+	},
+	{
+		"MLTI_21.LVL",
+		"SURV1.WAV",
+		NULL,
+		5000,
+		5000,
+		0,
+		328,
+		5,
+		0,
+		0u,
+		771,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0
 	}
 };
 const char *errmsg_save[2] = { "unknown error", "non-specific" };
@@ -2540,7 +2598,7 @@ const char *player_colors[15] =
 	"Gold",
 	"Bronze"
 };
-char *off_46C358[18] =
+char *off_46C358[21] =
 {
 	"Urbane Assault",
 	"War is Heck",
@@ -2559,7 +2617,10 @@ char *off_46C358[18] =
 	"Black Ice",
 	"Oil Basin",    // this one and those after it are made by art/prototype/make_map.py, listed if the file is there
 	"Hunter Valley",
-	"Fallen Capital"
+	"Fallen Capital",
+	"Taedong River",
+	"Dubai Coast",
+	"Tokyo Bay"
 }; // weak
 const char *difficulties[3] = { "EASY  ", "NORMAL", "HARD  " };
 char aAreYouSureYo_0[34] = "Are you sure\nYou want to\n   quit?"; // weak

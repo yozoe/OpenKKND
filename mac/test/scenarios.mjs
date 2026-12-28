@@ -213,7 +213,7 @@ const noMusic = Object.fromEntries(['M', 'S'].flatMap(side => Array.from({ lengt
 // A map of make_map.py: enter, look for rigs without oil, leave
 async function newMap(g, map) {
     const s = await startKaos(g, false, map);
-    check(s.level === 30 + map, `level ${s.level} started`);
+    check(s.level === (map < 18 ? 30 + map : 50 + map), `level ${s.level} started`);
     await g.frames(120);
     const rigless = g.log.filter(l => l.includes('has no oil'));
     check(!rigless.length, rigless[0]);
@@ -817,7 +817,7 @@ export default {
     },
     oilstates: {
         about: 'the four states of an oil deposit, free and under a rig of each side; a rig runs dry', slow: true,
-        query: '?window=1&OPENKKND_LEVEL=47',
+        query: 'debug/?OPENKKND_LEVEL=47',
         async run(g) {
             const start = await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
             const enemy = start.units.find(u => u.enemy && u.side)?.side, left = 40 * 32, top = 58 * 32;
@@ -850,7 +850,7 @@ export default {
     },
     debugpanel: {
         about: 'the debug panel: into a campaign level, units, oil, destroying, the original art', slow: true,
-        query: '?debug&OPENKKND_LEVEL=5',
+        query: 'debug/?OPENKKND_LEVEL=5',
         async run(g) {
             const start = await g.until('level starts', s => s.screen === 'level' && s.units.length > 3, 120);
             check(start.level === 5, `level ${start.level} started`);
@@ -875,15 +875,35 @@ export default {
             await g.picture('original');
         },
     },
+    debugintro: {
+        about: 'the debug page without a level goes to the main menu without the opening video', slow: true,
+        query: 'debug/',
+        async run(g) {
+            await g.until('main menu without a key pressed', s => s.screen === 'menu', 15);
+        },
+    },
+    debugapart: {
+        about: 'the saved games of the debug page are not those of the game, and the game does not start in a level', slow: true,
+        query: '?window=1&OPENKKND_LEVEL=47',
+        async run(g) {
+            await g.mainMenu();
+            const status = (url, options) => g.js(`fetch('${url}', ${JSON.stringify(options ?? {})}).then(r => r.ok ? r.text() : String(r.status))`);
+            const before = await status('data/save.lst');
+            await status('debug/data/save.lst', { method: 'PUT', body: 'debug' });
+            check(await status('debug/data/save.lst') === 'debug', 'the debug page cannot save');
+            check(await status('data/save.lst') === before, 'the debug page changed the saved games of the game');
+            check(!await g.js(`!!document.getElementById('debug')`), 'the panel is in the game');
+        },
+    },
     debugevolved: {
         about: 'the debug page starts Kaos Mode as the Evolved and an Evolved campaign level', slow: true,
-        query: '?debug&OPENKKND_LEVEL=35&OPENKKND_FACTION=1',
+        query: 'debug/?OPENKKND_LEVEL=35&OPENKKND_FACTION=1',
         async run(g) {
             const s = await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
             check(s.level === 35 && s.units.some(u => u.side === s.side && u.unit % 2 === 1), `side ${s.side} is not Evolved`);
             await g.frames(60);
             await g.picture('kaos');
-            await g.js(`location.search = '?debug&OPENKKND_LEVEL=17'`);
+            await g.js(`location.search = '?OPENKKND_LEVEL=17'`);
             await new Promise(r => setTimeout(r, 1500));
             const m = await g.until('campaign starts', s => s.screen === 'level' && s.level === 17 && s.units.length > 3, 120);
             check(m.side === 2, `side ${m.side}`);
@@ -932,9 +952,30 @@ export default {
         about: 'Fallen Capital: a soldier has to walk around the gate', slow: true,
         run: g => walk(g, 17, [1400, 1200], [1400, 800], [1100, 760]),
     },
+    palace: {
+        about: 'Fallen Capital: a soldier walks through the gap in the palace wall', slow: true,
+        run: g => walk(g, 17, [1560, 800], [1720, 560], [1200, 400]),
+    },
     computer: {
         about: 'Oil Basin: what the other sides do in the first minute', slow: true, run: g => otherSides(g, 15),
     },
+    taedong: { about: 'as oilbasin, Taedong River', slow: true, files: noMusic, run: g => newMap(g, 18) },
+    taedongoriginal: { about: 'the same without HD/', slow: true, withoutHd: true, run: g => newMap(g, 18) },
+    bridge19: { about: 'Taedong River: a soldier walks over a bridge to the island', slow: true, run: g => walk(g, 18, [1560, 1080], [2020, 880], [1440, 720]) },
+    okryu19: { about: 'Taedong River: a soldier walks over the Okryu Bridge', slow: true, run: g => walk(g, 18, [1480, 1790], [1880, 1780], [1400, 1440]) },
+    map19: { about: 'as map04, Taedong River', slow: true, run: g => wholeMap(g, 18, 3200, 3200) },
+    dubai: { about: 'as oilbasin, Dubai Coast', slow: true, files: noMusic, run: g => newMap(g, 19) },
+    dubaioriginal: { about: 'the same without HD/', slow: true, withoutHd: true, run: g => newMap(g, 19) },
+    causeway: { about: 'Dubai Coast: a soldier walks over the causeway to the hotel', slow: true, run: g => walk(g, 19, [790, 2176], [330, 2260], [240, 1940]) },
+    map20: { about: 'as map04, Dubai Coast', slow: true, run: g => wholeMap(g, 19, 3200, 3200) },
+    tokyo: { about: 'as oilbasin, Tokyo Bay', slow: true, files: noMusic, run: g => newMap(g, 20) },
+    tokyooriginal: { about: 'the same without HD/', slow: true, withoutHd: true, run: g => newMap(g, 20) },
+    bridge21: { about: 'Tokyo Bay: a soldier walks over the northern bridge', slow: true, run: g => walk(g, 20, [2140, 1088], [2560, 1088], [2040, 840]) },
+    bay21: { about: 'Tokyo Bay: a soldier walks over the southern bridge', slow: true, run: g => walk(g, 20, [2090, 1792], [2370, 1792], [1990, 1540]) },
+    map21: { about: 'as map04, Tokyo Bay', slow: true, run: g => wholeMap(g, 20, 3200, 3200) },
+    computer21: { about: 'as computer, Tokyo Bay', slow: true, run: g => otherSides(g, 20) },
+    computer20: { about: 'as computer, Dubai Coast', slow: true, run: g => otherSides(g, 19) },
+    computer19: { about: 'as computer, Taedong River', slow: true, run: g => otherSides(g, 18) },
     computer18: {
         about: 'as computer, Fallen Capital', slow: true, run: g => otherSides(g, 17),
     },
