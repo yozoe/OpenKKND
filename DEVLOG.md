@@ -12,7 +12,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; Survivors levels 1 to 9, 11 and 13 to 15 |
+| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; Survivors levels 1 to 15 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
 | Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
 
@@ -162,6 +162,17 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
   two thirds of the ring of the museum with its hole.
 - First idea for the layout, not used: tower in the middle at (33, 20), dry lake south of it, canal from east to west as the contested line, three bases north and three south.
 
+### HD maps for Survivors levels 10 and 12
+
+- Made with `reuse_map.py`, landscape `meadow`: 40 and 32 pieces painted, packs 10 and 11 MB. Checked in the browser (`surv10`, `surv12`): overview of both maps and pictures of the game, about 62 fps.
+  Not checked: playing them to their end. Windows: pending. Start each level, look at the whole map, move units past trees and cliffs and over the wooden bridge of level 10, return to the main menu;
+  repeat without `HD/`.
+- Share of tiles the remaining levels find in finished maps (2026-12-28, before levels 10 and 12 were finished):
+  - `canyon`: Survivors 22 99%, 18 96%, 24 93%; Evolved 15 100%, 20 98%, 9 and 23 96%, 11 and 19 95%, 6 91%, 12 85%, 4 73%, 2 72%.
+  - `ruins`: Survivors 23 98%, 19 91%, 21 70%; Evolved 21 99%, 13 95%, 25 92%, 17 73%, 8 72%, 5 68%, 1 65%.
+  - `meadow`: Survivors 20 90%, 16 85%, 17 and 25 76%; Evolved 14 87%, 22 84%, 16 82%, 24 81%, 10 70%, 3 52%, 7 47%.
+- Evolved level 18: `repaint_map.py` cannot read it, the front layer is 40 tiles wide and the ground 44. The scripts have to take the width of each layer first.
+
 ### HD maps for Survivors levels 9, 11 and 13
 
 - Made with `reuse_map.py`, landscape `ruins`, in this order: 38, 48 and 23 pieces painted, packs 15, 18 and 8 MB. Afterwards `clean_joints.py <level> shade` for each: the sand had
@@ -180,7 +191,6 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
 
 - Made with `reuse_map.py`, 14 pieces painted, landscape `canyon`, pack 3 MB. Checked in the browser (`surv08`): the whole map, no seams in the overview and the pictures looked at, units behind trees, 62.5 fps.
   Not checked: playing it to its end. Windows: pending. Start the level, look at the whole map, move units past the trees and cliffs, return to the main menu; repeat without `HD/`.
-- Share of the tiles the next levels find in finished maps: 10 meadow 69%, 12 meadow 68%. Survivors 16 to 25 and the Evolved levels are not measured yet.
 
 ### HD map for Survivors level 7
 
@@ -348,7 +358,7 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
   Anaconda shell (1), bomber's bomb with parachute (8).
 - Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them).
-- Screens: loading, briefing frames, the picture before a new mission. Maps: 37 of 50 campaign levels. Videos: all.
+- Screens: loading, briefing frames, the picture before a new mission. Maps: 35 of 50 campaign levels. Videos: all.
 - Walls have no art and no handler: the game does not use them.
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for

@@ -26,7 +26,7 @@ HT, NX, NY, M = T * S, PW // T, PH // T, 24     # tile in HD pixels, piece in ti
 OUT = K.R + "art/prototype/out/maps/"
 # maps by landscape in the order in which they are made: each one can use those before it. Never change the order of finished maps.
 LIBRARY = {"canyon": ["surv_01", "mlti_06", "mlti_04", "mlti_11", "mlti_10", "mlti_08", "mlti_14", "mlti_02", "surv_02", "surv_03", "surv_08", "surv_15", "surv_14"],
-           "ruins": ["mlti_01", "mlti_13", "mlti_05", "surv_04", "surv_09", "surv_11", "surv_13"], "meadow": ["mlti_03", "mlti_07", "mlti_09", "mlti_12", "mlti_15", "surv_05", "surv_06", "surv_07"]}
+           "ruins": ["mlti_01", "mlti_13", "mlti_05", "surv_04", "surv_09", "surv_11", "surv_13"], "meadow": ["mlti_03", "mlti_07", "mlti_09", "mlti_12", "mlti_15", "surv_05", "surv_06", "surv_07", "surv_10", "surv_12"]}
 LANDSCAPE = {name: landscape for landscape, names in LIBRARY.items() for name in names}
 SURFACES = {
     "canyon": "sandstone cliffs with layers and cracks, dry packed orange-brown desert soil with fine irregular grain, few small "

@@ -919,6 +919,8 @@ export default {
     surv07: { about: 'as map04, Survivors level 7', slow: true, run: g => wholeMap(g, 6, 6400, 1408, true) },
     surv08: { about: 'as map04, Survivors level 8', slow: true, run: g => wholeMap(g, 7, 1856, 1408, true) },
     surv09: { about: 'as map04, Survivors level 9', slow: true, run: g => wholeMap(g, 8, 2560, 1408, true) },
+    surv10: { about: 'as map04, Survivors level 10', slow: true, run: g => wholeMap(g, 9, 2624, 2432, true) },
+    surv12: { about: 'as map04, Survivors level 12', slow: true, run: g => wholeMap(g, 11, 2560, 1600, true) },
     surv11: { about: 'as map04, Survivors level 11', slow: true, run: g => wholeMap(g, 10, 1920, 3200, true) },
     surv13: { about: 'as map04, Survivors level 13', slow: true, run: g => wholeMap(g, 12, 1728, 1856, true) },
     surv14: { about: 'as map04, Survivors level 14', slow: true, run: g => wholeMap(g, 13, 2368, 1600, true) },
