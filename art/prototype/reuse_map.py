@@ -25,7 +25,7 @@ from repaint_map import S, T, PW, PH
 HT, NX, NY, M = T * S, PW // T, PH // T, 24     # tile in HD pixels, piece in tiles, half of the blended border
 OUT = K.R + "art/prototype/out/maps/"
 # maps by landscape in the order in which they are made: each one can use those before it. Never change the order of finished maps.
-LIBRARY = {"canyon": ["surv_01", "mlti_06", "mlti_04", "mlti_11", "mlti_10", "mlti_08", "mlti_14", "mlti_02", "surv_02", "surv_03"],
+LIBRARY = {"canyon": ["surv_01", "mlti_06", "mlti_04", "mlti_11", "mlti_10", "mlti_08", "mlti_14", "mlti_02", "surv_02", "surv_03", "surv_08", "surv_15", "surv_14"],
            "ruins": ["mlti_01", "mlti_13", "mlti_05", "surv_04"], "meadow": ["mlti_03", "mlti_07", "mlti_09", "mlti_12", "mlti_15", "surv_05", "surv_06", "surv_07"]}
 LANDSCAPE = {name: landscape for landscape, names in LIBRARY.items() for name in names}
 SURFACES = {
