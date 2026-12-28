@@ -12,7 +12,7 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; Survivors levels 1 to 8, 14 and 15 |
+| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; Survivors levels 1 to 9, 11 and 13 to 15 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
 | Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
 
@@ -162,6 +162,14 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
   two thirds of the ring of the museum with its hole.
 - First idea for the layout, not used: tower in the middle at (33, 20), dry lake south of it, canal from east to west as the contested line, three bases north and three south.
 
+### HD maps for Survivors levels 9, 11 and 13
+
+- Made with `reuse_map.py`, landscape `ruins`, in this order: 38, 48 and 23 pieces painted, packs 15, 18 and 8 MB. Afterwards `clean_joints.py <level> shade` for each: the sand had
+  dark spots and thin grey lines that repeated. Do the same for later maps of this landscape, but only when no other map is being made.
+- Checked in the browser (`surv09`, `surv11`, `surv13`): overview of the maps and pictures of the game, the ruined skyscraper, the Statue of Liberty, the houses in the water, about 62 fps. A few faint short
+  lines are left on the water of level 11. Not checked: playing them to their end, vehicles on the bridges. Windows: pending. Start each level, look at the whole map, move units past the
+  ruins and over the bridges of levels 9 and 13, return to the main menu; repeat without `HD/`.
+
 ### HD maps for Survivors levels 14 and 15
 
 - Made with `reuse_map.py`, landscape `canyon`, 15 before 14: 20 and 16 pieces painted, packs 3 and 5 MB. Checked in the browser (`surv14`, `surv15`): overview of both maps and pictures of the game,
@@ -172,7 +180,7 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
 
 - Made with `reuse_map.py`, 14 pieces painted, landscape `canyon`, pack 3 MB. Checked in the browser (`surv08`): the whole map, no seams in the overview and the pictures looked at, units behind trees, 62.5 fps.
   Not checked: playing it to its end. Windows: pending. Start the level, look at the whole map, move units past the trees and cliffs, return to the main menu; repeat without `HD/`.
-- Share of the tiles the next levels find in finished maps: 9 ruins 69%, 10 meadow 69%, 12 meadow 68%, 11 ruins 67%, 13 ruins 58%. Survivors 16 to 25 and the Evolved levels are not measured yet.
+- Share of the tiles the next levels find in finished maps: 10 meadow 69%, 12 meadow 68%. Survivors 16 to 25 and the Evolved levels are not measured yet.
 
 ### HD map for Survivors level 7
 
@@ -340,11 +348,12 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
   Anaconda shell (1), bomber's bomb with parachute (8).
 - Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them).
-- Screens: loading, briefing frames, the picture before a new mission. Maps: 40 of 50 campaign levels. Videos: all.
+- Screens: loading, briefing frames, the picture before a new mission. Maps: 37 of 50 campaign levels. Videos: all.
 - Walls have no art and no handler: the game does not use them.
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for
   multiplayer. If such a text turns up, translate it instead of painting the font.
+- Next after the campaign maps: the robots, confirmed by the user on 2026-12-28.
 - Order chosen by the user: robots last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
   `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots and
   the pages of the removed multiplayer mode.
