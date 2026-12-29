@@ -780,6 +780,15 @@ the river needs the room, and distances from west to east are shortened. Its pla
 Windows, pending: start Banks of the Seine in Kaos Mode, cross all four bridges with a tank, drive under the sign in the northwest, walk along the banks, stand behind the Eiffel Tower, the Louvre and Notre-Dame, leave to the main menu; repeat without `HD/`.
 Expected: units cross on the road only, ruins cover what stands behind them, the list of maps shows all 22 with their previews, no crash.
 
+Units drove through ordinary houses and small wrecks on the five landmark maps, 2026-12-29 (reported by the user): 127 of 277 ruins, houses and wrecks blocked nothing. The clearing of old cells (above) had
+freed the cells of every house without blocking the new drawing, and a car between two cells filled neither to 30%. `stand()` in `landmark_map.py` blocks them by half cells now; 2 fragments below one
+cell in size are still open. Only the five `.LVL` files changed, no picture; no base, oil or bunker moved, all can still be reached, also by large units, and the ways are about 1% longer.
+Power stations keep the place free to which the engine sends their tankers (`DOCKS`): a first version had closed one on Dubai Coast. On Taedong River a van stood on such a place since the map was made, so that
+side never got oil; the station at 1223, 528 is one cell further north now, and the van blocks only itself (`unblock`). Limits and reserves are still measured in whole cells without the half ones (`whole()`).
+Tests `tankers18` to `tankers22`: every tanker keeps driving. Windows, pending: watch the tankers of all sides on the five maps for some minutes. Expected: none stands still for good.
+Tests `wreck18`, `bus21`, `bus22` (a tank is sent straight at a car and at two buses) failed on the old levels and pass now, as do `house18`, `sign18` and 22 others of the five maps in the browser.
+Not checked: the other maps, where obstacles are those of the original. Windows, pending: on each of the five maps send a tank and infantry straight at cars, signs and small houses. Expected: they go around.
+
 Kaos Mode menu, 2026-12-29: the plate of the colour button was the wide one since it opens a list and covered the value beside it; it is the narrow one again, as in the original
 (`script_main_menu_kaos_color()`). Tests `lists`, `listsoriginal` and `maplist` pass. Windows, pending: open Kaos Mode, the plate ends before the box with the colour; choose another colour by the button and by its name.
 

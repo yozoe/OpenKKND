@@ -155,7 +155,9 @@ user has approved the picture of a map, `landmark_map.py mlti_18` turns it into 
 the map like any other new one ("A new map"). `plan.py` stops nothing, it prints what is wrong with a map or `ok`.
 
 `landmark_map.py` takes ground, roads, houses and trees from the finished maps `mlti_13` and `mlti_01`, by reference like `make_map.py`. Only tiles changed by a ruin, its shadow or a
-square are stored in the pack. A ruin blocks the cells under its foot; what is higher covers units behind it. The script measures the finished level against the limits of
+square are stored in the pack. A ruin blocks the cells under its foot; what is higher covers units behind it. Houses, cars and signs are
+smaller than a cell: `stand()` blocks the half cells (32 pixels, the step of the engine's ways) in which they stand; `landmark_map.py <map> feet` does only that on a finished level, in 40 seconds.
+It only adds: start from the level of the last commit when a drawing has moved. Keep the lower left of every power station open, tankers unload there; run the tests `tankers18` to `tankers22`. The script measures the finished level against the limits of
 `plan.py` and writes `<map>_plan.png` (red: blocked, black: oil) to `art/prototype/out/maps/`. The paving of a square is a drawing, `square.png` in the scenery folder.
 
 Rules, those marked (c) are checked by `plan.py`:

@@ -1,7 +1,7 @@
 // What mac/test/run.mjs plays. Positions are those of the 640x480 menus or of the game's picture; units are found by their state, not by position.
 
 const UNIT = {    // src/kknd.h, enum UNIT_ID
-    rifleman: 0, monsterTruck: 31, anacondaTank: 34, mobileOutpost: 40, clanhallWagon: 41,
+    rifleman: 0, monsterTruck: 31, anacondaTank: 34, tanker: 23, mutantTanker: 24, mobileOutpost: 40, clanhallWagon: 41,
     plasmaTank: 76, sentinelDroid: 77, mech: 78, gort: 74, powerStation: 48, outpost: 58, clanhall: 59, machineShop: 60, beastEnclosure: 62,
 };
 const PAGE = { main: 0 };
@@ -242,33 +242,62 @@ async function otherSides(g, map) {
 }
 
 // One soldier walks from one place to another, both in pixels of the map; look is the corner of the screen
-async function walk(g, map, from, to, look) {
+// block: left, top, right, bottom of something the unit has to go around
+async function walk(g, map, from, to, look, unit = UNIT.rifleman, block = null) {
     const start = await startKaos(g, false, map);
-    await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${from})`);
+    await g.js(`Module._test_spawn(${unit}, ${start.side}, ${from})`);
     await g.js(`Module._test_look(${look})`);
     await g.frames(60);
-    const near = s => s.units.filter(u => u.side === s.side && u.unit === UNIT.rifleman).sort((a, b) => Math.hypot(a.mapX - from[0], a.mapY - from[1]) - Math.hypot(b.mapX - from[0], b.mapY - from[1]))[0];
+    const near = s => s.units.filter(u => u.side === s.side && u.unit === unit).sort((a, b) => Math.hypot(a.mapX - from[0], a.mapY - from[1]) - Math.hypot(b.mapX - from[0], b.mapY - from[1]))[0];
     const u = near(await g.state());
+    const through = o => check(!block || o.mapX <= block[0] || o.mapX >= block[2] || o.mapY <= block[1] || o.mapY >= block[3], `went through it at ${o.mapX}, ${o.mapY}`);
     for (let i = 0; i < 3; ++i) {      // a click can miss a soldier who still turns or walks
         const now = (await g.state()).units.find(o => o.id === u.id);
         if (Math.hypot(now.mapX - u.mapX, now.mapY - u.mapY) > 20) break;
         await g.click(now.x, now.y);
         await g.frames(10);
         await g.click(to[0] - look[0], to[1] - look[1]);
-        await g.frames(60);
+        for (let k = 0; k < 12; ++k) {
+            await g.frames(5);
+            if (block) through((await g.state()).units.find(o => o.id === u.id));
+        }
     }
     const way = [];
+    let beside = false;
     for (let i = 0; i < 110; ++i) {
         const now = (await g.state()).units.find(o => o.id === u.id);
         if (!now) break;
+        through(now);
+        if (block && !beside && (now.mapX - from[0]) * (to[0] - from[0]) + (now.mapY - from[1]) * (to[1] - from[1]) > Math.hypot(to[0] - from[0], to[1] - from[1]) ** 2 / 2) { beside = true; await g.picture('beside'); }
         way.push(`${now.mapX},${now.mapY}`);
         if (Math.hypot(now.mapX - to[0], now.mapY - to[1]) < 40) break;
-        await g.frames(20);
+        await g.frames(block ? 6 : 20);
     }
     await g.picture('end');
     const [x, y] = way.at(-1).split(',');
     check(Math.hypot(x - to[0], y - to[1]) < 40, `stopped at ${x}, ${y}`);
     g.note(way.filter((p, i) => i % 6 === 0 || i === way.length - 1).join(' '));
+}
+
+// Every tanker has to keep driving between rig and power station
+async function tankers(g, map) {
+    await startKaos(g, false, map);
+    const isTanker = u => u.unit === UNIT.tanker || u.unit === UNIT.mutantTanker, seen = new Map();
+    let last;
+    for (let i = 0; i < 240; ++i) {
+        last = (await g.state()).units.filter(isTanker);
+        for (const u of last) seen.set(u.id, [...seen.get(u.id) ?? [], u]);
+        await g.frames(15);
+    }
+    check(last.length > 5, `${last.length} tankers are left`);
+    const reach = way => Math.hypot(...['mapX', 'mapY'].map(k => Math.max(...way.map(u => u[k])) - Math.min(...way.map(u => u[k]))));
+    // the way of the last 25 seconds; new ones wait for their first rig
+    const still = last.filter(u => seen.get(u.id).length > 200 && reach(seen.get(u.id).slice(-100)) < 60);
+    await g.js(`Module._test_look(${(still[0] ?? last[0]).mapX - 300}, ${(still[0] ?? last[0]).mapY - 240})`);
+    await g.frames(10);
+    await g.picture('end');
+    check(!still.length, `stopped: ${still.map(u => `side ${u.side} at ${u.mapX}, ${u.mapY}`).join('; ')}`);
+    g.note(`${last.length} tankers`);
 }
 
 // Starting money and colour in Kaos Mode
@@ -1046,6 +1075,16 @@ export default {
         about: 'Fallen Capital: a soldier has to walk around the gate', slow: true,
         run: g => walk(g, 17, [1400, 1200], [1400, 800], [1100, 760]),
     },
+    tankers18: { about: 'Fallen Capital: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 17) },
+    tankers19: { about: 'Taedong River: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 18) },
+    tankers20: { about: 'Dubai Coast: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 19) },
+    tankers21: { about: 'Tokyo Bay: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 20) },
+    tankers22: { about: 'Banks of the Seine: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 21) },
+    wreck18: { about: 'Fallen Capital: a tank has to go around a wrecked car', slow: true, run: g => walk(g, 17, [690, 496], [980, 496], [460, 240], UNIT.anacondaTank, [768, 448, 896, 512]) },
+    house18: { about: 'Fallen Capital: a tank has to go around a ruined house', slow: true, run: g => walk(g, 17, [544, 940], [544, 1200], [300, 800], UNIT.anacondaTank, [512, 1024, 608, 1120]) },
+    sign18: { about: 'Fallen Capital: a tank has to go around a billboard', slow: true, run: g => walk(g, 17, [380, 1310], [700, 1310], [150, 1050], UNIT.anacondaTank, [448, 1248, 576, 1344]) },
+    bus21: { about: 'Tokyo Bay: a tank has to go around a wrecked bus', slow: true, run: g => walk(g, 20, [790, 976], [1100, 976], [560, 720], UNIT.anacondaTank, [864, 896, 1024, 1024]) },
+    bus22: { about: 'Banks of the Seine: a tank has to go around a wrecked bus', slow: true, run: g => walk(g, 21, [2450, 912], [2770, 912], [2220, 660], UNIT.anacondaTank, [2528, 896, 2688, 960]) },
     palace: {
         about: 'Fallen Capital: a soldier walks through the gap in the palace wall', slow: true,
         run: g => walk(g, 17, [1560, 800], [1720, 560], [1200, 400]),
