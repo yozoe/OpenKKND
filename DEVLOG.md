@@ -192,8 +192,12 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
   `campaign`: 81 headers and 4 whole maps, 41 MB, none left in memory; it fails when this changes. Windows always read only the headers; its code is unchanged.
 - Proofread again on 2026-12-28 (39 maps of this commit, beside the original): layout, roads, cliffs and buildings agree. Slivers of rock a few pixels high floated in the water, where the top of a
   rock reached into the tile above. `repair_edges.py water <level>` puts water of the same map there: 83 spots in 11 maps (Survivors 4, 9, 11, 13, 19, 23, Evolved 1, 5, 13, 21, 25); rocks,
-  shores and reflections stay. Evolved 10 and 24 and Survivors 17 only have ponds and were left alone. Still visible: a rock top with a ragged upper edge at the shore of Survivors 9, tile (59, 26).
+  shores and reflections stay. Evolved 10 and 24 and Survivors 17 only have ponds and were left alone.
   Checked on macOS (browser): the 11 levels in the automatic test. Windows: pending, look at the shores of Survivors 9 and 23.
+- The other 11 maps (Survivors 1, 2, 3, 5 to 8, 10, 12, 14, 15) proofread beside the original on 2026-12-29: layout, roads, cliffs and buildings agree, and tile borders jump no more than in the
+  original. Two repairs by hand, with a function of its own in place of
+  `slivers()` of `repair_edges.py`: a line of mud in the stream of Survivors 10, tile (70, 34), and the smeared stripe above a rock at the shore of Survivors 9, tile (59, 26). All 50 maps are proofread.
+  Windows: pending, look at both places.
 - Not tested: whole games in these levels, vehicles on the bridges.
 - Windows: pending. Start each new level from the campaign, look at the ground, trees and cliffs in front of units, water and bridges, scroll to all four edges and return to
   the main menu. Expected: HD ground everywhere, no crash. Repeat one level without `HD/`: the original ground.
@@ -744,12 +748,17 @@ Tokyo is corrected and built into the game (approved 2026-12-28): all landmarks,
 Tests `tokyo`, `tokyooriginal`, `bridge21`, `bay21`, `map21` (62.7 fps) and `computer21` pass in the browser, and its pictures were looked at.
 Windows, pending: start Tokyo Bay in Kaos Mode, cross both bridges with a tank, walk along the bay, stand behind Tokyo Tower, the Skytree and the parliament, leave to the main menu; repeat without `HD/`.
 Expected: units cross on the road only, ruins cover what stands behind them, no crash. Known: base 2 (cyan) has 10 of the wanted 10 to 24 parts of free land, just at the limit.
-Dubai is being redrawn: Google Earth has no 3D buildings there, only the flat picture, so heights come from published figures. High-rises stand only along Sheikh Zayed Road and
-round the Burj Khalifa; the coast has walled two-storey villas with flat roofs. Pyongyang and Moscow are not corrected.
+Dubai is corrected and built into the game (approved 2026-12-28): all landmarks, houses, high-rises and wrecks redrawn, every joint, crossing, border and ship looked at enlarged. Google Earth has no 3D
+buildings there, only the flat picture, so heights come from published figures. High-rises stand only along Sheikh Zayed Road and round the Burj Khalifa. The Museum of the Future and the office tower
+changed places, as in reality; a steel trawler replaces the wooden dhow.
+Old houses left traces in Beijing, Tokyo and Dubai: where a new drawing is smaller than the old house, the old cells still blocked units, without anything to see there, and without `HD/` pieces of the old
+houses floated above the ruins. `landmark_map.py` clears both now ("cells of old houses are free now" in its output: Beijing 73, Tokyo 141, Dubai 108); the three maps were built again.
+Browser: the HD pictures of the three maps are the same as before that repair, pixel by pixel, no base, oil or unit moved, and no new cell is blocked. All 16 tests of the three maps and `surv09`, `surv10` pass,
+62.6 to 62.8 fps. Known: base 2 of Tokyo is reckoned with 9 parts of free land now, limit 10, as the others reach more of it; nothing was moved for that.
+Windows, pending: start Beijing, Tokyo Bay and Dubai Coast in Kaos Mode; in Dubai cross the bridge to the Burj Al Arab with a tank, walk along the coast and behind the Burj Khalifa, the Frame and the museum;
+walk close behind small ruins in all three; leave to the main menu; repeat without `HD/`. Expected: no invisible obstacles, no pieces of houses in the air, no crash.
+Pyongyang and Moscow are not corrected.
 
-- Tokyo and Dubai: ordinary houses, high-rises and shops are far too whole, and both maps use the same houses, which are not of the country. Redraw per country.
-- Tokyo: pagoda, parliament and castle tower too whole; cable and deck of the Rainbow Bridge end in the air; small paving under temple, gate, parliament, Skytree and single high-rises.
-- Dubai: ring of the Museum of the Future nearly closed, stairs of the Burj Khalifa too even; the slanted office tower appears three times (22.6,3.1; 34.9,35.8; 20.2,48.8); paving under museum and station.
 - Pyongyang: houses and huts pass. Arch and study house too whole, high-rises too; cliffs along the Taedong although the banks are flat, their rocks cover the bridges;
   the road stub at (40,28) and the paving beside the arch (24,14.5) end in straight cuts.
 - Moscow: colours too bright, dome of Saint Basil's whole, wooden huts, bridges are bare slabs, the square is a blurred rectangle, no grass and no wrecks.

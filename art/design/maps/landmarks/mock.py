@@ -159,7 +159,7 @@ block=cut(hd,box((389,772,500,870)),.03)
 D_='art/design/scenery/'+MAP+'/'
 if MAP in ('dubai','tokyo'):       # the ordinary houses of today, as landmark_map.py uses them
     def of(name):
-        q=R.read_image('art/design/scenery/'+(MAP if MAP=='tokyo' and name!='towers' else 'houses')+'/'+name+'.png')[...,:3]; H,W=q.shape[:2]
+        q=R.read_image('art/design/scenery/'+(MAP if MAP=='dubai' or name!='towers' else 'houses')+'/'+name+'.png')[...,:3]; H,W=q.shape[:2]
         out=[]
         for p,a in [green(q,(int(W*x/3),int(H*y/2),int(W*(x+1)/3),int(H*(y+1)/2))) for y in(0,1) for x in(0,1,2)]:
             ys,xs=np.nonzero(largest(a>.5,.06)); e=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; out.append((p[e],a[e]))      # without what reaches in from the next field
@@ -209,10 +209,15 @@ if MAP=='beijing':     # drawings of their own in the real proportions, see plan
 if MAP=='tokyo':       # one drawing each, three quarters gone, each fallen another way
     for n,f,wide,how in (('浅草寺五重塔','pagoda',5.6,(.15,.9,.9)),('雷门','kaminarimon',4.3,(.15,.9,.6)),('皇居','castle',5.5,(.2,.9,.8)),('国会议事堂','diet',6.8,(.15,.9,.8)),('彩虹大桥','bridge',6,(.12,.9,.7)),('晴空塔','skytree',4.8,(.12,.9,.3))):
         q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide); BIG[id(L[n][0][0])]=((),*how)
+if MAP=='dubai':       # as for Tokyo
+    for n,f,wide,how in (('帆船酒店','burj',6.2,(.15,.9,.9)),('迪拜之框','frame',5.4,(.12,.9,1.1)),('未来博物馆','museum',4.6,(.15,.9,.8)),('地铁站','station',5.2,(.12,.9,.9))):
+        q=sheet(f); c,al=green(q,(0,0,q.shape[1],q.shape[0])); g=c.mean(-1,keepdims=True); red=((c[...,:1]/(c[...,1:2]+1)-1.3)*3).clip(0,1)*.6      # the soil in the drawings is redder than that of the map
+        L[n]=((c*(1-red)+g*np.array([1.2,.97,.74],np.float32)*.95*red,al),wide); BIG[id(L[n][0][0])]=((),*how)
 hero=None
 if os.path.exists(D_+'hero.png'):
     q=sheet('hero'); hero=green(q,(0,0,q.shape[1],q.shape[0]))
 if MAP=='tokyo': BIG|={id(hero[0]):((),.12,1.6,.5)}
+if MAP=='dubai': BIG|={id(hero[0]):((),.12,1.6,2.4)}
 items=[]; pillar=None
 if MAP=='beijing':     # the broken column stands before the wall: a piece of its own
     q=sheet('hero'); hh,ww=q.shape[:2]; yy_,xx_=np.mgrid[:hh,:ww]*1000/ww
@@ -223,6 +228,7 @@ if MAP=='beijing':     # the broken column stands before the wall: a piece of it
     rest=np.where(col[...,None],gr,q); rest=np.where((col&wall)[...,None],np.roll(q,-sh,1),rest)
     hero=green(rest,(0,0,ww,hh)); pillar=green(only,(0,0,ww,hh))
     print('hero',hero[0].shape,'pillar',pillar[0].shape,ww,hh)
+if MAP=='dubai': P['mark']=[[q[0],q[1]-.7,*q[2:]] if q[0]=='迪拜之框' else q for q in P['mark']]       # its pillar stands at the right now, clear of the watchtower of the base
 main=P['mark'][0][0]
 for n,x,y,dx,dy in P['mark']:
     if n not in L: continue
@@ -271,7 +277,13 @@ if own_ and MAP not in ('pyongyang','dubai','tokyo'):          # some of the ord
     far=[q for q in far if clear(q[1],q[2])]
     for i,(n,x,y,dx,dy) in enumerate(far): c,wide=L[own_[i%len(own_)]]; items.append((y+dy/2+.4,(*c,'s'),x,wide,False))
     P['house']=[q for q in P['house'] if q not in far]
-if MAP=='dubai': hs[2]=sized([L['别墅'][0]],2.7)[0]
+if MAP=='dubai':       # the office tower stands only once, beside the museum (landmark_map.py); at its three places three different high-rises
+    other=iter([t_[4],t_[0],t_[1]]); at=[k for k,q in enumerate(items) if q[1] is not None and q[1][0] is L['公寓楼'][0][0]]
+    for k in sorted(at,key=lambda k:items[k][0]): c,al=next(other); g=c.mean(-1,keepdims=True); c=((g+(c-g)*.65)*.86,al); items[k]=(items[k][0],(*c,'s'),items[k][2],3.1,items[k][4]); BIG[id(c[0])]=((),.1,.9,.5)
+    # in reality the office tower stands southeast of the museum, about 200 m away: the two change places
+    k=next(k for k,q in enumerate(items) if q[1] is not None and q[1][0] is L['未来博物馆'][0][0]); items[k]=(4.2,items[k][1],29,*items[k][3:])
+    near=[k for k,q in enumerate(items) if q[1] is not None and abs(q[2]-28.2)<.5 and abs(q[0]-3.2)<.5 and q[1][0] is not L['未来博物馆'][0][0]]; assert len(near)==1,[(q[2],q[0]) for q in items if q[0]<9]
+    q=sheet('office'); office=green(q,(0,0,q.shape[1],q.shape[0])); k=near[0]; items[k]=(11.9,(*office,'s'),29.9,4.2,False); BIG[id(office[0])]=((),.12,.9,.7)
 for i,(n,x,y,dx,dy) in enumerate(P['house']): items.append((y+dy/2,hs[i%len(hs)],x,hs[i%len(hs)][0].shape[1]/S,False))
 for i,(x,y,a_,b_) in enumerate(P['rubble']): items.append((y+b_,ru[i%4],x,ru[i%4][0].shape[1]/S,False))
 m1=R.read_image('art/design/maps/mlti_01/map.jpg'); m1=R.resize(m1,m1.shape[0]*25*S//m1.shape[1],25*S)
@@ -313,6 +325,7 @@ def hidden():
 hidden()
 LEAN={id(L[n][0][0]):v for n,v in (('平壤凯旋门',-7),('五一体育场',-4),('人民大学习堂',6),('主体思想塔',10),('板楼',-6),('圆楼',9),('宫墙北段',4),('宫墙角楼',-6),('宫墙西段',-4),('宫墙南段',2),('大剧院',5),('人民大会堂',-1.5),('国家博物馆',1.5),('毛主席纪念堂',-3),('人民英雄纪念碑',11),('故宫',-3),('天坛',3),('故宫角楼',6),('布鲁克林大桥',-6),('帝国大厦',10),('熨斗大厦',-9),('华盛顿广场拱门',8),('中央车站',-5),('红砖公寓',7),('浅草寺五重塔',8),('雷门',-6),('皇居',7),('国会议事堂',-5),('彩虹大桥',-6),('公寓楼',6)) if n in L}
 if MAP=='dubai' and os.path.exists(D_+'island.png'): LEAN|={k:v for k,v in zip(SMALL,(3,1,3,2,3))}
+if MAP=='dubai': LEAN|={id(office[0]):2,id(L['帆船酒店'][0][0]):-3,id(L['迪拜之框'][0][0]):2,id(L['未来博物馆'][0][0]):-2,id(L['地铁站'][0][0]):2,id(hero[0]):-2}|{id(q[1][0]):v for q,v in zip([q for q in items if id(q[1][0]) in BIG and q[3]==3.1],(3,-3,2))}
 LAID=[]; SMALL=globals().get('SMALL',[])
 for y,c,x,w_,fl in sorted(items,key=lambda q:q[0]):
     if len(c)>2:

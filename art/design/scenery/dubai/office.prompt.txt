@@ -1,0 +1,10 @@
+Use your built-in image generation tool to edit the attached picture, art/design/scenery/dubai/office-ref.png, and save the result as art/design/scenery/dubai/office.png, 1024 x 1024 or larger. Edit it once. Do not draw, tint or filter with code; only the background may be made flat green afterwards.
+
+It is the ruin of one of the Emirates Towers in Dubai, an office tower with a slanted triangular top, sixty years after a nuclear war, in a strategy game seen from above at about 50 degrees, light from the upper left. View, light, scale and material are right. But it is far too whole. Three quarters of it are gone now:
+- What stands: only the rear LEFT corner of the frame, narrow, in the lower part six storeys, going up to three quarters of the old height on two columns with torn stubs of floors.
+- The right side has collapsed into a high heap: floor slabs lying tilted on each other like cards, columns broken at different heights.
+- The slanted triangular top with its aluminium cladding, which people know the tower by, has fallen off and lies in one cracked piece on the heap at the right, its point towards the lower right.
+- The regular grid of storeys is gone: some floors sag, some are missing, gaps of different size.
+- Everything looks weathered: peeled cladding, rust, brown streaks, long dark stains, bare concrete, dust; muted dark colours, nothing clean or shining.
+- Around the feet and all fallen pieces: broken concrete, bent single bars, rubble and reddish brown soil and sand, running out unevenly; no straight lower edge, no round disc of soil.
+Everything fallen lies on something, nothing hangs in the air. The breaks are irregular, never the same bite in every storey, never even stairs. Broken, never melted or warped as a whole. The whole ruin is about as wide as it is high or wider. Background one flat pure green (#00FF00), also seen through all gaps and holes, no cast shadow, a green margin on all sides.

@@ -103,7 +103,7 @@ def settle(G,S,med,p,a,x,y,wide,deg,depth,laid,open_,high=.15,up=.9,tower=0,seed
     g=ground*(1-np.maximum(cast,close)[...,None])
     pic=P_*(1-film[...,None])+(med*(.78+.4*fine[...,None]))*film[...,None]; g=g*(1-lay[...,None])+pic*lay[...,None]
     # broken stone with edges and faces, thick where the soil meets the building, single pieces farther out
-    tone=np.median(P_[m][::97],0); seam=spread(cover*A_,S//8)*spread(lay,S//8)*4; edge=np.argwhere((rr.random((H,W))<seam.clip(0,1)**1.5+.04*(spread(A_,S//2)>.1)*(deep<.2))&(rows>M+h*.1)&(deep<1.2))
+    tone=np.median(P_[m][::97],0); tone=tone*min(1,96/tone.mean()); seam=spread(cover*A_,S//8)*spread(lay,S//8)*4; edge=np.argwhere((rr.random((H,W))<seam.clip(0,1)**1.5+.04*(spread(A_,S//2)>.1)*(deep<.2))&(rows>M+h*.1)&(deep<1.2))
     edge=edge[rr.permutation(len(edge))[:int(wide*46)]] if len(edge) else edge
     for cy,cx in edge[np.argsort(edge[:,0])] if len(edge) else ():
         size=S*(.010+.052*rr.random()**2.6); e=int(size*2)+3

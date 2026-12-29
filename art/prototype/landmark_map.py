@@ -108,17 +108,28 @@ MAPS = {
         fixed=[((A, 36, 18, 4, 6), 29, 27)], foot={(36, 18): 4.3},
         erase=[(19.85, 13.3, 20.55, 14.7), (37.45, 13.3, 38.15, 14.7), (35.85, 21.3, 36.55, 22.7), (21.45, 33.3, 22.15, 34.7), (16.85, 36.3, 17.55, 37.7)], mend=[(37, 22), (18, 37), (37, 37)],
         ends=[((3.6, 32.8, 6.6, 35.2), "right")],
+        old=dict(small="dubai/small", towers="dubai/towers", rubble="dubai/rubble"), settled=((), .08, .7, .2), shallow=.09, dull={"towers": (.65, .86), "small": (.9, .88), "dubai/more": (.72, .8)},
+        # a storey of a high-rise is about as high as that of a villa
+        aged={(2, 6): ("towers", 0, 1.1, 3.05, 3, -2), (18, 20): ("towers", 1, .88, 3.05, 2.8, 2), (27, 32): ("towers", 4, 1, 3, 3.1, 2), (17, 5): ("towers", 3, 1.65, 4.1, 3.6, 0),
+            (16, 11): ("towers", 2, 1.3, 4.2, 3.2, 0), (36, 18): ("towers", 5, 3.4, 4.6, 4.5, 0), (10, 21): ("small", 0, .85, 2, 1.6, 3), (48, 16): ("small", 1, 1.25, 1.62, 1.6, -3),
+            (36, 13): ("small", 2, 1, 2.68, 1.8, 2), (38, 10): ("small", 3, 1, 2.6, 1.8, -2), (36, 42): ("small", 4, .85, 1.5, 1.6, 3), (12, 17): ("small", 5, 1.36, 2.1, 1.8, 3)},
+        # as on Google Earth: at the coast and inland only villas, high-rises along the main road and round the tower; the office tower beside the museum
+        instead={(15.1, 32.05): ("small", 5, 1.8, 3), (15.3, 48.2): ("small", 3, 1.8, -2), (48.3, 19.2): ("small", 4, 1.7, 2), (27, 7): ("towers", 2, 3, 0),
+            (39.88, 20.05): ("dubai/more", 0, 3, 2), (39, 49): ("dubai/more", 1, 3.4, 0), (43.1, 20.05): ("dubai/more", 2, 1.8, -2), (35, 40.68): ("dubai/more", 3, 1.9, 2), (12.3, 17.6): ("dubai/more", 4, 2.4, 0), (47.4, 25.75): ("dubai/more", 5, 2.2, 0)},
+        broad={(29, 26): ((), .12, 1.6, 2.4), (1.9, 34.3): (("left",), .08, .7, .2), (4, 32.9): ((), .15, .9, .9), (38.3, 7.3): ((), .12, .9, 1.1), (29, 4.2): ((), .15, .9, .8), (29.9, 11.9): ((), .12, .9, .7), (21.8, 41.7): ((), .12, .9, .9),
+            (22.6, 3.1): ((), .1, .9, .5), (34.9, 35.8): ((), .1, .9, .5), (20.2, 48.8): ((), .1, .9, .5),
+            **{q: ((), .1, .7, .2) for q in ((24.2, 16.9), (31, 16.9), (25.5, 35.75), (12.5, 32.6), (26.4, 12.8), (28.8, 35.9), (43.5, 23.7))}},
         # open sea on one side, no river: no grass at the bank. Dry grass where the parks are in reality: Zabeel Park at the frame, Safa Park between hotel and tower, the gardens
-        # of Jumeirah near the coast, the golf courses inland; paving at the tower, the museum, the station, the hotel and the high-rises, else sand
-        ground=dict(sand=True, slabs="pyongyang", grass=[(40, 8.8, 6, 4), (15.5, 28.6, 4.4, 3.4), (12.5, 11.5, 3.2, 4.6), (44.5, 43, 5, 4), (9.5, 46.5, 4, 3), (46.5, 27, 3.6, 4), (29, 18.4, 5, 2.2)],
-            paving=[(28.4, 27, 7.6, 2.4, 3), (30, 12, 4.4, 1.8), (21.6, 42.2, 3.8, 1.7), (31, 33.6, 4.6, 2, 3), (4.8, 34, 2.8, 1.9), (27.6, 4.4, 3, 3.4)]),
+        # of Jumeirah near the coast, the golf courses inland; paving at the tower, the hotel and the high-rises, else sand
+        ground=dict(sand=True, slabs="pyongyang", grass=[(40, 8.8, 6, 4), (15.5, 28.6, 4.4, 3.4), (12.5, 11.5, 3.2, 4.6), (44.5, 43, 5, 4), (9.5, 46.5, 4, 3), (46.5, 27, 3.6, 4), (29, 18.4, 5, 2.2), (30.4, 11.6, 4, 2)],
+            worn=.3, paving=[(27, 27, 3.6, 2.6, 3), (32.4, 26.3, 3.6, 1.3, 2.4), (30.2, 28.6, 2.4, 1.1, 2), (31, 33.6, 4.6, 2, 3), (4.8, 34, 2.8, 1.9), (27.6, 4.4, 3, 3.4)]),
         bridges=[(0, 8.7, 34, 5.3)],
         props=[("common/shops", 3, 4, 24.2, 16.9, 3.2, -4), ("common/shops", 3, 1, 31, 16.9, 2.6, 4), ("common/shops", 3, 3, 25.5, 35.75, 2.8, 4), ("common/shops", 3, 2, 12.5, 32.6, 2.5, -3), ("common/shops", 3, 5, 26.4, 12.8, 2, 5),
-            ("common/wrecks", 5, 0, 19.3, 25.6, 1.2, 9), ("common/wrecks", 5, 1, 38.8, 28.6, 1.2, -8), ("common/wrecks", 5, 2, 45.9, 20.9, 2.1, 6), ("common/wrecks", 5, 3, 16.2, 44.6, 1.8, 5), ("common/wrecks", 5, 4, 35.3, 19.6, 1.1, -7),
-            ("common/wrecks", 5, 5, 42.3, 39, 1, 8), ("common/wrecks", 5, 6, 29.6, 13, 1.4, -5), ("common/wrecks", 5, 7, 16.3, 35.9, 1.1, 7), ("common/wrecks", 5, 8, 38.8, 31.6, 1.7, 5), ("common/wrecks", 5, 9, 23.2, 27.6, 1.8, -5),
-            ("common/billboards", 3, 0, 27.6, 16.4, 1.9, 5), ("common/billboards", 3, 1, 42, 35.8, 1.8, 5), ("common/billboards", 3, 2, 26.5, 10, 1.1, 6), ("common/billboards", 3, 3, 28.8, 35.9, 1.9, -4), ("common/billboards", 3, 4, 47.2, 36, 1.9, -3)],
+            ("common/wrecks", 5, 0, 19.6, 17.2, 1, 9), ("common/wrecks", 5, 1, 38.8, 28.6, 1, -8), ("common/wrecks", 5, 2, 45.9, 21.5, 1.8, 6), ("common/wrecks", 5, 3, 16.7, 42.3, 1.5, 5), ("common/wrecks", 5, 4, 35.3, 19.6, 0.95, -7),
+            ("common/wrecks", 5, 5, 42.3, 39, 0.86, 8), ("common/wrecks", 5, 6, 33.6, 13.1, 1.2, -5), ("common/wrecks", 5, 7, 16.3, 35.9, 0.95, 7), ("common/wrecks", 5, 8, 38.8, 31.6, 1.5, 5), ("common/wrecks", 5, 9, 23.2, 27.6, 1.5, -5),
+            ("common/billboards", 3, 0, 27.6, 16.4, 1.9, 5), ("common/billboards", 3, 1, 43.5, 23.7, 1.8, 5), ("common/billboards", 3, 2, 26.5, 10, 1.1, 6), ("common/billboards", 3, 3, 28.8, 35.9, 1.9, -4), ("common/billboards", 3, 4, 47.2, 36, 1.9, -3)],
         # shipwrecks: sheet, columns, number, middle and foot, width, share under water
-        ships=[("common/ships", 3, 0, 3.4, 7.4, 4.6, .2), ("common/ships", 3, 1, 7.3, 12.6, 3.6, .2), ("common/ships", 3, 2, 3, 18.6, 4.4, .11), ("common/ships", 3, 3, 6.2, 24.2, 2.6, .08),
+        ships=[("common/ships", 3, 0, 3.4, 7.4, 4.6, .2), ("common/ships", 3, 1, 7.3, 12.6, 3.6, .2), ("common/ships", 3, 2, 3, 18.6, 4.4, .11), ("dubai/boat", 1, 0, 6.2, 24.2, 3, .16),
             ("common/ships", 3, 4, 2.2, 42.6, 2, .12), ("common/ships", 3, 5, 8.4, 3.2, 1.6, .03), ("dubai/island", 3, 1, 8.25, 31.9, 1.9, .08)]),
     "mlti_21": dict(plan="tokyo", seed=21, keep="art/design/maps/mlti_21/places.json", mend=[(24, 17), (24, 28)], row=(1860, 1300), sheet="common/bridges", beach=True, towers=True, tight=250, wells="plan",
         own=[(14.0, 8.5), (41.0, 8.5), (12.0, 27.0), (39.0, 21.0), (30.5, 37.0), (1.5, 48.0), (18.5, 6.0), (48.5, 10.0), (16.0, 22.0), (45.0, 41.0), (26.0, 36.0), (11.0, 48.0), (14.0, 13.5), (44.5, 7.5), (4, 31), (39.0, 26.0), (32.5, 34.5), (1.5, 43.0)],
@@ -303,7 +314,13 @@ def aged(p, old_houses, busy, canvas, before, even, r):
         name, number, middle, foot, wide, lean = p.get("aged", {}).get((a, b), AGED[a, b])
         if name == "towers" and wide < 2.5: wide *= p.get("high", 1)        # a storey of a high-rise is no lower than that of a house
         foot = p.get("foot", {}).get((a, b), foot)
-        found.append((column + middle, row + foot, wide, lean, .1, *dusty(*cut_out(sheets[name], 3, number))))
+        x, y = column + middle, row + foot
+        for at, q in p.get("instead", {}).items():        # another drawing at this place
+            if np.hypot(at[0] - x, at[1] - y) < .3: name, number, wide, lean = q
+        if name not in sheets: sheets[name] = R.read_image(K.R + "art/design/scenery/%s.png" % name)[..., :3].astype(np.float32)
+        q, a = dusty(*cut_out(sheets[name], 3 if name in path or name.endswith("/more") else 1, number))
+        if name in p.get("dull", {}): q = (q.mean(-1, keepdims=True) * (1 - p["dull"][name][0]) + q * p["dull"][name][0]) * p["dull"][name][1]      # colour and brightness left
+        found.append((x, y, wide, lean, .1, q, a))
     return found, busy & ~there, there
 
 
@@ -344,7 +361,7 @@ def props(p, busy, water):
         if busy[foot].mean() > .3 and wide > 2.2 or water and water.near[foot].any(): print("  no room for %s %d at %.1f, %.1f" % (name, number, x, y)); continue
         if name.endswith("-side"): p.setdefault("deep", set()).add((x, y))
         grey = q.mean(-1, keepdims=True)
-        found.append((x, y, wide, lean, (.1 if "shops" in name and wide < 2.2 else .3) if (x, y) in p.get("broad", {}) else .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
+        found.append((x, y, wide, lean, (.1 if ("shops" in name or "billboards" in name) and wide < 2.2 else .3) if (x, y) in p.get("broad", {}) else .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
     return found
 
 
@@ -439,7 +456,7 @@ def main(name, quick=False):
         y0, y1 = max(int(y - tall - 1.5), 0), min(int(y + 2), H)
         G, laid = canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z].astype(np.float32), []
         broad = p.get("broad", {}).get((round(float(x), 2), round(float(y), 2)))
-        if i >= n_things and p.get("settled"): broad, depth = (*p["settled"], 100 + i), .3       # ordinary houses with soil and stones over the foot like the landmarks
+        if i >= n_things and p.get("settled"): broad, depth = (*p["settled"], 100 + i), min(.3, p.get("shallow", 1) * wide)       # ordinary houses with soil and stones over the foot like the landmarks
         ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, (2, -2, 1, -1, 2) if i >= n_things else (9, -11, 12, -8, 10), laid=laid, broad=broad)
         canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z] = np.clip(G + .5, 0, 255)
         if i < n_things: windows.append([x0 * Z, y0 * Z, x1 * Z, y1 * Z])
@@ -464,6 +481,10 @@ def main(name, quick=False):
     changed = (np.abs(canvas.astype(np.int16) - before).max(-1) > 1).reshape(2 * H, HT, 2 * W, HT).any((1, 3))
     # tiles with nothing but smoother sand keep their original tile for the game without HD files
     redrawn = changed & (np.abs(canvas.astype(np.int16) - bare).max(-1) > 1).reshape(2 * H, HT, 2 * W, HT).any((1, 3)) if bare is not None else changed
+    # but not where an old house or something erased stood: the original tile still shows it
+    gone = housed.repeat(2, 0).repeat(2, 1)
+    for x0, y0, x1, y1 in p["erase"]: gone[int(y0 * 2):int(np.ceil(y1 * 2)), int(x0 * 2):int(np.ceil(x1 * 2))] = True
+    redrawn |= changed & gone
     del bare
     # new ground around a house: what hides units there still does
     for y, x in np.argwhere(changed):
@@ -517,7 +538,8 @@ def main(name, quick=False):
                 if t: own.add(k, y, x, np.frombuffer(levels[n].l.d, np.uint8, 1024, t + 4).reshape(32, 32))
     for y, x in np.argwhere(new):
         n, v, u = cells[y, x]
-        own.box[y, x] = [(6, 0, 0, -2147483648, 16384, 16384)] if blocked[y, x] else [(7, 0, 0, -2147483648, 16384, 16384)] if wet[y, x] else [] if roads[y, x] or water and water.near[y, x] else levels[n].rects(v, u)
+        own.box[y, x] = [(6, 0, 0, -2147483648, 16384, 16384)] if blocked[y, x] else [(7, 0, 0, -2147483648, 16384, 16384)] if wet[y, x] else [] if roads[y, x] or housed[y, x] or water and water.near[y, x] else levels[n].rects(v, u)
+    print("%d cells of old houses are free now" % sum(bool(levels[cells[y, x, 0]].rects(*cells[y, x, 1:])) for y, x in np.argwhere(housed & new & ~blocked & ~wet)))
     hides = (front > 128).reshape(H, Z, W, Z).mean((1, 3)) > .15
     free = ~(taken & ~reserved) & ~blocked & ~hides
     if water: free &= ~water.shore
