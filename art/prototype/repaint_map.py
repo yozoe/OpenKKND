@@ -105,10 +105,13 @@ class Map:
         s.index, s.prints, s.tiles = [], [], []
         for o in layers:
             a, hash = np.zeros((s.h, s.w), np.uint8), 0x811C9DC5
-            tiles = [l.u(o + 20 + 4 * k) for k in range(s.nx * s.ny)]
-            for k, t in enumerate(tiles):
-                y, x = k // s.nx * T, k % s.nx * T
-                if t: a[y:y + T, x:x + T] = np.frombuffer(l.d, np.uint8, T * T, t + 4).reshape(T, T)
+            nx, ny = l.u(o + 12), l.u(o + 16)       # mute_18: the upper layer is narrower than the ground, and empty
+            own, tiles = [l.u(o + 20 + 4 * k) for k in range(nx * ny)], [0] * (s.nx * s.ny)
+            for k, t in enumerate(own):
+                y, x = k // nx * T, k % nx * T
+                if t and x < s.w and y < s.h:
+                    tiles[y // T * s.nx + x // T] = t
+                    a[y:y + T, x:x + T] = np.frombuffer(l.d, np.uint8, T * T, t + 4).reshape(T, T)
                 if k % 7 == 0:      # as map_fingerprint() in src/HdSprites.cpp
                     for i in range(5, T * T, 331): hash = ((hash ^ (l.d[t + 4 + i] if t else 0)) * 0x01000193) & 0xffffffff
             s.index.append(a); s.prints.append(hash); s.tiles.append(tiles)

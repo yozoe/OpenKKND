@@ -49,7 +49,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
             first = false;
         }
     }
-    snprintf(part, sizeof(part), "],\"viewX\":%d,\"viewY\":%d,\"oil\":[", _47C380_mapd.mapd_cplc_render_x >> 8, _47C380_mapd.mapd_cplc_render_y >> 8);
+    snprintf(part, sizeof(part), "],\"viewX\":%d,\"viewY\":%d,\"mapWidth\":%d,\"mapHeight\":%d,\"oil\":[", _47C380_mapd.mapd_cplc_render_x >> 8, _47C380_mapd.mapd_cplc_render_y >> 8,
+        is_mission_running ? map_get_width_global() >> 8 : 0, is_mission_running ? map_get_height_global() >> 8 : 0);
     json += part;
     if (is_mission_running && oilspot_sentinel.next) {
         for (OilDeposit *o = oilspot_sentinel.next; o != &oilspot_sentinel; o = o->next) {

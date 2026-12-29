@@ -20,6 +20,22 @@ EM_ASYNC_JS(int, host_load_file, (const char *path), {
     }
 });
 
+// Only the first bytes of a game file. The maps are large and all their headers are read at the start.
+EM_ASYNC_JS(int, host_load_start, (const char *path, int size), {
+    const name = UTF8ToString(path);
+    try {
+        const response = await fetch('data' + name, { headers: { Range: 'bytes=0-' + (size - 1) } });
+        if (!response.ok) return 0;
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        FS.mkdirTree(name.substring(0, name.lastIndexOf('/')) || '/');
+        FS.writeFile(name, bytes.slice(0, size));    // a server without ranges sends everything
+        return 1;
+    } catch (e) {
+        console.error('cannot load ' + name + ': ' + e);
+        return 0;
+    }
+});
+
 // Hands a file the game has written (saves, progress) to the host, which keeps it on disk.
 EM_ASYNC_JS(int, host_save_file, (const char *path), {
     const name = UTF8ToString(path);
@@ -34,6 +50,11 @@ EM_ASYNC_JS(int, host_save_file, (const char *path), {
 });
 
 static std::map<FILE *, std::string> written_files;
+static std::map<FILE *, std::string> map_files;     // HD maps, removed from the in-memory file system when they are closed
+
+static bool is_hd_map(const std::string &path) {
+    return path.size() > 4 && path.compare(path.size() - 4, 4, ".hdm") == 0;
+}
 
 extern "C" FILE *__real_fopen(const char *path, const char *mode);
 
@@ -44,7 +65,12 @@ extern "C" FILE *__wrap_fopen(const char *path, const char *mode) {
         file = __real_fopen(path, mode);
     }
     if (file && mode[0] == 'w') written_files[file] = path;
+    if (file && mode[0] == 'r' && is_hd_map(path)) map_files[file] = path;
     return file;
+}
+
+FILE *host_open_start(const char *path, int size) {
+    return host_load_start(path, size) ? fopen(path, "rb") : nullptr;
 }
 
 extern "C" int __real_fclose(FILE *file);
@@ -56,7 +82,14 @@ extern "C" int __wrap_fclose(FILE *file) {
         path = written->second;
         written_files.erase(written);
     }
+    std::string map_path;
+    auto map = map_files.find(file);
+    if (map != map_files.end()) {
+        map_path = map->second;
+        map_files.erase(map);
+    }
     int result = __real_fclose(file);
+    if (!map_path.empty()) remove(map_path.c_str());
     if (result == 0 && !path.empty() && !host_save_file(path.c_str())) return EOF;
     return result;
 }

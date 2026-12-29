@@ -12,9 +12,9 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
 | HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; Survivors levels 1 to 15 |
+| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; all 50 campaign levels, Survivors and Evolved 1 to 25 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
-| Still original | The other campaign maps, robots, videos; the small font stays as it is, see "Art that is still original" |
+| Still original | Robots, videos; the small font stays as it is, see "Art that is still original" |
 
 ### Known gaps
 
@@ -162,6 +162,29 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
   two thirds of the ring of the museum with its hole.
 - First idea for the layout, not used: tower in the middle at (33, 20), dry lake south of it, canal from east to west as the contested line, three bases north and three south.
 
+### HD maps for the rest of the campaign
+
+- Survivors levels 16 to 25 and Evolved levels 1 to 25, made with `reuse_map.py` one after another in the order of `LIBRARY`; the levels of the ruins afterwards with
+  `clean_joints.py <level> shade`. All 50 campaign levels have an HD map now.
+- Evolved level 18: its front layer is 40 tiles wide and the ground 44, and the front layer is empty. `repaint_map.py` reads every layer with its own size now. The engine
+  does not find an HD version of the empty layer and draws nothing, as before.
+- Thin grey lines on soil and yellow ones on water stood at the borders of tiles that `clean_joints.py` cannot exchange, as they show a crack or some stones. They come from
+  pieces that were painted beside a road or a shore. New script `repair_edges.py`: the map gets repaired copies of such tiles as small pictures of its own. Run for all 14
+  campaign levels of the ruins, Survivors 4, 9, 11 and 13 included, each pack grew by 1 to 2 MB; 10 to 27 weak marks per map are left. In water, tiles still differ a little
+  in brightness.
+- Test: `surv16` to `surv25` and `mute01` to `mute25`. The number of a level is its place in `levels[]`, not its number in the campaign: Evolved 1 to 15 are 15 to 29,
+  Survivors 16 to 25 are 48 to 57, Evolved 16 to 25 are 58 to 67. With wrong numbers the test opened smaller maps and put its soldiers beside them, where the computer
+  player hung in an endless loop (`script_409770_ai`): a unit that is destroyed twice is taken off a list twice. It happened only that way, so the engine is unchanged.
+  `wholeMap()` compares the size of the map now, `test_state()` has `mapWidth` and `mapHeight`.
+- Checked in the browser: the test of each of the 35 levels passed at 62 to 63 fps, the four older levels of the ruins again after the repair, then the ten normal tests.
+  The overview of every map was looked at, and pictures from the game of levels of all three landscapes.
+- Browser: at the start every map pack was fetched as a whole and stayed in memory, about 900 MB with the new levels, as reading its header opened it. Now only the first 64 bytes
+  are fetched (`host_open_start()` in `mac/platform.cpp`, `do_GET()` in `mac/serve.py`), whole packs when their level is loaded, and they are removed when closed. In the test
+  `campaign`: 81 headers and 4 whole maps, 41 MB, none left in memory; it fails when this changes. Windows always read only the headers; its code is unchanged.
+- Not tested: whole games in these levels, vehicles on the bridges.
+- Windows: pending. Start each new level from the campaign, look at the ground, trees and cliffs in front of units, water and bridges, scroll to all four edges and return to
+  the main menu. Expected: HD ground everywhere, no crash. Repeat one level without `HD/`: the original ground.
+
 ### HD maps for Survivors levels 10 and 12
 
 - Made with `reuse_map.py`, landscape `meadow`: 40 and 32 pieces painted, packs 10 and 11 MB. Checked in the browser (`surv10`, `surv12`): overview of both maps and pictures of the game, about 62 fps.
@@ -171,7 +194,6 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
   - `canyon`: Survivors 22 99%, 18 96%, 24 93%; Evolved 15 100%, 20 98%, 9 and 23 96%, 11 and 19 95%, 6 91%, 12 85%, 4 73%, 2 72%.
   - `ruins`: Survivors 23 98%, 19 91%, 21 70%; Evolved 21 99%, 13 95%, 25 92%, 17 73%, 8 72%, 5 68%, 1 65%.
   - `meadow`: Survivors 20 90%, 16 85%, 17 and 25 76%; Evolved 14 87%, 22 84%, 16 82%, 24 81%, 10 70%, 3 52%, 7 47%.
-- Evolved level 18: `repaint_map.py` cannot read it, the front layer is 40 tiles wide and the ground 44. The scripts have to take the width of each layer first.
 
 ### HD maps for Survivors levels 9, 11 and 13
 
@@ -358,7 +380,7 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - Shots: barrage craft (16), missile crab (32), bazooka (32), berserker's arrow (16), war mastodon (16), beetle's acid (3), sapper's bomb (6),
   Anaconda shell (1), bomber's bomb with parachute (8).
 - Dire wolf: 11 pictures of its death. Sidebar: 3 (berserker's icon among them).
-- Screens: loading, briefing frames, the picture before a new mission. Maps: 35 of 50 campaign levels. Videos: all.
+- Screens: loading, briefing frames, the picture before a new mission. Maps: none left. Videos: all.
 - Walls have no art and no handler: the game does not use them.
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for

@@ -161,6 +161,8 @@ async function wholeMap(g, map, width, height, campaign = false) {
     else await startKaos(g, false, map);
     const start = await g.state();
     if (campaign) check(start.level === map, `level ${start.level} started`);
+    // soldiers beside the map make the computer players hang, and a wrong size mostly means a wrong level
+    check(start.mapWidth === width && start.mapHeight === height, `the map has ${start.mapWidth} x ${start.mapHeight} pixels`);
     for (let y = 80; y < height; y += 150) {
         for (let x = 80; x < width; x += 150) await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${x}, ${y})`);
     }
@@ -394,6 +396,17 @@ export default {
             await startCampaign(g);
             await g.picture('start');
             check((await g.state()).level === 0, 'another level started');
+            // the map packs are large: at the start only their headers are fetched, and no pack stays in the in-memory file system
+            const [maps, kept] = await g.js(`(() => {
+                const sizes = performance.getEntriesByType('resource').filter(e => e.name.endsWith('.hdm')).map(e => e.encodedBodySize);
+                const find = d => Module.FS.readdir(d).filter(n => n[0] !== '.').flatMap(n => {
+                    const p = d + (d === '/' ? '' : '/') + n;
+                    return ['/dev', '/proc'].includes(p) ? [] : Module.FS.isDir(Module.FS.stat(p).mode) ? find(p) : p.endsWith('.hdm') ? [p] : []; });
+                return [sizes, find('/')]; })()`);
+            const whole = maps.filter(s => s > 1000);
+            g.note(`${maps.length - whole.length} headers and ${whole.length} whole maps, ${Math.round(whole.reduce((a, b) => a + b, 0) / 1e6)} MB`);
+            check(maps.length > 50 && whole.length < 25, `${whole.length} of ${maps.length} maps were fetched as a whole`);
+            check(!kept.length, `maps stay in memory: ${kept.join(', ')}`);
             await move(g, UNIT.rifleman, 60, 40);
             g.note(`${await g.fps()} fps`);
         },
@@ -925,6 +938,42 @@ export default {
     surv13: { about: 'as map04, Survivors level 13', slow: true, run: g => wholeMap(g, 12, 1728, 1856, true) },
     surv14: { about: 'as map04, Survivors level 14', slow: true, run: g => wholeMap(g, 13, 2368, 1600, true) },
     surv15: { about: 'as map04, Survivors level 15', slow: true, run: g => wholeMap(g, 14, 2624, 2112, true) },
+    // the place in levels[]: Evolved 1 to 15 come before the Kaos Mode maps, Survivors and Evolved 16 to 25 after them
+    surv16: { about: 'as map04, Survivors level 16', slow: true, run: g => wholeMap(g, 48, 1728, 1984, true) },
+    surv17: { about: 'as map04, Survivors level 17', slow: true, run: g => wholeMap(g, 49, 3008, 1984, true) },
+    surv18: { about: 'as map04, Survivors level 18', slow: true, run: g => wholeMap(g, 50, 3840, 2240, true) },
+    surv19: { about: 'as map04, Survivors level 19', slow: true, run: g => wholeMap(g, 51, 2048, 2176, true) },
+    surv20: { about: 'as map04, Survivors level 20', slow: true, run: g => wholeMap(g, 52, 2560, 2112, true) },
+    surv21: { about: 'as map04, Survivors level 21', slow: true, run: g => wholeMap(g, 53, 3200, 3136, true) },
+    surv22: { about: 'as map04, Survivors level 22', slow: true, run: g => wholeMap(g, 54, 3200, 2624, true) },
+    surv23: { about: 'as map04, Survivors level 23', slow: true, run: g => wholeMap(g, 55, 2048, 1792, true) },
+    surv24: { about: 'as map04, Survivors level 24', slow: true, run: g => wholeMap(g, 56, 2368, 2560, true) },
+    surv25: { about: 'as map04, Survivors level 25', slow: true, run: g => wholeMap(g, 57, 2752, 3264, true) },
+    mute01: { about: 'as map04, Evolved level 1', slow: true, run: g => wholeMap(g, 15, 1920, 1216, true) },
+    mute02: { about: 'as map04, Evolved level 2', slow: true, run: g => wholeMap(g, 16, 1856, 2240, true) },
+    mute03: { about: 'as map04, Evolved level 3', slow: true, run: g => wholeMap(g, 17, 1664, 1280, true) },
+    mute04: { about: 'as map04, Evolved level 4', slow: true, run: g => wholeMap(g, 18, 2560, 2560, true) },
+    mute05: { about: 'as map04, Evolved level 5', slow: true, run: g => wholeMap(g, 19, 2048, 1536, true) },
+    mute06: { about: 'as map04, Evolved level 6', slow: true, run: g => wholeMap(g, 20, 1600, 2624, true) },
+    mute07: { about: 'as map04, Evolved level 7', slow: true, run: g => wholeMap(g, 21, 1600, 1344, true) },
+    mute08: { about: 'as map04, Evolved level 8', slow: true, run: g => wholeMap(g, 22, 1600, 3520, true) },
+    mute09: { about: 'as map04, Evolved level 9', slow: true, run: g => wholeMap(g, 23, 2880, 2560, true) },
+    mute10: { about: 'as map04, Evolved level 10', slow: true, run: g => wholeMap(g, 24, 1536, 2688, true) },
+    mute11: { about: 'as map04, Evolved level 11', slow: true, run: g => wholeMap(g, 25, 1600, 2112, true) },
+    mute12: { about: 'as map04, Evolved level 12', slow: true, run: g => wholeMap(g, 26, 1920, 1600, true) },
+    mute13: { about: 'as map04, Evolved level 13', slow: true, run: g => wholeMap(g, 27, 1984, 2240, true) },
+    mute14: { about: 'as map04, Evolved level 14', slow: true, run: g => wholeMap(g, 28, 2304, 1728, true) },
+    mute15: { about: 'as map04, Evolved level 15', slow: true, run: g => wholeMap(g, 29, 2048, 1792, true) },
+    mute16: { about: 'as map04, Evolved level 16', slow: true, run: g => wholeMap(g, 58, 1920, 2432, true) },
+    mute17: { about: 'as map04, Evolved level 17', slow: true, run: g => wholeMap(g, 59, 3840, 2240, true) },
+    mute18: { about: 'as map04, Evolved level 18', slow: true, run: g => wholeMap(g, 60, 1408, 3648, true) },
+    mute19: { about: 'as map04, Evolved level 19', slow: true, run: g => wholeMap(g, 61, 3328, 2240, true) },
+    mute20: { about: 'as map04, Evolved level 20', slow: true, run: g => wholeMap(g, 62, 2240, 2240, true) },
+    mute21: { about: 'as map04, Evolved level 21', slow: true, run: g => wholeMap(g, 63, 1920, 2240, true) },
+    mute22: { about: 'as map04, Evolved level 22', slow: true, run: g => wholeMap(g, 64, 2432, 1920, true) },
+    mute23: { about: 'as map04, Evolved level 23', slow: true, run: g => wholeMap(g, 65, 1920, 2752, true) },
+    mute24: { about: 'as map04, Evolved level 24', slow: true, run: g => wholeMap(g, 66, 2368, 2112, true) },
+    mute25: { about: 'as map04, Evolved level 25', slow: true, run: g => wholeMap(g, 67, 3200, 3200, true) },
     map17: {
         about: 'as map04, Hunter Valley', slow: true,
         run: g => wholeMap(g, 16, 3200, 2880),

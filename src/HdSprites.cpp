@@ -107,6 +107,10 @@ static int page_count;
 static int patch_page, patch_x, patch_y, patch_height;    // free place for the next patch
 enum PictureKind : uint64_t { SPRITE = 1, COVER_TILE, PUFF_SHAPE, GLOW };    // the upper bits of the id
 
+#ifdef __EMSCRIPTEN__
+FILE *host_open_start(const char *path, int size);    // mac/platform.cpp: fopen() would fetch the whole file
+#endif
+
 static void load_packs() {
     loaded = true;
     for (auto name : pack_names) {
@@ -156,7 +160,11 @@ static void load_packs() {
     for (auto &name : names) {
         HdMap map;
         map.path = std::string(game_data_installation_dir) + "/HD/" + name + ".hdm";
+#ifdef __EMSCRIPTEN__
+        FILE *file = host_open_start(map.path.c_str(), 64);
+#else
         FILE *file = fopen(map.path.c_str(), "rb");
+#endif
         if (!file) continue;
 
         char magic[4];

@@ -25,8 +25,11 @@ from repaint_map import S, T, PW, PH
 HT, NX, NY, M = T * S, PW // T, PH // T, 24     # tile in HD pixels, piece in tiles, half of the blended border
 OUT = K.R + "art/prototype/out/maps/"
 # maps by landscape in the order in which they are made: each one can use those before it. Never change the order of finished maps.
-LIBRARY = {"canyon": ["surv_01", "mlti_06", "mlti_04", "mlti_11", "mlti_10", "mlti_08", "mlti_14", "mlti_02", "surv_02", "surv_03", "surv_08", "surv_15", "surv_14"],
-           "ruins": ["mlti_01", "mlti_13", "mlti_05", "surv_04", "surv_09", "surv_11", "surv_13"], "meadow": ["mlti_03", "mlti_07", "mlti_09", "mlti_12", "mlti_15", "surv_05", "surv_06", "surv_07", "surv_10", "surv_12"]}
+LIBRARY = {"canyon": ["surv_01", "mlti_06", "mlti_04", "mlti_11", "mlti_10", "mlti_08", "mlti_14", "mlti_02", "surv_02", "surv_03", "surv_08", "surv_15", "surv_14", "surv_18", "surv_22", "surv_24",
+                      "mute_15", "mute_20", "mute_09", "mute_23", "mute_11", "mute_19", "mute_06", "mute_12", "mute_04", "mute_02"],
+           "ruins": ["mlti_01", "mlti_13", "mlti_05", "surv_04", "surv_09", "surv_11", "surv_13", "mute_21", "surv_23", "mute_13", "mute_25", "surv_19",
+                     "mute_17", "mute_08", "surv_21", "mute_05", "mute_01"], "meadow": ["mlti_03", "mlti_07", "mlti_09", "mlti_12", "mlti_15", "surv_05", "surv_06", "surv_07", "surv_10", "surv_12",
+                      "surv_20", "mute_14", "surv_16", "mute_22", "mute_16", "mute_24", "surv_17", "surv_25", "mute_10", "mute_03", "mute_07", "mute_18"]}
 LANDSCAPE = {name: landscape for landscape, names in LIBRARY.items() for name in names}
 SURFACES = {
     "canyon": "sandstone cliffs with layers and cracks, dry packed orange-brown desert soil with fine irregular grain, few small "

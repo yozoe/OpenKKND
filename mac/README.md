@@ -46,7 +46,7 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 - `recruit`, `muterecruit` (soldiers leave the base) and `sidecar` (Evolved bikes) run only when named too. Look at their pictures.
 - `lists` and `listsoriginal` choose starting money and colour from their lists, with and without `HD/`. Only when named.
 - `oilbasin` and `huntervalley` start a map of `make_map.py` without readable music, check that every drill rig stands on oil and leave the level. Only when named.
-- `surv02` to `surv06` save pictures of a whole campaign level like `map04`; `test_set_level()` leads there from the first briefing. Only when named.
+- `surv02` to `surv25` and `mute01` to `mute25` (Evolved) save pictures of a whole campaign level like `map04`; `test_set_level()` leads there from the first briefing. Only when named.
 - `map17` and `computer17` are `map16` and `computer` for Hunter Valley; `map18`, `computer18`, `fallencapital` and `fallencapitaloriginal` (without `HD/`) are
   for Fallen Capital, `gate` sends a soldier around its main ruin.
 - Every scenario fails at its end when something was written below address 1024, which means through a null pointer. That crashes on Windows, but not here.

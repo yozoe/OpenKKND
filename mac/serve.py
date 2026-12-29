@@ -42,6 +42,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return saved
         return os.path.normpath(os.path.join(DATA, relative))
 
+    def do_GET(self):
+        """The first bytes of a game file when only they are asked for (Range: bytes=0-63), everything else as usual."""
+        wanted = re.fullmatch(r"bytes=0-(\d{1,9})", self.headers.get("Range", ""))
+        path = self.translate_path(self.path)
+        if not wanted or self.data_path(self.path) is None or not os.path.isfile(path):
+            return super().do_GET()
+        with open(path, "rb") as file:
+            size = os.fstat(file.fileno()).st_size
+            part = file.read(int(wanted[1]) + 1)
+        if not part:
+            return super().do_GET()
+        self.send_response(206)
+        self.send_header("Content-Type", self.guess_type(path))
+        self.send_header("Content-Range", f"bytes 0-{len(part) - 1}/{size}")
+        self.send_header("Content-Length", str(len(part)))
+        self.end_headers()
+        self.wfile.write(part)
+
     def do_PUT(self):
         relative = self.data_path(self.path)
         size = int(self.headers.get("Content-Length", -1))
