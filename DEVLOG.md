@@ -10,11 +10,11 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Area | State |
 |---|---|
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
-| HD units | All units of both sides with deaths and wrecks. Of the robots from the tech bunkers the Plasma Tank |
+| HD units | All units of both sides with deaths and wrecks. The four robots from the tech bunkers |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
 | HD maps | 15 of 15 Kaos Mode maps and seven new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast, Tokyo Bay and Banks of the Seine; all 50 campaign levels, Survivors and Evolved 1 to 25 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
-| Still original | GORT, Mech and Sentinel Droid, videos; the small font stays as it is, see "Art that is still original" |
+| Still original | Videos; the small font stays as it is, see "Art that is still original" |
 
 ### Known gaps
 
@@ -407,8 +407,15 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
   The ring where its shot hits belongs to the effects and was HD already; it has no picture of its death. Not seen in the game: the small star.
   Windows, pending: in Kaos Mode take a tech bunker until it gives a Plasma Tank, move it in all directions, attack a vehicle and a building, leave to the main menu; repeat without `HD/`.
   Expected: the turret stays on the hull while turning, cyan shots, team colour right, no crash.
-- Next: the other robots. Design sheets are in `art/design/gort`, `mech` and `sentinel_droid`, each with `notes.md`; they wait for the approval of the user. The Sentinel Droid is to be drawn once
-  more. Proposed order: Sentinel Droid, Mech, GORT. Materials, paint and shots can be taken from `plasma_tank.py`.
+- Sentinel Droid, Mech and GORT, 2026-12-29: finished, `art/prototype/units/{sentinel_droid,mech,gort}.py` with `robot.py`, `bin/HD/{sentinel_droid,mech,gort}.hds` (33, 24 and 88 MB), all 196, 180 and
+  399 pictures. The poses of the walks were measured from the original sprites (`trace_walk.py`, see "Walking robots" in `art/README.md`). Every direction of standing and turret, all frames of the walk in three
+  directions and part of the beam were compared with the original in `check.jpg`.
+  Seen in the browser (tests `sentineldroid`, `mech`, `gort`): standing, walking, turning, firing, two team colours, 62.6 to 62.8 fps; the ten normal tests pass. The game has no picture of their death.
+  Not seen: a robot coming out of a tech bunker, all other team colours.
+  Windows, pending: Kaos Mode with bunkers on, open tech bunkers until each robot has come out, move it in all directions, attack infantry, a vehicle and a building, leave to the main menu; repeat without `HD/`.
+  Expected: feet and turret move as in the original, the upper body of the Mech stays on its legs, team colour right (the rings of GORT stay blue for every side, as in the original), no crash, no lack of memory with all four on the map.
+- Tech bunkers in Kaos Mode, read in the code (`Detenshn.cpp`): the switch in the menu decides whether they exist. One can be opened once, by the first unit near it, 28800 to 54000 steps after the start; it gives with
+  equal chance one of the four robots, a tanker or 5000 resources.
 - Order chosen by the user: robots last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
   `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots and
   the pages of the removed multiplayer mode.

@@ -2,7 +2,7 @@
 
 const UNIT = {    // src/kknd.h, enum UNIT_ID
     rifleman: 0, monsterTruck: 31, anacondaTank: 34, mobileOutpost: 40, clanhallWagon: 41,
-    plasmaTank: 76, powerStation: 48, outpost: 58, clanhall: 59, machineShop: 60, beastEnclosure: 62,
+    plasmaTank: 76, sentinelDroid: 77, mech: 78, gort: 74, powerStation: 48, outpost: 58, clanhall: 59, machineShop: 60, beastEnclosure: 62,
 };
 const PAGE = { main: 0 };
 
@@ -300,6 +300,37 @@ async function lists(g) {
     check(cash === 4000, `started with ${cash}`);
 }
 
+// a few of one unit on both sides
+const duel = (unit, name) => ({
+    about: `${name} of two sides: standing, on their way, fighting`, slow: true,
+    async run(g) {
+        const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+        check(other, 'nobody to fight against');
+        const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+        const spawn = (side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
+        for (let i = 0; i < 3; ++i) await spawn(start.side, 90 + i * 80, 90);
+        await g.frames(40);
+        await g.picture('standing');
+        const u = await select(g, unit);
+        await g.click(u.x + 60, u.y + 140);
+        for (let i = 0; i < 4; ++i) {
+            await g.frames(14);
+            await g.picture(`moving-${i}`);
+        }
+        await g.frames(60);
+        const from = own(await g.state(), unit).find(v => v.id === u.id);
+        check(from && Math.hypot(from.mapX - u.mapX, from.mapY - u.mapY) > 40, 'the unit did not move');
+        for (let i = 0; i < 3; ++i) await spawn(other, 360, 70 + i * 90);
+        for (let i = 0; i < 8; ++i) {
+            await g.frames(11);
+            await g.picture(`fight-${i}`);
+        }
+        const s = await g.state(), hurt = s.units.filter(v => v.unit === unit);
+        check(hurt.length < 6 || hurt.some(v => v.hp < u.hp), 'nobody was hit');
+        g.note(`${hurt.map(v => v.hp).join(' ')}; ${await g.fps()} fps`);
+    },
+});
+
 export default {
     menus: {
         about: 'main menu and its pages look like the reference pictures',
@@ -578,35 +609,10 @@ export default {
             g.note(own(await g.state(), bike).map(u => `${u.x},${u.y}`).join(' ') + `; ${await g.fps()} fps`);
         },
     },
-    plasmatank: {
-        about: 'Plasma Tanks of two sides: standing, on their way, fighting', slow: true,
-        async run(g) {
-            const tank = UNIT.plasmaTank, start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
-            check(other, 'nobody to fight against');
-            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
-            const spawn = (side, x, y) => g.js(`Module._test_spawn(${tank}, ${side}, ${left + x}, ${top + y})`);
-            for (let i = 0; i < 3; ++i) await spawn(start.side, 90 + i * 80, 90);
-            await g.frames(40);
-            await g.picture('standing');
-            const u = await select(g, tank);
-            await g.click(u.x + 60, u.y + 140);
-            for (let i = 0; i < 4; ++i) {
-                await g.frames(14);
-                await g.picture(`moving-${i}`);
-            }
-            await g.frames(60);
-            const from = own(await g.state(), tank).find(v => v.id === u.id);
-            check(from && Math.hypot(from.mapX - u.mapX, from.mapY - u.mapY) > 40, 'the tank did not move');
-            for (let i = 0; i < 3; ++i) await spawn(other, 360, 70 + i * 90);
-            for (let i = 0; i < 8; ++i) {
-                await g.frames(11);
-                await g.picture(`fight-${i}`);
-            }
-            const s = await g.state(), hurt = s.units.filter(v => v.unit === tank);
-            check(hurt.length < 6 || hurt.some(v => v.hp < u.hp), 'nobody was hit');
-            g.note(`${hurt.map(v => v.hp).join(' ')}; ${await g.fps()} fps`);
-        },
-    },
+    plasmatank: duel(UNIT.plasmaTank, 'Plasma Tanks'),
+    sentineldroid: duel(UNIT.sentinelDroid, 'Sentinel Droids'),
+    mech: duel(UNIT.mech, 'Mechs'),
+    gort: duel(UNIT.gort, 'GORTs'),
     flamethrower: {
         about: 'how long an ATV Flamethrower needs for a tower, compared with other vehicles', slow: true,
         async run(g) {

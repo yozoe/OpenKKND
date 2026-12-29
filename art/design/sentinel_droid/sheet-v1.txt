@@ -1,0 +1,14 @@
+Use your built-in image generation tool exactly once, with the attached picture as reference. Do not draw with code, do not edit the result. Copy the generated picture to sheet.png in the current directory and stop.
+
+The attached picture shows the original low resolution game sprite enlarged, from a camera 50 degrees above: top row facing the viewer, facing down right, facing right; bottom row facing up right, facing away, facing down left. The black patches are the cast shadow and not part of the machine.
+
+Paint a landscape 3:2 concept model sheet of this ONE machine, for a 3D modeller. Detailed realistic gritty miniature, robust worn pre-war military machine that has stood in a bunker for decades: thick cast and welded armour, bolts, panel joints, chipped paint along edges, rust at joints, scratches, soot, dust on the lower parts, oil stains. Large simple shapes, crisp and readable when the picture is very small. Not sleek, not science fiction plastic, no glossy new paint. Even light, plain light grey background, no cast shadows. No text, no letters, no numbers, no arrows, no emblems, no people, no extra machines.
+Rich cobalt blue is the team colour: use pure cobalt blue only on the parts named below, in large clean connected areas, clearly blue, not grey or teal. All other metal is mid grey to dark gunmetal, never white, without a blue tint. Every view shows exactly the same machine with the same parts on the same side.
+
+Layout: six drawings at one scale in two rows of three with clear gaps. Top row: complete machine from the front, from the side facing right, from the rear. Bottom row: complete machine from straight above facing right; three-quarter front view from a camera 50 degrees above; the gun turret alone, taken off, from the side facing right.
+
+The machine: a low walking gun platform with exactly FOUR legs like a spider, and exactly ONE cannon. No head, no arms, no wheels.
+- Low flat oval body, a thick cobalt blue armoured disc with a pale grey steel frame around it. The frame has four corner sockets.
+- Four identical jointed legs, one at each corner, spread out diagonally (two forward, two backward), each with a grey steel upper piece going outward and slightly up, and a longer grey steel lower piece curving down to a blunt pointed foot. Big round cobalt blue ball joints at hip and at knee, very visible. Stance is as wide as the body is twice.
+- On the middle of the body a turret that turns by itself: an egg shaped cobalt blue armoured housing, longer than wide, thicker at the back, with one grey steel hatch on top at the rear. From its front comes one long thick grey steel laser cannon, wide clamped base narrowing to a straight barrel with a plain square muzzle, about as long as the housing.
+Blue: body disc, turret housing, the ball joints of the legs. The cannon, frame and leg pieces are grey steel.

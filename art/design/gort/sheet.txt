@@ -1,0 +1,17 @@
+Use your built-in image generation tool exactly once, with the attached picture as reference. Do not draw with code, do not edit the result. Copy the generated picture to sheet.png in the current directory and stop.
+
+The attached picture shows the original low resolution game sprite enlarged, from a camera 50 degrees above: top row facing the viewer, facing down right, facing right; bottom row facing up right, facing away, facing down left. The black patches are the cast shadow and not part of the machine.
+
+Paint a landscape 3:2 concept model sheet of this ONE machine, for a 3D modeller. Detailed realistic gritty miniature, robust worn pre-war military machine that has stood in a bunker for decades: thick cast and welded armour, bolts, panel joints, chipped paint along edges, rust at joints, scratches, soot, dust on the lower parts, oil stains. Large simple shapes, crisp and readable when the picture is very small. Not sleek, not science fiction plastic, no glossy new paint. Even light, plain light grey background, no cast shadows. No text, no letters, no numbers, no arrows, no emblems, no people, no extra machines.
+Rich cobalt blue is the team colour: use pure cobalt blue only on the parts named below, in large clean connected areas, clearly blue, not grey or teal. All other metal is mid grey to dark gunmetal, never white, without a blue tint. Every view shows exactly the same machine with the same parts on the same side.
+
+Layout: four full figures of equal height on the same baseline, side by side with clear gaps: front, side (facing right), rear, and three-quarter front view from a camera 50 degrees above. Upright, arms slightly away from the body, feet a little apart, so that every joint is visible.
+
+The machine: a tall humanoid robot, stiff and heavy, narrow long body, two arms, two legs, no weapon in its hands and none on its back. Seven to eight heads tall.
+- Small round head with a smooth pale grey steel dome like a helmet, dark grey face below without mouth or nose, and a pair of short round protruding cobalt blue lenses as eyes, from which it fires its beam. No human face.
+- Broad flat pale grey steel collar ring around the neck, lying on the shoulders like a gorget.
+- Two big rounded cobalt blue shoulder caps, wider than the body.
+- Long straight barrel shaped torso of dark gunmetal plates without a waist, with one vertical dull brown-grey ribbed strip down the middle of the chest and of the back.
+- Dark gunmetal arms with small pale steel elbow joints, and large cobalt blue three-fingered gripping hands.
+- Dark gunmetal thighs with pale steel knee joints, and huge heavy cobalt blue boots from just below the knee to the ground, a third of the height of the robot, wide cuff at the top, each boot ending in a long blunt armoured toe with a groove, thick dark sole.
+Blue: shoulder caps, hands, boots, eyes. Nothing else is blue.
