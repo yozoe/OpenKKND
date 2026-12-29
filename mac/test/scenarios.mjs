@@ -2,7 +2,7 @@
 
 const UNIT = {    // src/kknd.h, enum UNIT_ID
     rifleman: 0, monsterTruck: 31, anacondaTank: 34, mobileOutpost: 40, clanhallWagon: 41,
-    powerStation: 48, outpost: 58, clanhall: 59, machineShop: 60, beastEnclosure: 62,
+    plasmaTank: 76, powerStation: 48, outpost: 58, clanhall: 59, machineShop: 60, beastEnclosure: 62,
 };
 const PAGE = { main: 0 };
 
@@ -578,6 +578,35 @@ export default {
             g.note(own(await g.state(), bike).map(u => `${u.x},${u.y}`).join(' ') + `; ${await g.fps()} fps`);
         },
     },
+    plasmatank: {
+        about: 'Plasma Tanks of two sides: standing, on their way, fighting', slow: true,
+        async run(g) {
+            const tank = UNIT.plasmaTank, start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            check(other, 'nobody to fight against');
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const spawn = (side, x, y) => g.js(`Module._test_spawn(${tank}, ${side}, ${left + x}, ${top + y})`);
+            for (let i = 0; i < 3; ++i) await spawn(start.side, 90 + i * 80, 90);
+            await g.frames(40);
+            await g.picture('standing');
+            const u = await select(g, tank);
+            await g.click(u.x + 60, u.y + 140);
+            for (let i = 0; i < 4; ++i) {
+                await g.frames(14);
+                await g.picture(`moving-${i}`);
+            }
+            await g.frames(60);
+            const from = own(await g.state(), tank).find(v => v.id === u.id);
+            check(from && Math.hypot(from.mapX - u.mapX, from.mapY - u.mapY) > 40, 'the tank did not move');
+            for (let i = 0; i < 3; ++i) await spawn(other, 360, 70 + i * 90);
+            for (let i = 0; i < 8; ++i) {
+                await g.frames(11);
+                await g.picture(`fight-${i}`);
+            }
+            const s = await g.state(), hurt = s.units.filter(v => v.unit === tank);
+            check(hurt.length < 6 || hurt.some(v => v.hp < u.hp), 'nobody was hit');
+            g.note(`${hurt.map(v => v.hp).join(' ')}; ${await g.fps()} fps`);
+        },
+    },
     flamethrower: {
         about: 'how long an ATV Flamethrower needs for a tower, compared with other vehicles', slow: true,
         async run(g) {
@@ -1032,6 +1061,13 @@ export default {
     bridge21: { about: 'Tokyo Bay: a soldier walks over the northern bridge', slow: true, run: g => walk(g, 20, [2140, 1088], [2560, 1088], [2040, 840]) },
     bay21: { about: 'Tokyo Bay: a soldier walks over the southern bridge', slow: true, run: g => walk(g, 20, [2090, 1792], [2370, 1792], [1990, 1540]) },
     map21: { about: 'as map04, Tokyo Bay', slow: true, run: g => wholeMap(g, 20, 3200, 3200) },
+    seine: { about: 'as oilbasin, Banks of the Seine', slow: true, files: noMusic, run: g => newMap(g, 21) },
+    seineoriginal: { about: 'the same without HD/', slow: true, withoutHd: true, run: g => newMap(g, 21) },
+    bridge22: { about: 'Banks of the Seine: a soldier walks over the middle bridge', slow: true, run: g => walk(g, 21, [2048, 1400], [2048, 1800], [1730, 1350]) },
+    island22: { about: 'Banks of the Seine: a soldier walks over the bridge south of Notre-Dame', slow: true, run: g => walk(g, 21, [2880, 2070], [2880, 2470], [2560, 2030]) },
+    sign22: { about: 'Banks of the Seine: a soldier walks along the road under the sign', slow: true, run: g => walk(g, 21, [1088, 200], [1088, 560], [770, 140]) },
+    map22: { about: 'as map04, Banks of the Seine', slow: true, run: g => wholeMap(g, 21, 3200, 3200) },
+    computer22: { about: 'as computer, Banks of the Seine', slow: true, run: g => otherSides(g, 21) },
     computer21: { about: 'as computer, Tokyo Bay', slow: true, run: g => otherSides(g, 20) },
     computer20: { about: 'as computer, Dubai Coast', slow: true, run: g => otherSides(g, 19) },
     computer19: { about: 'as computer, Taedong River', slow: true, run: g => otherSides(g, 18) },

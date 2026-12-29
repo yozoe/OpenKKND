@@ -1,0 +1,15 @@
+Use your built-in image generation tool exactly once, with the attached picture as reference. Do not draw with code, do not edit the result. Copy the generated picture to sheet.png in the current directory and stop.
+
+The attached picture shows the original low resolution game sprite enlarged, from a camera 50 degrees above: top row facing the viewer, facing down right, facing right; bottom row facing up right, facing away, facing down left. The black patches are the cast shadow and not part of the machine.
+
+Paint a landscape 3:2 concept model sheet of this ONE machine, for a 3D modeller. Detailed realistic gritty miniature, robust worn pre-war military machine that has stood in a bunker for decades: thick cast and welded armour, bolts, panel joints, chipped paint along edges, rust at joints, scratches, soot, dust on the lower parts, oil stains. Large simple shapes, crisp and readable when the picture is very small. Not sleek, not science fiction plastic, no glossy new paint. Even light, plain light grey background, no cast shadows. No text, no letters, no numbers, no arrows, no emblems, no people, no extra machines.
+Rich cobalt blue is the team colour: use pure cobalt blue only on the parts named below, in large clean connected areas, clearly blue, not grey or teal. All other metal is mid grey to dark gunmetal, never white, without a blue tint. Every view shows exactly the same machine with the same parts on the same side.
+
+Layout: six drawings at one scale in two rows of three with clear gaps. Top row: complete machine from the front, from the side facing right, from the rear. Bottom row: complete machine from straight above facing right; three-quarter front view from a camera 50 degrees above; the turret with its gun alone, taken off, from straight above facing right.
+
+The machine: a low wide heavy tank carrying an experimental plasma gun. Exactly ONE barrel.
+- Two very large, long, rounded cobalt blue armoured track pods, one on each side, like long pontoons with rounded ends, each covering its running gear completely except for a narrow line of dark tracks and small road wheels at the ground. A cross seam divides each pod's armour near the rear. The pods are the most massive part and reach further forward and backward than the hull.
+- Between them a shorter lower cobalt blue hull with a smooth sloped front, joined to the pods.
+- In the middle a small turret that turns by itself: a compact rounded cobalt blue box; at its rear end exactly three thick pale steel coil hoops lying over it like ribs, running front to back over the rounded back, a plasma coil with a little soot. At its front one bent thick grey steel pipe on each side, curving outward in a half circle from the box to the gun mount. The gun mount is a grey steel fork with a slot in the middle, holding one long straight thick grey steel barrel with a plain open square-edged muzzle. The barrel is about as long as the turret and ends just past the front of the pods.
+- Overall length 46, width 40, height 20.
+Blue: pods, hull, turret box; it is the bluest machine of the army, only gun, hoops, pipes and tracks are grey.

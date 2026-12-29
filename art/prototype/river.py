@@ -55,6 +55,10 @@ class River:
             a, b = int(np.floor(x0 - wide / 2 + .4)), int(np.ceil(x0 + wide / 2 - .4))
             s.wet[y0 - 1:y0 + 1, a:b] = False
             s.near[y0 - 1:y0 + 2, a:b] = True
+        for _, x0, y0, long in p.get("crossings", ()):
+            a, b = int(np.floor(y0 - long / 2 + .4)), int(np.ceil(y0 + long / 2 - .4))
+            s.wet[a:b, x0 - 1:x0 + 1] = False
+            s.near[a:b, x0 - 1:x0 + 1] = True
 
     def paint(s, canvas, r):
         pieces, water = cut()
@@ -84,6 +88,7 @@ class River:
         if s.p.get("beach"):
             for only in (False, True):
                 for q in s.p["bridges"]: s.bridge(canvas, *q, deck_only=only)
+            for q in s.p.get("crossings", ()): s.crossing(canvas, *q)
             return
         # rocks along the bank
         gy, gx = np.gradient(R.blur(np.repeat(s.d[..., None], 3, 2), 6)[..., 0])
@@ -221,6 +226,62 @@ class River:
                 stone = np.array([116, 106, 90], np.float32) * rr.uniform(.6, 1.05) * (1.1 - .35 * (xx + yy))[..., None]
                 stamp(canvas, np.zeros((n, n, 3), np.float32), m * .5, a + n * .3, b + n * .3)
                 stamp(canvas, stone, m, a, b)
+
+
+    def crossing(s, canvas, i, x, y, long):
+        """A bridge that runs north to south, only for maps with a flat bank (beach). One sees the deck, both parapets and the heads of the piers, no arches. x: middle of the road, y: middle, long: length in cells."""
+        sheet = R.read_image(K.R + "art/design/scenery/common/bridges-ns.png")[..., :3]
+        w = sheet.shape[1]
+        q = sheet[:, w * i // 4:w * (i + 1) // 4].astype(np.float32)
+        a = 1 - np.clip((q[..., 1] - np.maximum(q[..., 0], q[..., 2]) - 12) / 50, 0, 1)
+        q[..., 1] = np.minimum(q[..., 1], np.maximum(q[..., 0], q[..., 2]) + 4)
+        rows, cols = np.flatnonzero((a > .5).mean(1) > .1), np.flatnonzero((a > .5).mean(0) > .04)
+        cut = (rows[-1] - rows[0]) // 25                  # without the row of stones across both ends
+        q, a = q[rows[0] + cut:rows[-1] + 1 - cut, cols[0]:cols[-1] + 1], a[rows[0] + cut:rows[-1] + 1 - cut, cols[0]:cols[-1] + 1]
+        hh, ww = int(long * Z), int(1.82 * Z)
+        q, a = R.resize(q, hh, ww), R.resize(np.repeat(a[..., None], 3, 2), hh, ww)[..., 0]
+        third = slice(int(ww * .4), int(ww * .6))
+        line = third.start + int(q[:, third].mean((0, 2)).argmax())        # the white line lies on that of the road
+        rr = np.random.default_rng(61 + i)
+        top, left = y * Z - hh / 2, x * Z - line
+        found = []                                   # colour of the road at both ends
+        for side in (-1, 1):
+            b = int((y + side * (long / 2 + .8)) * Z)
+            part = canvas[max(b - Z // 3, 0):b + Z // 3, int((x - .3) * Z):int((x + .3) * Z)].reshape(-1, 3).astype(np.float32)
+            grey = part[np.ptp(part, axis=1) < 34]
+            if len(grey) > len(part) * .4: found.append(np.median(grey, 0))
+        middle = np.abs(np.arange(ww) - line)[None] / Z
+        if found:
+            road, grey = np.mean(found, 0), q.mean(-1, keepdims=True)
+            q = q * (1 + (road / np.median(q[hh // 4:-hh // 4, int(line - .3 * Z):int(line + .3 * Z)].reshape(-1, 3), 0) - 1) * .8)
+            m = np.clip((grey - road.mean() * 1.15) / 40, 0, 1) * (middle > .4)[..., None]
+            q = q * (1 - m) + (grey + (q - grey) * .75) * np.array([.76, .75, .7], np.float32) * m
+        rough = lambda n, k: (R.resize(rr.random((hh // n + 3, ww // n + 3, 3)).astype(np.float32), hh, ww)[..., 0] - .5) * k
+        wear = np.clip(rough(60, .75) + rough(14, .35), -.6, .6)
+        v = np.clip((np.arange(hh) / Z + top / Z) * Q, 0, s.h * Q - 1).astype(int)
+        u = np.clip((np.arange(ww) / Z + left / Z) * Q, 0, s.w * Q - 1).astype(int)
+        water = lambda k, c: R.resize(np.repeat(np.clip(s.d[np.ix_(v[::8], u[::8])] * k + c + wear[::8, ::8] * 2.2, 0, 1)[..., None], 3, 2), hh, ww)[..., 0]
+        along = np.minimum(np.arange(hh), np.arange(hh)[::-1])[:, None] / Z
+        fade = np.clip((along - .28 + wear * .7) * 2.6, 0, 1)
+        dust = np.clip(1 - (along - .3 + wear) / .85, 0, 1) * np.clip(.35 + wear, 0, 1)
+        over = water(5, 3)
+        fade, dust = np.maximum(fade, over), dust * (1 - over)               # over the water the deck is whole
+        wider = np.clip((middle - .47 + wear * .1) / .06, 0, 1)               # the parapets break off on the bank, the heads of the piers stand in the water
+        heads = np.clip((middle - .68) / .05, 0, 1)
+        fade = fade * (1 - wider) + np.minimum(fade, water(3.5, 1.15)) * wider * (1 - heads) + water(6, -.6) * wider * heads
+        a = np.clip(a, 0, 1) * fade
+        stamp(canvas, np.zeros_like(q), a * water(6, 0) * .42, top + .2 * Z, left + .2 * Z)
+        stamp(canvas, q, a * (1 - dust * .75), top, left)
+        for _ in range(130 if Z > 100 else 0):       # rubble of the parapets on the banks
+            u, side = rr.choice([-1, 1]) * rr.uniform(.44, .95), rr.integers(2)
+            b, c = (x + u) * Z, top + (rr.uniform(-.1, 1.3) * Z if side else hh - rr.uniform(-.1, 1.3) * Z)
+            if s.d[min(max(int(c / Z * Q), 0), s.h * Q - 1), min(int(b / Z * Q), s.w * Q - 1)] > -.05: continue
+            n = int(rr.uniform(.035, .1) * Z)
+            yy, xx = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]
+            t = rr.uniform(0, 3.1)
+            m = np.clip((1 - np.maximum(np.abs(xx * np.cos(t) + yy * np.sin(t)) * 1.3, np.abs(yy * np.cos(t) - xx * np.sin(t)) * 1.7)) * n / 3, 0, 1)
+            stamp(canvas, np.zeros((n, n, 3), np.float32), m * .5, c + n * .3, b + n * .3)
+            stamp(canvas, np.array([116, 106, 90], np.float32) * rr.uniform(.6, 1.05) * (1.1 - .35 * (xx + yy))[..., None], m, c, b)
 
 
 def beside(lines, y, x, top, left, h, w, room=.62):

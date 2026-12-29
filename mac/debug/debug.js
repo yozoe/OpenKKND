@@ -12,10 +12,10 @@
     '中立': { 67: '科技地堡', 68: '小屋' },
   };
   const OIL = { '富矿': 100000, '普通': 40000, '快枯竭': 4000, '枯竭': 0 };
-  const KAOS = { 16: '中央油田', 17: '猎人谷', 18: '北京中轴线', 19: '平壤大同江', 20: '迪拜海岸', 21: '东京湾' };
+  const KAOS = { 16: '中央油田', 17: '猎人谷', 18: '北京中轴线', 19: '平壤大同江', 20: '迪拜海岸', 21: '东京湾', 22: '塞纳河畔' };
   const two = n => String(n).padStart(2, '0'), range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const LEVELS = [    // the order of levels[] in src/_unsorted_data.cpp
-    ['混战地图', range(1, 21).map(n => [n < 19 ? 29 + n : n + 49, `mlti_${two(n)}`, `${n} ${KAOS[n] ?? ''}`])],
+    ['混战地图', range(1, 22).map(n => [n < 19 ? 29 + n : n + 49, `mlti_${two(n)}`, `${n} ${KAOS[n] ?? ''}`])],
     ['幸存者战役', range(1, 25).map(n => [n < 16 ? n - 1 : n + 32, `surv_${two(n)}`, `第 ${n} 关`])],
     ['进化者战役', range(1, 25).map(n => [n < 16 ? n + 14 : n + 42, `mute_${two(n)}`, `第 ${n} 关`])],
   ];

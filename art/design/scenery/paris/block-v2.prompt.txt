@@ -1,0 +1,1 @@
+Edit only the green background of the supplied block.png. Replace all background including between bars with a single perfectly flat digital solid RGB(0,255,0) #00FF00 chroma key matte, absolutely no noise, grain, texture, gradient or shadow on green. Preserve the ruin, silhouette, detail, framing, wide aspect ratio, colours and lighting exactly.

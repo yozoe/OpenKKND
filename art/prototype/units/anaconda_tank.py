@@ -99,9 +99,57 @@ def hull_wear(m):
         fleck(m,(s*4.52,23.03,9+s),(.68,0,0),(0,0,-1.72),oil,66+s)
         fleck(m,(s*6.5,23.03,5.2),(1.24,0,0),(0,0,-.65),dust,70+s)
 
+PROW=[(-24,8),(-21,9.2),(-16,11),(-11,12.6),(-5,13.3),(1,13.5)]      # height of the front deck along the hull
+
+def deck(y): return float(np.interp(y,*zip(*PROW)))
+
+def strip(m,stations,lift,c,inset=.22):
+    """A plate that lies on the sloping front deck: (y, left, right) at its corners."""
+    ys=sorted({q[0] for q in stations}|{y for y,_ in PROW if stations[0][0]<y<stations[-1][0]})
+    v=[]
+    for i,y in enumerate(ys):
+        a,b=(np.interp(y,[q[0] for q in stations],[q[k] for q in stations]) for k in (1,2))
+        z,e=deck(y),inset*((i==0)-(i==len(ys)-1))      # the upper edge is cut back all round
+        v.extend([(a,y,z-.6),(a+inset,y+e,z+lift),(b-inset,y+e,z+lift),(b,y,z-.6)])
+    m.add(v,grid_faces(len(ys),4),c)
+
+def front_deck(m,wear):
+    """The front deck as on the sheet: armour in separate plates, a hatch, louvres and the grilles in the nose."""
+    lit,mid=tuple(1.22*q for q in blue),tuple(.86*q for q in blue)
+    strip(m,[(-18.9,-4.4,4.4),(-15,-5.1,5.1),(-1,-5.3,5.3)],.06,black,.02)      # dark joints between the plates
+    strip(m,[(-18.5,-3.5,3.5),(-12.4,-4.3,4.3)],.5,lit)
+    strip(m,[(-11.9,-4.35,4.35),(-2.4,-4.5,4.5)],.42,mid)
+    for s in (-1,1):
+        def side(stations,lift,c): strip(m,[(y,*sorted((s*a,s*b))) for y,a,b in stations],lift,c)
+        side([(-19.7,4.75,5.9),(-15.7,5.35,7.9),(-12.6,5.45,8.6)],.62,blue)
+        side([(-12.1,5.5,8.65),(-3.2,5.6,8.8)],.78,lit)
+        # louvres in the side plates
+        side([(-9.6,6.1,8.2),(-5.6,6.1,8.2)],.86,black)
+        for y in (-9.2,-8.2,-7.2,-6.2): side([(y,6.15,8.15),(y+.42,6.15,8.15)],1.16,navy)
+        # grilles in the nose
+        side([(-22.9,.55,3.7),(-20.2,.55,4.5)],.2,black)
+        for y in (-22.5,-21.7,-20.9): side([(y,.7,3.7),(y+.3,.7,3.9)],.42,iron)
+        for x,y,h in [(5.75,-17.4,.62),(7.6,-13.3,.62),(6.1,-11.5,.78),(8.2,-11.5,.78),(6.1,-3.9,.78),(8.2,-3.9,.78),(2.8,-17.7,.5),(3.6,-13.2,.5)]:
+            pin(m,s*x,y,deck(y)+h,.27,navy)
+        # towing eye
+        m.tube([(s*4.9,-23.1,8),(s*4.9,-24.3,8.3),(s*4.9,-24.3,7.2),(s*4.9,-23.1,6.9)],.34,iron,8)
+        for i,(x,y,u,v,h,c) in enumerate([(8.5,-10.6,.2,1.2,.83,chip),(5.8,-5.2,.2,.8,.83,rust),(7.4,-14.8,.24,.9,.67,chip),(3.2,-14.6,.26,1,.55,chip),(3.9,-3.1,.7,.24,.47,rust),(1.9,-18.1,.9,.2,.55,steel)]):
+            t=(deck(y+.1)-deck(y-.1))/.2
+            fleck(wear,(s*x,y+.5*s,deck(y+.5*s)+h),(u,0,0),(0,v,v*t),c,160+7*i+s)
+    # hatch of the driver
+    y=-7.6; z=deck(y)
+    t=(deck(y+1)-deck(y-1))/2
+    ring=lambda r,h: [(r*math.cos(a),y+r*math.sin(a),z+h+t*r*math.sin(a)) for a in np.arange(24)*math.pi/12]
+    for r0,h0,r1,h1,c in ((3.1,.2,2.95,.8,black),(2.75,.6,2.55,1.15,iron),(2.2,1,1.95,1.38,lit)):
+        m.add(ring(r0,h0)+ring(r1,h1),grid_faces(2,24),c)
+    m.box((-1.1,y-.25,z+1.3),(1.1,y+.25,z+1.75),steel)
+    for k in range(6): a=k*math.pi/3+.5; pin(m,2.62*math.cos(a),y+2.62*math.sin(a),z+.95+t*2.6*math.sin(a),.2,steel)
+
 def hull(frame):
     m,lugs,wear=Mesh(),Mesh(),Mesh()
     hull_wear(wear)
+    m_deck=Mesh()
+    front_deck(m_deck,wear)
     body_marks=len(wear.v)
     plate(m,0,1,27,40,2,8,black,5)
     plate(m,0,.5,24,44,4,10,navy,5)
@@ -112,15 +160,13 @@ def hull(frame):
                       (-5,12,13.3),(1,11,13.5)][start:end+1]:
             v.extend((x,y,h) for x,h in [(-w,5),(-w,z-2),(-w+3,z),(w-3,z),(w,z-2),(w,5)])
         m.add(v,grid_faces(end-start+1,6),blue)
+    m.f+=[tuple(i+m.n for i in q) for q in m_deck.f]; m.v+=m_deck.v; m.c+=m_deck.c; m.n+=m_deck.n
     running=Mesh()
     for s in (-1,1):
         x=s*2.6
         m.box((x-2,-24.12,5.5),(x+2,-23.9,7.65),black)
         for z in (6,6.7,7.4):
             m.box((x-1.8,-24.2,z),(x+1.8,-24,z+.14),iron)
-        m.box((x-1.6,-22.7,8.55),(x+1.6,-20,8.94),black)
-        for y in (-22,-21.3,-20.6):
-            m.box((x-1.55,y,8.8),(x+1.55,y+.22,9.1),iron)
         # Track belt around two sprockets, offset half a shoe per phase.
         x=15.5*s
         plate(running,x,2,8,22,.45,8.6,iron)
@@ -220,7 +266,7 @@ def path(name):
 def draw(step):
     sc=reset()
     test=step=='preview'
-    dirs=[0,4,6,8] if test else range(16)
+    dirs=[4,6,8,11] if test else range(16)
     rows=2 if step=='hull' else 1
     cw,ch=CELL
     w,h=len(dirs)*cw,rows*ch
@@ -228,10 +274,10 @@ def draw(step):
         spots=[(math.pi-d*math.pi/8,ground(i*cw+40,r*ch+42+(4 if step!='gun' else -2))) for i,d in enumerate(dirs)]
         place(gun if step=='gun' else lambda: hull(r),spots)
         if test:
-            place(gun,[(a,p+Matrix.Rotation(a,4,'Z')@Vector((0,.6,1.28))) for a,p in spots])
+            place(gun,[(a+2.2,p+Matrix.Rotation(a,4,'Z')@Vector((0,.6,1.28))) for a,p in spots])      # turned aside, so that the front deck is seen
     if step!='gun':
         mesh_object('g',[(-20,-60,0),(w*PX+20,-60,0),(w*PX+20,20,0),(-20,20,0)],[(0,1,2,3)]).is_shadow_catcher=True
-    camera(sc,w,h,4)
+    camera(sc,w,h,8 if test else 4)
     render(sc,os.path.basename(path(step)),6 if test else 22,transparent=True)
 
 def pack():

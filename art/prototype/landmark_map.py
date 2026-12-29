@@ -78,9 +78,9 @@ MAPS = {
             ("beijing/corner-tower", 1, 0, 28.06, 5.5, 4.2, 1), ("beijing/walls-side", 4, 2, 29.6, 7.4, .95, -2),
             ("beijing/walls-side", 4, 0, 19.7, 5.7, .95, 2), ("beijing/walls-side", 4, 5, 20.0, 11.3, 2.4, -2),
             ("beijing/walls", 3, 1, 22.1, 11.1, 2.45, 2), ("beijing/walls", 3, 3, 26.6, 11.1, 2.45, -2), ("beijing/walls-side", 4, 7, 28.75, 11.3, 2.4, 2)]),
-    "mlti_19": dict(plan="pyongyang", seed=19, mend=[(17, 17), (39, 28), (12, 40), (39, 40)], row=(1700, 2200), keep="art/design/maps/mlti_19/places.json", old=dict(small="pyongyang/houses", towers="pyongyang/towers", rubble="pyongyang/huts"), towers=True, tight=True, no_forest=[(46.4, 17.4)],
+    "mlti_19": dict(plan="pyongyang", seed=19, mend=[(17, 17), (39, 28), (12, 40), (39, 40)], row=(1700, 2200), keep="art/design/maps/mlti_19/places.json", old=dict(small="pyongyang/houses", towers="pyongyang/towers", rubble="pyongyang/huts"), settled=((), .08, .7, .2), shallow=.09, dull={"towers": (.95, .82), "small": (.85, .86), "rubble": (.9, .9)}, towers=True, tight=True, beach=True, no_forest=[(46.4, 17.4)],
         fixed=[((A, 36, 18, 4, 6), 23, 31)], foot={(36, 18): 4.3},      # its last row belongs to the road,
-        erase=[(17.45, 16.3, 18.15, 17.7), (15.85, 20.3, 16.55, 21.7), (10.85, 39.3, 11.55, 40.7), (43.5, 14.3, 44.15, 15.7), (23.85, 14.3, 24.55, 15.7), (30.9, 22.8, 31.95, 23.7)],
+        erase=[(17.45, 16.3, 18.15, 17.7), (15.85, 20.3, 16.55, 21.7), (10.85, 39.3, 11.55, 40.7), (43.5, 14.3, 44.15, 15.7), (23.85, 14.3, 24.55, 15.7), (30.9, 22.8, 31.95, 23.7), (39.45, 27.3, 40.15, 28.7), (10.85, 27.3, 11.55, 28.7)],
         # where roads are lost under sand: box, and the side where the road goes on
         ends=[((34.2, 1.9, 36.9, 4.1), "right")],
         # the roads of the draft with right angles, because the tiles have no others
@@ -89,17 +89,21 @@ MAPS = {
         contested=[(18.5, 35), (34, 16.5), (36.5, 1.3), (32, 22.6), (23.6, 41.4)],
         swap=[((37, 23), (48, 1.5))],       # the eastern base had eight deposits near it, the one in the northeast four
         rich=(34, 16.5),
-        size={0: 7.9, 1: 5.2},        # width in cells: in reality the stadium is 320 m wide, the arch 50 m
-        without=[7],        # the second ruin of the same block of flats, there is a restaurant instead
+        # each fell in its own way, see mock.py; soil over the foot, a shadow as long as what stands is high
+        broad={(34, 12.9): ((), .15, .9, .8), (21.3, 18.2): ((), .15, .9, .9), (18.4, 33.3): ((), .15, .9, .8), (29.7, 35.7): ((), .12, .35, .6), (9.8, 26.8): ((), .12, 1.6, 1.6),
+            **{q: ((), .12, .9, .6) for q in ((19.1, 3.8), (7.3, 15.9), (9.5, 32.8), (33.6, 38.7))}, **{q: ((), .1, .7, .2) for q in ((14.2, 19.9), (20.2, 24), (46.3, 42.6), (23.2, 20))}},
+        without=[0, 7, 9],        # each block of flats stands only once
+        # no two alike near each other
+        instead={(25.3, 47.6): ("rubble", 3, 2.5, 2), (13.6, 6.95): ("rubble", 4, 2.3, -3), (2.6, 48.95): ("rubble", 5, 2.2, 2), (2.3, 14.2): ("towers", 3, 2.6, 0)},
         props=[("pyongyang/shops", 3, 4, 14.2, 19.9, 2.8, 5), ("pyongyang/shops", 3, 2, 20.2, 24, 3.2, -4), ("pyongyang/shops", 3, 3, 46.3, 42.6, 2.9, 4), ("pyongyang/shops", 3, 1, 41.9, 37.6, 2.9, -5), ("pyongyang/shops", 3, 5, 23.2, 20, 2, 5),
             ("pyongyang/wrecks", 5, 0, 18, 6.6, 1.2, 9), ("pyongyang/wrecks", 5, 1, 18.2, 9.5, 1.2, -8), ("pyongyang/wrecks", 5, 2, 8.6, 18.8, 2.1, 6), ("pyongyang/wrecks", 5, 4, 3.2, 18.1, 1.1, -7),
-            ("pyongyang/wrecks", 5, 3, 31.4, 41.1, 1.8, 5), ("pyongyang/wrecks", 5, 6, 45.4, 22, 1.8, -5), ("pyongyang/wrecks", 5, 7, 37, 14.4, 1.1, 7), ("pyongyang/wrecks", 5, 5, 13, 33.6, 1, 8),
+            ("pyongyang/wrecks", 5, 3, 31.4, 41.1, 1.8, 5), ("pyongyang/wrecks", 5, 6, 45.4, 22.7, 1.8, -5), ("pyongyang/wrecks", 5, 7, 37, 14.4, 1.1, 7), ("pyongyang/wrecks", 5, 5, 13, 33.6, 1, 8),
             ("pyongyang/wrecks", 5, 9, 40.1, 45.6, 1.8, -5), ("pyongyang/wrecks", 5, 8, 40.1, 33.3, 1.2, 5),
-            ("common/billboards", 3, 0, 18.9, 20, 1.9, 5), ("common/billboards", 3, 3, 14.2, 39.1, 1.9, -4), ("common/billboards", 3, 1, 28.2, 41.7, 1.8, 5),
+            ("common/billboards", 3, 0, 18.9, 20, 1.9, 5), ("common/billboards", 3, 3, 14.6, 42.2, 1.9, -4), ("common/billboards", 3, 1, 28.2, 41.7, 1.8, 5),
             ("common/billboards", 3, 2, 40.6, 29.4, 1.1, 6), ("common/billboards", 3, 4, 13.6, 16.3, 1.9, -3)],
         # as in reality: grass along the river, on Rungra island and round the hill of parks behind the arch, paving at the monuments and the high-rises, else sand
-        ground=dict(sand=True, banks=3.4, grass=[(34, 13, 6, 5), (22, 9.5, 4.5, 5), (3, 31, 4.5, 4), (46, 44, 5, 4.5), (47, 17.5, 4, 3), (12, 4, 3.4, 3), (43, 36, 3, 3), (9, 46, 3.6, 3)],
-            paving=[(10, 26, 7.6, 2.8), (19.2, 34, 6.2, 2.4, 3), (28.4, 35.8, 4.4, 2.1, 3), (21, 15.6, 3.8, 1.6), (34, 13.4, 4, 1.4), (34.6, 25.6, 4.6, 3.2)]),
+        ground=dict(sand=True, slabs="pyongyang", banks=2, worn=.42, grass=[(34, 13, 6, 5), (22, 9.5, 4.5, 5), (3, 31, 4.5, 4), (46, 44, 5, 4.5), (47, 17.5, 4, 3), (12, 4, 3.4, 3), (43, 36, 3, 3), (9, 46, 3.6, 3)],
+            paving=[(10, 26, 7.6, 2.8), (19.2, 34, 6.2, 2.4, 3), (28.4, 35.8, 4.4, 2.1, 3), (21.3, 17.6, 3.6, 2), (34, 13.4, 4, 1.4), (34.6, 25.6, 4.6, 3.2)]),
         # drawing on bridges.png, middle and length in cells
         bridges=[(0, 40.1, 3, 6), (3, 27, 15, 5), (4, 41, 15, 5), (1, 29.5, 21, 6), (2, 21.1, 40, 6.6), (5, 26.2, 28, 5.9)]),
     "mlti_20": dict(plan="dubai", seed=20, keep="art/design/maps/mlti_20/places.json", row=(1480, 1760), sheet="common/bridges", beach=True, towers=True, tight=True, wells="plan",
@@ -154,6 +158,32 @@ MAPS = {
             ("common/wrecks", 5, 5, 25.7, 14.4, 0.86, 8), ("common/wrecks", 5, 6, 31.2, 15.8, 1.2, -5), ("common/wrecks", 5, 7, 17.6, 42.6, 0.95, 7), ("common/wrecks", 5, 8, 48.9, 38.6, 1.5, 5), ("common/wrecks", 5, 9, 2.8, 16, 1.5, -5),
             ("common/billboards", 3, 0, 48.9, 31.6, 1.8, 5), ("common/billboards", 3, 4, 49, 45.5, 1.9, -3)],
         ships=[("common/ships", 3, 0, 31, 45.8, 4.2, .2), ("common/ships", 3, 1, 36.6, 45.6, 3.4, .2), ("common/ships", 3, 4, 28.4, 49, 1.9, .12), ("common/ships", 3, 5, 39.6, 48, 1.5, .03)]),
+    "mlti_22": dict(plan="paris", seed=22, keep="art/design/maps/mlti_22/places.json", row=(1860, 1300), sheet="common/bridges", beach=True, towers=True, tight=True, wells="plan",
+        own=[(5.0, 17.0), (1.5, 48.0), (32.0, 9.0), (19.0, 48.0), (37.0, 47.5), (37.0, 10.0), (10.0, 16.0), (6.0, 33.0), (28.5, 16.0), (22.0, 33.0), (42.0, 48.0), (42.5, 17.0), (8.4, 20.4), (11.0, 34.0), (21.0, 12.0), (30.0, 48.0), (48.0, 48.0), (48.0, 17.0)],
+        fixed=[((A, 36, 18, 4, 6), 37, 1)], foot={(36, 18): 4.3}, mend=[(35, 39)],
+        erase=[(35.45, 35.3, 36.15, 36.7), (33.85, 38.3, 34.55, 39.7)],
+        # houses of the time of Haussmann everywhere, high-rises only at the Seine in the southwest, as in reality
+        old=dict(small="paris/small", towers="paris/towers", rubble="paris/rubble", high="paris/highrise"), aged={(36, 18): ("paris/block", 0, 2.6, 4.6, 4.8, 0)},
+        settled=((), .08, .7, .2), shallow=.09, dull={"towers": (.85, .8), "small": (.85, .8), "rubble": (.85, .85), "high": (.85, .82), "paris/block": (.85, .82)},
+        # high-rises of the seventies near the river in the southwest, and the one of Montparnasse
+        instead={(11.85, 39): ("high", 2, 2.3, 2), (20, 39.6): ("high", 0, 2.1, -2), (32.1, 49.05): ("towers", 5, 2.5, 2), (28.85, 19): ("rubble", 5, 2.3, 0), (5.4, 21.75): ("rubble", 3, 2.2, 3), (38.6, 41.95): ("rubble", 4, 2.3, -3),
+            (2.3, 22.6): ("rubble", 4, 2.3, 3), (18.3, 48.2): ("high", 3, 2.4, 2), (7, 17.6): ("towers", 3, 2.4, 2), (40.36, 12.1): ("towers", 5, 2.3, -2),
+            (33, 43): ("high", 5, 2.3, -2), (30, 39.68): ("rubble", 0, 2.2, 3)},
+        woods=[(18.3, 34.6)],
+        props=[("common/shops", 3, 4, 22.4, 38.3, 2.4, -4), ("common/shops", 3, 1, 21, 16.4, 2.3, 4), ("common/shops", 3, 3, 32.4, 38.7, 2.3, 4), ("common/shops", 3, 2, 46.9, 11, 2.3, -3), ("common/shops", 3, 5, 25.8, 34.9, 1.9, 5),
+            ("common/wrecks", 5, 0, 18.1, 7.4, 1, 9), ("common/wrecks", 5, 1, 14.3, 40.8, 1, -8), ("common/wrecks", 5, 2, 40.6, 15.1, 1.8, 6), ("common/wrecks", 5, 3, 26.3, 37, 1.5, 5), ("common/wrecks", 5, 4, 36.2, 5.6, .95, -7),
+            ("common/wrecks", 5, 5, 22.9, 28.9, .86, 8), ("common/wrecks", 5, 6, 43.9, 21.6, 1.2, -5), ("common/wrecks", 5, 7, 14.9, 46.4, .95, 7), ("common/wrecks", 5, 8, 7.4, 13.1, 1.5, 5), ("common/wrecks", 5, 9, 42.6, 40.2, 1.5, -5),
+            ("common/billboards", 3, 0, 26.6, 13.1, 1.8, 5), ("common/billboards", 3, 1, 36.6, 41.1, 1.7, 5), ("common/billboards", 3, 3, 14.2, 38.4, 1.7, -4), ("common/billboards", 3, 4, 17, 5.2, 2.2, -3)],
+        # the stone quays of the Seine, mostly fallen: on the northern banks, where one sees their face
+        ships=[("paris/quays", 3, 0, 15.1, 21.3, 3.4, .1), ("paris/quays", 3, 1, 19.4, 21.1, 3, .1), ("paris/quays", 3, 5, 27.2, 21.7, 2, .1), ("paris/quays", 3, 3, 40.6, 25.6, 3, .1),
+            ("paris/quays", 3, 4, 39.6, 34.4, 3, .1), ("paris/quays", 3, 2, 29.7, 22.05, 2.2, .1)],
+        broad={(14.4, 32.2): ((), .12, .9, 1.2), (12, 12.7): ((), .15, .9, .9), (40.5, 33.1): ((), .15, .9, .9), (38, 20.6): ((), .15, .9, .7), (27.8, 33.9): ((), .15, .9, .9),
+            **{q: ((), .1, .7, .2) for q in ((26.6, 13.1), (22.4, 38.3), (21, 16.4), (32.4, 38.7), (46.9, 11), (25.8, 34.9))}},
+        # as on Google Earth: grass on the Champ de Mars behind the tower, in the Tuileries west of the Louvre, before the Invalides and on both banks; paving round the Arc, in the court of the Louvre,
+        # before the cathedral and under the tower
+        ground=dict(sand=True, banks=2, slabs="pyongyang", worn=.42, grass=[(16.6, 32, 7.4, 4.4), (28, 30, 3.4, 5), (29.5, 18.6, 4.4, 2), (42, 31, 6, 4), (46, 47, 4, 3), (3, 20, 4, 3), (12, 47, 4, 3), (20, 3, 3, 2.4)],
+            paving=[(12, 11.7, 5.2, 3, 2), (37.2, 20, 5.6, 2.6, 2), (39, 32.7, 3.2, 1.5, 2), (12.2, 31.4, 6, 2.2, 2)]),
+        bridges=[], crossings=[(0, 24, 22.4, 5.6), (1, 32, 25.1, 6.6), (2, 45, 26.8, 5), (3, 45, 35.2, 5)]),
 }
 
 
@@ -366,11 +396,12 @@ def props(p, busy, water):
 
 
 def ships(p, canvas):
-    """Wrecks in the sea, where nothing can go anyway."""
+    """Wrecks in the sea and quay walls at the edge of a river, where nothing can go anyway."""
     for name, columns, number, x, y, wide, low in sorted(p.get("ships", ()), key=lambda q: q[4]):
         q, a = cut_out(R.read_image(K.R + "art/design/scenery/%s.png" % name)[..., :3].astype(np.float32), columns, number)
         grey = q.mean(-1, keepdims=True)
-        ruins.sink(canvas, Z, (grey + (q - grey) * .7) * np.array([.93, .93, .8], np.float32), a, x, y, wide, low)
+        tone = [.86, .79, .74] if name.endswith("quays") else [.93, .93, .8]       # stone like that of the ruins
+        ruins.sink(canvas, Z, (grey + (q - grey) * .7) * np.array(tone, np.float32), a, x, y, wide, low)
 
 
 def main(name, quick=False):
@@ -388,7 +419,7 @@ def main(name, quick=False):
         tall = wide * stored["a%d" % i].shape[0] / stored["a%d" % i].shape[1]
         taken[max(int(y - tall), 0):int(y + .6), int(x - wide / 2):int(x + wide / 2) + 1] = True
     for _, a, b, dx, dy in plan["area"]: taken[int(b - dy / 2):int(b + dy / 2) + 1, int(a - dx / 2):int(a + dx / 2) + 1] = True
-    water = river.River(plan, p, H, W) if p.get("bridges") else None
+    water = river.River(plan, p, H, W) if "bridges" in p else None
     if water: taken |= water.near
     p["apart"] = [(x, y - 1) for x, y, wide, _, _ in stored["how"] if wide < 4.6] + [tuple(plan["block"])]
     reserved = taken.copy()

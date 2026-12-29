@@ -786,7 +786,7 @@ stru7 array_466028[7] =
 };
 int _466098_cost_multiplier[4] = { 374, 312, 256, 0 };
 const char *slvs[2] = { "SURV.SLV", "MUTE.SLV" };
-LevelDesc levels[71] =
+LevelDesc levels[72] =
 {
 	{
 		"SURV_01.LVL",
@@ -2137,6 +2137,25 @@ LevelDesc levels[71] =
 		0,
 		0,
 		0
+	},
+	{
+		"MLTI_22.LVL",
+		"SURV1.WAV",
+		NULL,
+		5000,
+		5000,
+		0,
+		328,
+		5,
+		0,
+		0u,
+		771,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0
 	}
 };
 const char *errmsg_save[2] = { "unknown error", "non-specific" };
@@ -2598,7 +2617,7 @@ const char *player_colors[15] =
 	"Gold",
 	"Bronze"
 };
-char *off_46C358[21] =
+char *off_46C358[22] =
 {
 	"Urbane Assault",
 	"War is Heck",
@@ -2620,7 +2639,8 @@ char *off_46C358[21] =
 	"Fallen Capital",
 	"Taedong River",
 	"Dubai Coast",
-	"Tokyo Bay"
+	"Tokyo Bay",
+	"Banks of the Seine"
 }; // weak
 const char *difficulties[3] = { "EASY  ", "NORMAL", "HARD  " };
 char aAreYouSureYo_0[34] = "Are you sure\nYou want to\n   quit?"; // weak

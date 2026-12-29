@@ -157,20 +157,21 @@ hs=[cut(hd,box(b),.03) for b in((137,148,172,186),(818,185,858,224),(222,138,270
 ru=[cut(hd,box(b),.03) for b in((222,280,278,324),(818,406,872,450),(626,876,680,920),(523,655,574,696))]
 block=cut(hd,box((389,772,500,870)),.03)
 D_='art/design/scenery/'+MAP+'/'
-if MAP in ('dubai','tokyo'):       # the ordinary houses of today, as landmark_map.py uses them
+if MAP in ('dubai','tokyo','pyongyang','paris'):       # the ordinary houses, as landmark_map.py uses them
     def of(name):
-        q=R.read_image('art/design/scenery/'+(MAP if MAP=='dubai' or name!='towers' else 'houses')+'/'+name+'.png')[...,:3]; H,W=q.shape[:2]
+        if MAP=='pyongyang': name=dict(small='houses',rubble='huts').get(name,name)
+        q=R.read_image('art/design/scenery/'+(MAP if MAP!='tokyo' or name!='towers' else 'houses')+'/'+name+'.png')[...,:3]; H,W=q.shape[:2]
         out=[]
         for p,a in [green(q,(int(W*x/3),int(H*y/2),int(W*(x+1)/3),int(H*(y+1)/2))) for y in(0,1) for x in(0,1,2)]:
             ys,xs=np.nonzero(largest(a>.5,.06)); e=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; out.append((p[e],a[e]))      # without what reaches in from the next field
         return out
     sized=lambda l,w: [(R.resize(p,int(p.shape[0]*w*S/p.shape[1]),int(w*S)),R.resize(np.repeat(a[...,None],3,2),int(p.shape[0]*w*S/p.shape[1]),int(w*S))[...,0]) for p,a in l]
     t_=of('towers'); tw=sized(t_[:3],2); mid=sized(t_[3:5],2.4); block=sized(t_[5:],5.2)[0]; hs=sized(of('small'),1.9); ru=sized(of('rubble')[:4],2.3)
-WORN=os.path.exists(D_+'hero-weathered.png')
+WORN=os.path.exists(D_+'hero-weathered.png') or MAP=='paris'      # drawn weathered from the start
 def sheet(name):       # the weathered version of a drawing, if there is one: same outlines, but peeled, stained and rusty
     q=D_+name+'-weathered.png'
     return R.read_image(q if os.path.exists(q) else D_+name+'.png')
-bj=sheet('landmarks'); H,W=bj.shape[:2]
+bj=sheet('landmarks' if MAP!='paris' else 'small'); H,W=bj.shape[:2]      # Paris has no sheet, one drawing for each landmark
 X3=(0,.332,.644,1) if MAP=='beijing' else (0,1/3,2/3,1)
 c6=[green(bj,(int(W*X3[x]),int(H*y/2),int(W*X3[x+1]),int(H*(y+1)/2))) for y in(0,1) for x in(0,1,2)]
 if MAP=='dubai':       # the fields are not equally wide
@@ -190,18 +191,13 @@ if MAP=='moscow':      # these three were still too whole on the second sheet
 NAMES=dict(beijing=("人民大会堂","国家博物馆","人民英雄纪念碑","故宫","天坛","故宫角楼"),newyork=("布鲁克林大桥","帝国大厦","熨斗大厦","华盛顿广场拱门","中央车站","红砖公寓"),
   tokyo=("浅草寺五重塔","雷门","皇居","国会议事堂","彩虹大桥","晴空塔"),moscow=("圣瓦西里大教堂","克里姆林宫钟楼","大剧院","国立百货商场","斯大林式高楼","宫墙"),
   dubai=("帆船酒店","迪拜之框","未来博物馆","地铁站","公寓楼","别墅"),
-  pyongyang=("柳京饭店","平壤凯旋门","主体思想塔","五一体育场","大同门","人民大学习堂"))[MAP]
+  paris=('','','','','',''),pyongyang=("柳京饭店","平壤凯旋门","主体思想塔","五一体育场","大同门","人民大学习堂"))[MAP]
 L=dict(zip(NAMES,zip(c6,(6.2,5.8,4.4,6.4,5.6,5.2) if MAP=='beijing' else (6.4,4.6,4.4,4.2,5.4,3.4) if MAP=='newyork' else (6.2,5.7,5,5,5.4,4.8) if MAP=='tokyo' else (5.4,5.2,5.8,5.6,2.7,2.7) if MAP=='dubai' else (6,8,6,7,7.6,5) if MAP=='moscow' else (6,5.2,5.2,5,5.2,5))))
 if MAP=='moscow':      # every piece of the wall has a drawing of its own; the theatre more ruined than before
     bj=sheet('landmarks-4'); H,W=bj.shape[:2]
     for n,x,y,wide in (('宫墙北段',0,0,6.6),('宫墙角楼',1,0,4.6),('宫墙西段',2,0,4.8),('宫墙南段',0,1,6),('大剧院',2,1,8.4)): L[n]=(green(bj,(int(W*(.562 if n=='大剧院' else x/3)),int(H*y/2),int(W*(x+1)/3),int(H*(y+1)/2))),wide)
     (q,al),wide=L['大剧院']; w=q.shape[1]; at=int(w*.6)+int(al[:,int(w*.6):int(w*.72)].sum(0).argmin()); al[:,at-4:at+4]=0; z=int(w*.03)      # the fallen chariot for itself
     L['大剧院']=(np.concatenate([q[:,:at],np.zeros((len(q),z,3),q.dtype),q[:,at:]],1),np.concatenate([al[:,:at],np.zeros((len(q),z),al.dtype),al[:,at:]],1)),wide
-if MAP=='pyongyang':   # the second sheet: more left of every building; two apartment blocks of the city
-    bj=sheet('landmarks-2'); H,W=bj.shape[:2]
-    for n,x,y,wide in (('平壤凯旋门',0,0,6.6),('五一体育场',1,0,7.2),('人民大学习堂',2,0,7.4),('主体思想塔',0,1,6.4),('板楼',1,1,4),('圆楼',2,1,2.7)): L[n]=(green(bj,(int(W*x/3),int(H*y/2),int(W*(x+1)/3),int(H*(y+1)/2))),wide)
-    (q,al),wide=L['主体思想塔']; w=q.shape[1]; at=int(w*.5)+int(al[:,int(w*.5):int(w*.62)].sum(0).argmin()); al[:,at-4:at+4]=0; z=int(w*.04)      # the torch for itself
-    L['主体思想塔']=(np.concatenate([q[:,:at],np.zeros((len(q),z,3),q.dtype),q[:,at:]],1),np.concatenate([al[:,:at],np.zeros((len(q),z),al.dtype),al[:,at:]],1)),wide
 BIG={}
 if MAP=='beijing':     # drawings of their own in the real proportions, see plan.py
     for n,f,wide in (('人民大会堂','great-hall',7.5),('国家博物馆','national-museum',7.5),('毛主席纪念堂','mausoleum',4),('故宫','palace',7.6),('天坛','temple-of-heaven',6.4),('人民英雄纪念碑','monument',3.4)): q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide)
@@ -213,11 +209,23 @@ if MAP=='dubai':       # as for Tokyo
     for n,f,wide,how in (('帆船酒店','burj',6.2,(.15,.9,.9)),('迪拜之框','frame',5.4,(.12,.9,1.1)),('未来博物馆','museum',4.6,(.15,.9,.8)),('地铁站','station',5.2,(.12,.9,.9))):
         q=sheet(f); c,al=green(q,(0,0,q.shape[1],q.shape[0])); g=c.mean(-1,keepdims=True); red=((c[...,:1]/(c[...,1:2]+1)-1.3)*3).clip(0,1)*.6      # the soil in the drawings is redder than that of the map
         L[n]=((c*(1-red)+g*np.array([1.2,.97,.74],np.float32)*.95*red,al),wide); BIG[id(L[n][0][0])]=((),*how)
+if MAP=='pyongyang':   # as for Tokyo; two apartment blocks of the city on one sheet
+    for n,f,wide,how in (('平壤凯旋门','arch',5.2,(.15,.9,.9)),('五一体育场','stadium',7.9,(.15,.9,.8)),('人民大学习堂','study',7.4,(.15,.9,.8)),('主体思想塔','juche',8.2,(.12,.35,.6))):
+        q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide); BIG[id(L[n][0][0])]=((),*how)
+    q=sheet('flats'); H,W=q.shape[:2]
+    for n,x,wide in (('板楼',0,4),('圆楼',1,2.7)): L[n]=(green(q,(W*x//2,0,W*(x+1)//2,H)),wide); BIG[id(L[n][0][0])]=((),.12,.9,.6)
+    P['mark']=[[q[0],21.3,16.9,*q[3:]] if q[0]=='平壤凯旋门' else [q[0],29.7,*q[2:]] if q[0]=='主体思想塔' else q for q in P['mark']]       # as far north of the hotel as in reality, measured against the stadium
+if MAP=='paris':       # as for Tokyo
+    for n,f,wide,how in (('凯旋门','arc',4.7,(.15,.9,.9)),('巴黎圣母院','notredame',5.9,(.15,.9,.9)),('卢浮宫','louvre',7.4,(.15,.9,.7)),('荣军院','invalides',6.4,(.15,.9,.9))):
+        q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide); BIG[id(L[n][0][0])]=((),*how)
+    P['mark']=[[q[0],12,11.6,*q[3:]] if q[0]=='凯旋门' else [q[0],40.5,*q[2:]] if q[0]=='巴黎圣母院' else q for q in P['mark']]       # the arch clear of the base, the cathedral clear of the water
 hero=None
-if os.path.exists(D_+'hero.png'):
-    q=sheet('hero'); hero=green(q,(0,0,q.shape[1],q.shape[0]))
+if os.path.exists(D_+'hero.png') or MAP=='paris':
+    q=sheet(dict(pyongyang='hotel',paris='eiffel').get(MAP,'hero')); hero=green(q,(0,0,q.shape[1],q.shape[0]))
 if MAP=='tokyo': BIG|={id(hero[0]):((),.12,1.6,.5)}
 if MAP=='dubai': BIG|={id(hero[0]):((),.12,1.6,2.4)}
+if MAP=='paris': BIG|={id(hero[0]):((),.12,.9,1.2)}
+if MAP=='pyongyang': BIG|={id(hero[0]):((),.12,1.6,1.6)}
 items=[]; pillar=None
 if MAP=='beijing':     # the broken column stands before the wall: a piece of its own
     q=sheet('hero'); hh,ww=q.shape[:2]; yy_,xx_=np.mgrid[:hh,:ww]*1000/ww
@@ -264,12 +272,12 @@ bx,by=P['block']; items.append((by+2.4,block,bx,120/21.33,False))
 i=0
 for n,x,y,dx,dy in P['tower']:
     if abs(x-bx)<3 and abs(y-by)<3: continue
-    if MAP in ('pyongyang','dubai','tokyo'):      # always the picture that is farthest away, with the apartment blocks of the city among them
+    if MAP in ('pyongyang','dubai','tokyo','paris'):      # always the picture that is farthest away, with the apartment blocks of the city among them
         pool=[(q,q[0].shape[1]/S) for q in tw+mid]+[((*L[n_][0],'s'),L[n_][1]) for n_ in own_ if n_!='别墅' and 2.4<x<47.6 and not any(abs(a-x)<2.6 and 0<y+1.4-b<4 for k in ('rigs','own','contested','bunkers') for a,b in P[k])]
         kind=lambda k_: 0 if k_ in [id(q[0]) for q in tw] else k_      # the tall grey ones look alike
         c,wide=max(pool,key=lambda q:min([99]+[np.hypot(x-u,y-v) for k_,u,v in used_ if kind(k_)==kind(id(q[0][0]))])); used_.append((id(c[0]),x,y)); items.append((y+dy/2,c,x,wide,False)); continue
     c=(tw+mid)[i%len(tw+mid)] if dx>1.5 else mid[i%len(mid)]; i+=1; items.append((y+dy/2,c,x,c[0].shape[1]/S,False))
-if own_ and MAP not in ('pyongyang','dubai','tokyo'):          # some of the ordinary houses are the brick houses of the city
+if own_ and MAP not in ('pyongyang','dubai','tokyo','paris'):          # some of the ordinary houses are the brick houses of the city
     low=P.get('low') or (0,0,0); far=[q for q in P['house'] if np.hypot(q[1]-low[0],q[2]-low[1])>low[2]+3][::3]
     def clear(x,y):    # they are taller than the houses plan.py counted on
         spots=[q for k in ('rigs','own','contested','bunkers') for q in P[k]]+[(x,y+.7-i) for i in range(5) if min(float(dist(q)[0][min(max(int((y+.7-i)*S),0),N-1),min(int((x+u)*S),N-1)]) for q in P['road'] for u in (-1.2,1.2))<.9]
@@ -326,10 +334,12 @@ hidden()
 LEAN={id(L[n][0][0]):v for n,v in (('平壤凯旋门',-7),('五一体育场',-4),('人民大学习堂',6),('主体思想塔',10),('板楼',-6),('圆楼',9),('宫墙北段',4),('宫墙角楼',-6),('宫墙西段',-4),('宫墙南段',2),('大剧院',5),('人民大会堂',-1.5),('国家博物馆',1.5),('毛主席纪念堂',-3),('人民英雄纪念碑',11),('故宫',-3),('天坛',3),('故宫角楼',6),('布鲁克林大桥',-6),('帝国大厦',10),('熨斗大厦',-9),('华盛顿广场拱门',8),('中央车站',-5),('红砖公寓',7),('浅草寺五重塔',8),('雷门',-6),('皇居',7),('国会议事堂',-5),('彩虹大桥',-6),('公寓楼',6)) if n in L}
 if MAP=='dubai' and os.path.exists(D_+'island.png'): LEAN|={k:v for k,v in zip(SMALL,(3,1,3,2,3))}
 if MAP=='dubai': LEAN|={id(office[0]):2,id(L['帆船酒店'][0][0]):-3,id(L['迪拜之框'][0][0]):2,id(L['未来博物馆'][0][0]):-2,id(L['地铁站'][0][0]):2,id(hero[0]):-2}|{id(q[1][0]):v for q,v in zip([q for q in items if id(q[1][0]) in BIG and q[3]==3.1],(3,-3,2))}
+if MAP=='pyongyang': LEAN|={id(hero[0]):-2,**{id(L[n][0][0]):v for n,v in (('平壤凯旋门',2),('五一体育场',-2),('人民大学习堂',-3),('主体思想塔',2),('板楼',-2),('圆楼',3))}}
+if MAP=='paris': LEAN|={id(hero[0]):-2,**{id(L[n][0][0]):v for n,v in (('凯旋门',2),('巴黎圣母院',-2),('卢浮宫',2),('荣军院',-2))}}
 LAID=[]; SMALL=globals().get('SMALL',[])
 for y,c,x,w_,fl in sorted(items,key=lambda q:q[0]):
     if len(c)>2:
-        how=(x,y,w_,LEAN.get(id(c[0]),(-5 if MAP in ('dubai','beijing') else -6 if MAP=='tokyo' else -12) if w_>9 else 7),.38 if id(c[0]) in BIG else (.55 if w_>12 else .07 if id(c[0]) in SMALL else .3) if MAP in ('dubai','tokyo') else (.5 if pillar is not None else 1.4) if w_>9 else .38 if c[0] is L.get('人民英雄纪念碑',[[0]])[0][0] else .7 if MAP=='pyongyang' else .4 if id(c[0]) in {id(v[0][0]) for n,v in L.items() if n.startswith('宫墙') or n=='大剧院' and MAP=='moscow'} else .85)
+        how=(x,y,w_,LEAN.get(id(c[0]),(-5 if MAP in ('dubai','beijing') else -6 if MAP=='tokyo' else -12) if w_>9 else 7),.38 if id(c[0]) in BIG else (.55 if w_>12 else .07 if id(c[0]) in SMALL else .3) if MAP in ('dubai','tokyo','pyongyang','paris') else (.5 if pillar is not None else 1.4) if w_>9 else .38 if c[0] is L.get('人民英雄纪念碑',[[0]])[0][0] else .4 if id(c[0]) in {id(v[0][0]) for n,v in L.items() if n.startswith('宫墙') or n=='大剧院' and MAP=='moscow'} else .85)
         ruins.slump(G,S,med,ruins.fade(c[0],med,WORN),c[1],*how,small=[9,5,12,-8,10] if MAP=='tokyo' else [9,-11,12,-8,10],broad=BIG.get(id(c[0]))); LAID.append((how,c[0],c[1]))
     else: put(c[:2],x,y,w_,fl)
 R.write_image(T+MAP+'_plain.png',G)

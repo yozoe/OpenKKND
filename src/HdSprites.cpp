@@ -37,7 +37,7 @@ static const char *const pack_names[] = {
     "repair_bay", "detention_center", "clanhall", "blacksmith", "beast_enclosure", "mute_power_station",
     "machinegun_nest", "grapeshot_tower", "rotary_cannon", "alchemy_hall", "menagerie", "holding_pen", "tech_bunker", "hut",
     "explosions", "effects", "debris", "oil_patch",
-    "cursors", "projectiles", "dire_wolf_death", "sidebar_extra"
+    "cursors", "projectiles", "dire_wolf_death", "sidebar_extra", "plasma_tank"
 };
 static const char *const map_names[] = {
     "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode",

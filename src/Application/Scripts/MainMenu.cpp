@@ -1571,7 +1571,7 @@ void script_main_menu_kaos_color(Script *a1)
                 if (netz_47C6C0_mapd_idx != 15)
                     break;
                 // the button or the name next to it
-                while (!script_443780(a1, 2056, 1, 0) && !menu_clicked(163, 125, 110, 32))
+                while (!script_443780(a1, 2056, 1, 2) && !menu_clicked(163, 125, 110, 32))
                     ;
                 byte_47C654 = choose_from_menu_list(a1, player_colors, 15, byte_47C654, 160, 157, nullptr);
             }

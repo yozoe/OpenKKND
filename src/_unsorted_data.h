@@ -87,7 +87,7 @@ extern int _465948_per_mobd_lookup_idx[16];
 extern stru7 array_466028[7];
 extern int _466098_cost_multiplier[4];
 extern const char *slvs[2];
-extern LevelDesc levels[71];
+extern LevelDesc levels[72];
 extern const char *errmsg_save[2];
 extern char aMemory[7]; // weak
 extern char aUnitDS[]; // idb
@@ -243,7 +243,7 @@ extern char aNoTowersAvaila[]; // idb
 extern char aCommencingUpgrade[]; // idb
 extern char aUpgradeComplete[]; // idb
 extern const char *player_colors[15];
-extern char *off_46C358[21]; // weak
+extern char *off_46C358[22]; // weak
 extern const char *difficulties[3];
 extern char aAreYouSureYo_0[34]; // weak
 extern char aAreYouSureYouW[35]; // weak

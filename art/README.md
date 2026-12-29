@@ -201,6 +201,8 @@ Rules, those marked (c) are checked by `plan.py`:
 - **Shipwrecks** (`scenery/common/ships.png`) lie in open sea of harbour cities, each once per map. About a fifth of the hull is cut off at the water line and the rest fades into the colour
   of the water there (`ships` of the map, `ruins.sink`); with the whole hull visible they seem to float.
 - **Small wrecks.** `props` of a map: sheet, columns, number, foot, width and lean. Sizes in cells: car 1.2, lorry and bus 2, billboard 1.9, shop 3. What has no room is left out and named in the output.
+- **Bridges that run north to south.** `crossings` in `MAPS`: (number on the sheet `common/bridges-ns.png`, x of the road, y of the middle, length), only for maps with a flat bank (`beach`). The length has to reach
+  the bank on both sides of the road, also where the river runs at a slant. Fallen quay walls (`paris/quays`) go into `ships`, on northern banks only, where one sees their face.
 - **Draft of a finished map.** `mock.py <plan>`, then `draft_map.py mlti_21`: runs `landmark_map.py` up to the point where the level is written and draws `<plan>-troops.jpg` and `-troops-close.jpg`; the level and the pack
   of the game stay as they are. `look.py mlti_21 <folder> draft` enlarges the draft. `woods` in `MAPS` places clumps of trees; a fourth value in `broad` is the height of a tall part, for its slanting shadow. `settled` covers the foot of every ordinary house and high-rise with soil and stones. `worn` in `ground` puts patches of sand into the middle of the paving as well.
 - **Options for single drawings** in `MAPS`: `instead={(x, y): (sheet, number, wide, lean)}` puts another drawing in the place of an old house, so that none appears twice; `dull={sheet: (colour left,

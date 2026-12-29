@@ -10,11 +10,11 @@ Upstream's Linux porting notes are in [UPDATES.md](UPDATES.md). How to build and
 | Area | State |
 |---|---|
 | Mac | Playable in a browser at about 60 fps, with sound, music and saves |
-| HD units | All units of both sides with deaths and wrecks. Not the robots from the tech bunkers |
+| HD units | All units of both sides with deaths and wrecks. Of the robots from the tech bunkers the Plasma Tank |
 | HD buildings, effects | All 21 buildings, construction, explosions, debris, exhaust, shots |
-| HD maps | 15 of 15 Kaos Mode maps and six new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast and Tokyo Bay; all 50 campaign levels, Survivors and Evolved 1 to 25 |
+| HD maps | 15 of 15 Kaos Mode maps and seven new ones, Oil Basin, Hunter Valley, Fallen Capital, Taedong River, Dubai Coast, Tokyo Bay and Banks of the Seine; all 50 campaign levels, Survivors and Evolved 1 to 25 |
 | Menus | All menus, sidebar, briefings, mission pictures and pointers: HD, in Chinese. Multiplayer is replaced by a gallery |
-| Still original | Robots, videos; the small font stays as it is, see "Art that is still original" |
+| Still original | GORT, Mech and Sentinel Droid, videos; the small font stays as it is, see "Art that is still original" |
 
 ### Known gaps
 
@@ -402,8 +402,13 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for
   multiplayer. If such a text turns up, translate it instead of painting the font.
-- Next after the campaign maps: the robots, confirmed by the user on 2026-12-28. Design sheets are in `art/design/gort`, `mech`,
-  `plasma_tank` and `sentinel_droid`, each with `notes.md`; they wait for the approval of the user and are not committed yet. Proposed order: Plasma Tank, Sentinel Droid, Mech, GORT.
+- Plasma Tank, 2026-12-29: finished, `art/prototype/units/plasma_tank.py`, `bin/HD/plasma_tank.hds`, all 51 pictures: hull, turret, plasma shot and the small star. The hull is shifted by up to a pixel per
+  direction, so that the turret always sits on its bearing. Seen in the browser (test `plasmatank`): standing, moving, turning, firing, two team colours, 62.6 fps; the ten normal tests pass.
+  The ring where its shot hits belongs to the effects and was HD already; it has no picture of its death. Not seen in the game: the small star.
+  Windows, pending: in Kaos Mode take a tech bunker until it gives a Plasma Tank, move it in all directions, attack a vehicle and a building, leave to the main menu; repeat without `HD/`.
+  Expected: the turret stays on the hull while turning, cyan shots, team colour right, no crash.
+- Next: the other robots. Design sheets are in `art/design/gort`, `mech` and `sentinel_droid`, each with `notes.md`; they wait for the approval of the user. The Sentinel Droid is to be drawn once
+  more. Proposed order: Sentinel Droid, Mech, GORT. Materials, paint and shots can be taken from `plasma_tank.py`.
 - Order chosen by the user: robots last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
   `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots and
   the pages of the removed multiplayer mode.
@@ -757,7 +762,27 @@ Browser: the HD pictures of the three maps are the same as before that repair, p
 62.6 to 62.8 fps. Known: base 2 of Tokyo is reckoned with 9 parts of free land now, limit 10, as the others reach more of it; nothing was moved for that.
 Windows, pending: start Beijing, Tokyo Bay and Dubai Coast in Kaos Mode; in Dubai cross the bridge to the Burj Al Arab with a tank, walk along the coast and behind the Burj Khalifa, the Frame and the museum;
 walk close behind small ruins in all three; leave to the main menu; repeat without `HD/`. Expected: no invisible obstacles, no pieces of houses in the air, no crash.
-Pyongyang and Moscow are not corrected.
+Paris (`mlti_22`, plan `paris`) is approved and built into the game (2026-12-29): "Banks of the Seine" (塞纳河畔), `MLTI_22.LVL`, entry 71 of the level table. Eiffel Tower, Arc de Triomphe, Louvre,
+Invalides and Notre-Dame on its island, placed after the 3D view of Google Earth; houses of Haussmann's time, high-rises only in the southwest and south. New:
+bridges that run north to south (`crossings` in `MAPS`, `River.crossing()`, sheet `common/bridges-ns.png`). Fallen stone quays on the
+northern banks (`paris/quays`, in `ships`). Codex reviewed three times; what was true is corrected, the last three places were only looked at by Claude. Not followed: shadows,
+trees and how deep cars sit (as on all maps). Measured against reality: Invalides 4.3 cells high, Notre-Dame 3.9, Arc 3.1; the Louvre lies 23 degrees too far north, because
+the river needs the room, and distances from west to east are shortened. Its places are kept in
+`art/design/maps/mlti_22/places.json`. Tests `seine`, `seineoriginal`, `bridge22`, `island22`, `sign22`, `map22` (62.6 fps) and `computer22` pass in the browser, as do the ten normal ones, `plasmatank`,
+`maplist`, `taedong`, `okryu19` and `map19`; the pictures of Paris were looked at.
+Windows, pending: start Banks of the Seine in Kaos Mode, cross all four bridges with a tank, drive under the sign in the northwest, walk along the banks, stand behind the Eiffel Tower, the Louvre and Notre-Dame, leave to the main menu; repeat without `HD/`.
+Expected: units cross on the road only, ruins cover what stands behind them, the list of maps shows all 22 with their previews, no crash.
+
+Kaos Mode menu, 2026-12-29: the plate of the colour button was the wide one since it opens a list and covered the value beside it; it is the narrow one again, as in the original
+(`script_main_menu_kaos_color()`). Tests `lists`, `listsoriginal` and `maplist` pass. Windows, pending: open Kaos Mode, the plate ends before the box with the colour; choose another colour by the button and by its name.
+
+Moscow is not corrected. Pyongyang is corrected and built into the game (approved 2026-12-29): all landmarks, houses, huts, shops and
+high-rises redrawn, flat banks instead of cliffs, the arch moved 2 cells south as measured on Google Earth (satellite picture only, no 3D buildings), one oil well and two bunkers moved for it in
+`art/design/maps/mlti_19/places.json`. Tests `taedong`, `taedongoriginal`, `bridge19`, `okryu19`, `map19` (62.6 fps) and `computer19` pass in the browser, and its pictures were looked at.
+Windows, pending: start Taedong River in Kaos Mode, cross all six bridges with a tank, walk along the flat banks, stand behind the hotel and the arch, leave to the main menu; repeat without `HD/`.
+Expected: units cross on the road only, ruins cover what stands behind them, no crash.
+Anaconda Tank, 2026-12-29: the front deck was bare; plates, hatch, louvres, bolts and nose grilles of the design sheet added (`front_deck()`), pack rendered again. Windows, pending: look at it from all sides, blue and another team colour.
+The findings below are those of the old map.
 
 - Pyongyang: houses and huts pass. Arch and study house too whole, high-rises too; cliffs along the Taedong although the banks are flat, their rocks cover the bridges;
   the road stub at (40,28) and the paving beside the arch (24,14.5) end in straight cuts.
