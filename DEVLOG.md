@@ -70,6 +70,15 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
   Evolved. Windows: pending, last map of the list, play some minutes, walk behind Tiananmen, go back to the main menu; repeat without `HD/`.
 - All drafts of the first countries are approved (Beijing, playable; Tokyo, Moscow, Pyongyang). All but Moscow are playable now; Moscow has to be corrected to the standard first. After Pyongyang the user wants a carefully designed draft of Dubai (2026-12-27): Burj Khalifa broken into pieces, the skeleton of the Burj Al Arab, half buried in the desert; no landmark of it is in the original. New York was dropped, the original's Statue of Liberty stands for the USA; its drawings stay as
   an archive. Moscow's ruins are painted but not reviewed, Pyongyang's main ruin is missing and its other ruins were painted before the rule against bent shapes.
+- Beijing was corrected and approved by the user on 2026-12-28 (draft `beijing-troops.jpg`); the playable map `mlti_18` is the new one. Measured on Google Earth: Great Hall and National
+  Museum 7.5 cells wide with their fronts towards the square, the memorial hall south of the monument (new), the gate 10 cells instead of 15, the square longer to the south. No cliff and no high-rises any more,
+  low courtyard houses instead. Palace and Temple of Heaven are painted again, larger and sharper. `ruins.settle` sets broad buildings into the ground. Places are fixed in
+  `places.json` (`keep`), the preview of the menu is new. Checked on macOS (browser): `map18 fallencapital fallencapitaloriginal gate palace computer18`, 62 fps. `computer18` failed once under load, because the test read
+  the state before the units of the player were there; the test waits for them now. Windows: pending. Kaos Mode, Fallen Capital: look at gate, palace, monument and Temple of Heaven, walk round them, scroll to all four edges,
+  back to the main menu; once more without `HD/`. How the ruins are drawn: "Drawing a ruin" in `art/README.md`.
+  After checking the surroundings in Google Earth 3D: all storeyed houses were replaced by collapsed one-storey lane houses (`beijing/hutong`, `beijing/courtyards`), beside the gate and round the Temple of Heaven stand only dead cypresses (`beijing/grove`; `parks` in `MAPS` keeps houses out). The Great Hall, the National Museum, the mausoleum, the petrol station and the underground entrance looked too whole and were repainted (`-v1` is the older drawing). The draft is not approved yet and not built into the game.
+  Repainted because they looked too whole, too alike or pasted on: Tiananmen, palace hall, corner tower, Temple of Heaven, monument (`beijing/monument`, a drawing of its own now). The paving round the
+  Temple of Heaven and in the lanes was taken out, it ended in straight edges. Codex still answers FAIL, because it wants the landmarks more complete; not followed, the user wants them far more ruined.
 - The sides stand together since the second version: in Kaos Mode the same faction is the same side, and the two southern bases were each alone among enemies (nearest ally 54 steps,
   nearest enemy 20). They changed places: Survivors in the west, Evolved in the east, nearest ally 20 steps, nearest enemy 38. `plan.py` checks this and the oil for every map (`alone()`,
   `uneven()`). Oil of the finished map: 16 deposits nearer to the Survivors, 18 to the Evolved, none behind a building. All tests of the list above repeated.
@@ -389,7 +398,8 @@ Compared by the hash of every sprite in `SPRITES.LVL` with the packs: 5615 sprit
 - The small font (`MOBD_FONT_27`, letters of 8 x 8 pixels) stays original. It wrote the tooltips, messages and oil count in the levels, which
   are HD text in Chinese now. It is only left for a text without a translation and for the line where the player types in a level, which was mostly for
   multiplayer. If such a text turns up, translate it instead of painting the font.
-- Next after the campaign maps: the robots, confirmed by the user on 2026-12-28.
+- Next after the campaign maps: the robots, confirmed by the user on 2026-12-28. Design sheets are in `art/design/gort`, `mech`,
+  `plasma_tank` and `sentinel_droid`, each with `notes.md`; they wait for the approval of the user and are not committed yet. Proposed order: Plasma Tank, Sentinel Droid, Mech, GORT.
 - Order chosen by the user: robots last. `python3 art/queue/run.py rest` with `art/queue/BRIEF_REST.md` makes the others: `cursors`, `projectiles`,
   `dire_wolf_death`, `sidebar_extra` and `screens` (first screen, briefing frames, mission pictures). All five are finished; left are robots and
   the pages of the removed multiplayer mode.

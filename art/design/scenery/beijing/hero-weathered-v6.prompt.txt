@@ -1,0 +1,13 @@
+Use your built-in image generation tool to edit the first attached picture, art/design/scenery/beijing/hero-weathered-v4.png, and save the result as art/design/scenery/beijing/hero-weathered.png with exactly the same width and height. Edit it once. Do not draw, tint or filter it with code; only the background may be made flat green afterwards, without touching a pixel of the ruin.
+
+It is the ruin of the Tiananmen gate in Beijing sixty years after a nuclear war. In the first picture the building on the wall is wrong: a tiny narrow pavilion on two thin legs with curled tips. The second attached picture, a rejected attempt, shows the right shape: one long, wide wooden hall with thick red columns standing behind the railing, its right part slid down into a continuous heap. Take from the second picture only this shape. It has two faults that must not come back: its colours are wrong (a green cast over everything, fine vertical stripes, a sudden change of colour at the right), and its roof is much too whole.
+
+So paint on the wall of the first picture that long hall, far more ruined:
+- six thick columns in the left half, dull dark red, paint peeled to bare wood; two of them snapped, one leaning on its neighbour; behind them dark rooms with rubble.
+- of the long lower roof only two separate torn pieces of tiles are left, a larger one at the left end and a small one further right, between them only bare black rafters and purlins, and in one place these are broken through as well; the eave is a ragged line with splintered ends, one stretch has fallen on the railing.
+- of the upper roof only a jagged remnant of the left end with a short broken piece of the heavy straight ridge; everything else is open framework, burnt black, stepping down to the right in a ragged slope into the heap of beams, broken red columns and tiles.
+- corners only slightly raised, no curled tips, spirals or ornaments. Nothing hangs in the air, everything rests on something; broken, never bent or melted.
+- tiles are dull dirty ochre-yellow with soot, clearly yellow-brown and not green.
+Altogether no higher above the wall than the wall itself is high.
+
+Colours exactly those of the first picture: warm red plaster, grey-brown stone, dark brown wood. No green or other cast on the ruin, no stripes, no noise pattern. Everything else stays exactly as it is in the first picture and at the same place: the red wall with its arches, the two separate wall pieces left and right, the column in front, the fallen column, the little bridge. The same view and light. The background is one flat pure green (#00FF00), also seen between things.

@@ -202,6 +202,10 @@ if MAP=='pyongyang':   # the second sheet: more left of every building; two apar
     for n,x,y,wide in (('平壤凯旋门',0,0,6.6),('五一体育场',1,0,7.2),('人民大学习堂',2,0,7.4),('主体思想塔',0,1,6.4),('板楼',1,1,4),('圆楼',2,1,2.7)): L[n]=(green(bj,(int(W*x/3),int(H*y/2),int(W*(x+1)/3),int(H*(y+1)/2))),wide)
     (q,al),wide=L['主体思想塔']; w=q.shape[1]; at=int(w*.5)+int(al[:,int(w*.5):int(w*.62)].sum(0).argmin()); al[:,at-4:at+4]=0; z=int(w*.04)      # the torch for itself
     L['主体思想塔']=(np.concatenate([q[:,:at],np.zeros((len(q),z,3),q.dtype),q[:,at:]],1),np.concatenate([al[:,:at],np.zeros((len(q),z),al.dtype),al[:,at:]],1)),wide
+BIG={}
+if MAP=='beijing':     # drawings of their own in the real proportions, see plan.py
+    for n,f,wide in (('人民大会堂','great-hall',7.5),('国家博物馆','national-museum',7.5),('毛主席纪念堂','mausoleum',4),('故宫','palace',7.6),('天坛','temple-of-heaven',6.4),('人民英雄纪念碑','monument',3.4)): q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide)
+    BIG={id(L[n][0][0]):v for n,v in (('人民大会堂',(('right',),.1)),('国家博物馆',(('left','right'),.4)),('毛主席纪念堂',(('left','right'),.12)),('故宫',((),.5)),('天坛',((),.4)),('人民英雄纪念碑',((),.35,.4)))}
 hero=None
 if os.path.exists(D_+'hero.png'):
     q=sheet('hero'); hero=green(q,(0,0,q.shape[1],q.shape[0]))
@@ -303,13 +307,13 @@ def hidden():
             for px,py in P[what]:
                 if any(seen(px+u,py+v) for u in (-.5,0,.5) for v in (-.5,0,.5)) : print('  %s at %.1f %.1f hides %s %.1f %.1f'%(n,x,y,what,px,py))
 hidden()
-LEAN={id(L[n][0][0]):v for n,v in (('平壤凯旋门',-7),('五一体育场',-4),('人民大学习堂',6),('主体思想塔',10),('板楼',-6),('圆楼',9),('宫墙北段',4),('宫墙角楼',-6),('宫墙西段',-4),('宫墙南段',2),('大剧院',5),('人民大会堂',-6),('国家博物馆',7),('人民英雄纪念碑',11),('故宫',-8),('天坛',9),('故宫角楼',6),('布鲁克林大桥',-6),('帝国大厦',10),('熨斗大厦',-9),('华盛顿广场拱门',8),('中央车站',-5),('红砖公寓',7),('浅草寺五重塔',8),('雷门',-6),('皇居',7),('国会议事堂',-5),('彩虹大桥',-6),('公寓楼',6)) if n in L}
+LEAN={id(L[n][0][0]):v for n,v in (('平壤凯旋门',-7),('五一体育场',-4),('人民大学习堂',6),('主体思想塔',10),('板楼',-6),('圆楼',9),('宫墙北段',4),('宫墙角楼',-6),('宫墙西段',-4),('宫墙南段',2),('大剧院',5),('人民大会堂',-1.5),('国家博物馆',1.5),('毛主席纪念堂',-3),('人民英雄纪念碑',11),('故宫',-3),('天坛',3),('故宫角楼',6),('布鲁克林大桥',-6),('帝国大厦',10),('熨斗大厦',-9),('华盛顿广场拱门',8),('中央车站',-5),('红砖公寓',7),('浅草寺五重塔',8),('雷门',-6),('皇居',7),('国会议事堂',-5),('彩虹大桥',-6),('公寓楼',6)) if n in L}
 if MAP=='dubai' and os.path.exists(D_+'island.png'): LEAN|={k:v for k,v in zip(SMALL,(3,1,3,2,3))}
 LAID=[]; SMALL=globals().get('SMALL',[])
 for y,c,x,w_,fl in sorted(items,key=lambda q:q[0]):
     if len(c)>2:
-        how=(x,y,w_,LEAN.get(id(c[0]),(-5 if MAP=='dubai' else -6 if MAP=='tokyo' else -12) if w_>12 else 7),(.55 if w_>12 else .07 if id(c[0]) in SMALL else .3) if MAP in ('dubai','tokyo') else (.8 if pillar is not None else 1.4) if w_>12 else .5 if c[0] is L.get('人民英雄纪念碑',[[0]])[0][0] else .7 if MAP=='pyongyang' else .4 if id(c[0]) in {id(v[0][0]) for n,v in L.items() if n.startswith('宫墙') or n=='大剧院' and MAP=='moscow'} else .85)
-        ruins.slump(G,S,med,ruins.fade(c[0],med,WORN),c[1],*how,small=[9,5,12,-8,10] if MAP=='tokyo' else [9,-11,12,-8,10]); LAID.append((how,c[0],c[1]))
+        how=(x,y,w_,LEAN.get(id(c[0]),(-5 if MAP in ('dubai','beijing') else -6 if MAP=='tokyo' else -12) if w_>9 else 7),.38 if id(c[0]) in BIG else (.55 if w_>12 else .07 if id(c[0]) in SMALL else .3) if MAP in ('dubai','tokyo') else (.5 if pillar is not None else 1.4) if w_>9 else .38 if c[0] is L.get('人民英雄纪念碑',[[0]])[0][0] else .7 if MAP=='pyongyang' else .4 if id(c[0]) in {id(v[0][0]) for n,v in L.items() if n.startswith('宫墙') or n=='大剧院' and MAP=='moscow'} else .85)
+        ruins.slump(G,S,med,ruins.fade(c[0],med,WORN),c[1],*how,small=[9,5,12,-8,10] if MAP=='tokyo' else [9,-11,12,-8,10],broad=BIG.get(id(c[0]))); LAID.append((how,c[0],c[1]))
     else: put(c[:2],x,y,w_,fl)
 R.write_image(T+MAP+'_plain.png',G)
 np.savez_compressed(T+MAP+'_ruins.npz',worn=WORN,how=np.array([q[0] for q in LAID]),med=med,**{'p%d'%i:q[1].clip(0,255).astype(np.uint8) for i,q in enumerate(LAID)},**{'a%d'%i:(q[2].clip(0,1)*255).astype(np.uint8) for i,q in enumerate(LAID)})     # for landmark_map.py

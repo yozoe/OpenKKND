@@ -153,7 +153,7 @@ Rules, those marked (c) are checked by `plan.py`:
   Tiananmen that is the red wall with its arches and a corner of the double-eaved roof; one arch alone was not enough, two bare columns do not say Great Hall of the People.
 - **Tilted is not ruined.** An example of what was rejected: `art/design/scenery/beijing/too-complete.png`, a whole roof that merely leans.
 - **Broken, not deformed.** Whatever is left keeps the shape, proportions and lines of the real building. Parts are missing, snapped, fallen or buried, never bent or warped.
-- **Sunk in at a tilt.** Every piece leans as a rigid whole and is partly buried, one side deeper than the other, with earth heaped along its foot. `slump()` in `mock.py` does this
+- **Sunk in at a tilt.** Every piece leans as a rigid whole and is partly buried, one side deeper than the other, with earth heaped along its foot. `slump()` in `ruins.py` does this; `settle()` for buildings that cover a large area (`broad` in `MAPS`)
   when the picture is put together; the drawing itself stands upright. What makes the building recognisable has to stay above the ground.
 - **One main landmark** (`hero` in `plan.py`, `hero.png` in the drawing folder) is much larger than everything else on the map, with nothing small beside or in front of it.
   Size: the whole group about 15 cells wide, its largest piece at most 9, because a 640 pixel wide screen shows 10; gateways at least 2 cells, a tank is one cell long. The original's
@@ -206,6 +206,18 @@ Rules, those marked (c) are checked by `plan.py`:
   slabs, no seam in the sand, no drawing twice except small houses, period and decay as in [AGENTS.md](../AGENTS.md). Afterwards run `map_previews.py` and the tests of the map.
 - **Walls.** Pieces that run left to right and pieces that run away from the viewer are separate drawings (`beijing/walls`, `beijing/walls-side`). The latter have the same width at top and bottom, because
   the game has no vanishing point; a sheet whose name ends in `-side` blocks the ground along its whole length. Pieces that meet have the same height and size of bricks. Leave gaps for units.
+- **Drawing a ruin.** What worked for Beijing after many rejected versions; the prompts beside `palace.png`, `temple-of-heaven.png` and `monument.png` in `art/design/scenery/beijing/` are the examples to copy.
+  1. One drawing for each landmark, at least 1100 pixels wide, never several on one sheet: they come out small, alike and too whole.
+  2. Make a table for the whole map first: what each is known by, which part stands, where the rest fell. Beijing: Tiananmen, red wall with gates left, right half a slope of rubble; palace, wide hall
+     on three terraces, only the right end stands; corner tower, burnt open timber frame; Temple of Heaven, scraps of three round roofs at the rear, the blue cone fallen in front; monument, stump
+     with the shaft in three pieces to the right; Great Hall and museum, open shells seen into from above.
+  3. Prompt: name the real building and what it is known by; say what is wrong with the older version; then go through it part by part (left, middle, right, roof, terrace, foot) with numbers: "three quarters gone",
+     "at most five short pieces of balustrade", "two columns stand alone". Words like "ruined" or "damaged" alone always give a whole house with holes.
+  4. Always add: the lower edge ragged, rubble and soil run out unevenly; what has fallen lies on something; broken, never bent; vertical things stay vertical; light from the upper left; flat pure green, no shadow.
+  5. Editing the older drawing keeps view and size. When its shape itself is wrong, have it painted new and attach the old one only for style and light.
+  6. Look at the drawing before it goes onto the map. Send it back when a roof, wall, ridge or railing runs through unbroken, the outline is symmetrical, it looks like a neighbour, or the colours have a green or grey cast.
+- **Setting a ruin into the ground.** Width from the measurement of the real place. `broad` in `MAPS` (sides, length of the shadow, height of the foot in cells) and the same values in `BIG` of `mock.py`: name a side only for a
+  building with steps or a terrace along that side; on a narrow one such as the monument the soil then covers the shaft. Try a single ruin on a piece of ground with `ruins.slump` first, that takes seconds, a whole map minutes.
 - **Trying a layout.** `landmark_map.py <map> layout` shows bases, oil and steps in seconds, with what the last whole run measured. A whole run takes about two minutes.
 - **One map at a time.** Finish one, show it to the user, and start the next only after it is approved.
 - **Green background.** Codex paints the pieces on plain green, so that they can be cut out.
@@ -213,7 +225,7 @@ Rules, those marked (c) are checked by `plan.py`:
   buildings loose along the roads and never in rows, one tight block, much open ground; the minor landmarks small, within the blocks. `settle_town()` places the buildings.
 - **Real places.** All landmarks of a map are within 15 km of each other in reality and lie in the same direction from each other as there (c); coordinates are in `REAL`.
   Landscape and buildings belong to the place: no railway on Miyajima, the Sugarloaf at the bay in the east. The Great Wall is not on the map of Beijing's centre.
-- **Big cities** (`city=True`) have at least five wrecks of high-rises along the streets, open country and villages none (c). There are none where reality has none: within `low`, a
+- **Big modern cities** (`city=True`) have at least five wrecks of high-rises along the streets, the old city of Beijing has none, open country and villages none (c). There are none where reality has none: within `low`, a
   circle around Tiananmen, only low houses stand (c).
 - **Ordinary buildings** are those of the country and stand beside a road, not on it and not on water or something else (c).
 - **Bases** have free ground around them, a way to every other base that is two cells wide, and at least 18 steps to the next one (c). Vary their places from map to map.

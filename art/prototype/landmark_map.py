@@ -45,23 +45,37 @@ AGED = {(10, 21): ("small", 0, .85, 2, 1.7, 3), (48, 16): ("small", 1, 1.25, 1.6
 AGED.update({(41, 29): ("rubble", 0, 1.6, 1.95, 2.2, 3), (44, 0): ("rubble", 1, 1.3, 2.6, 2.5, -2), (38, 2): ("rubble", 2, 1.4, 2.75, 2.6, 2)})
 # pieces at a fixed place: row and column of the upper left corner
 MAPS = {
-    "mlti_18": dict(plan="beijing", seed=18, mend=[(25, 38)], without=[0], row=(1700, 2200), keep="art/design/maps/mlti_18/places.json",
-        fixed=[((A, 0, 0, 3, 4), 0, 6), ((A, 36, 18, 5, 6), 41, 16), ((B, 26, 0, 6, 8), 32, 0), (TALL, 20, 47)],
+    "mlti_18": dict(plan="beijing", seed=18, keep="art/design/maps/mlti_18/places.json", mend=[(25, 38)], without=[0], row=(1700, 2200),
+        # the halls beside the square stand on the ground along their whole length; broad: the sides with steps and the shadow, see ruins.settle
+        deep={(14, 30.7), (36, 30.7), (25, 34.1), (28.06, 5.5)}, broad={(14, 30.7): (("right",), .1), (36, 30.7): (("left", "right"), .4), (25, 34.1): (("left", "right"), .12), (24.5, 7.4): ((), .5), (33.5, 44.3): ((), .4), (25, 28.1): ((), .35, .4), (28.06, 5.5): ((), .4, 3.2),
+            # the walls: a shadow as long as they are high, not as long as the drawing
+            **{q: ((), .35) for q in ((22.1, 2.8), (24.4, 2.8), (29.6, 7.4), (19.7, 5.7), (20.0, 11.3), (22.1, 11.1), (26.6, 11.1), (28.75, 11.3))}},
+        # measured on the finished ground: a bunker comes within reach of base 6
+        bunkers=[(3, 2), (46.5, 1.5), (8, 21), (41, 22), (40.5, 39), (6.5, 39), (13, 38.8), (29, 26), (28, 33), (39, 35), (31.5, 9), (25, 21)],
+        # as on Google Earth: round the palace and south of the square only grey one-storey houses, beside the gate and round the Temple of Heaven woods without houses
+        no_forest=[(16, 9), (36.5, 46), (45.5, 34)], aged={(36, 42): ("small", 0, .85, 1.5, 1.9, 3)}, old=dict(small="beijing/hutong", rubble="beijing/courtyards"), parks=[(12, 11, 22, 18), (28, 11, 37.5, 18), (26, 39, 39, 50)],
+        swap=[((33.5, 11.5), (39.5, 31)), ((16.5, 33.7), (15.5, 41.3))],       # the northeastern base had seven deposits near it, the eastern and the southwestern one four
+        fixed=[], no_rubble=[(3.9, 39.5)],
         # what becomes plain ground: arms of a crossing that has to be a corner or an end, a scrap of road beside the houses; left, top, right, bottom in cells
-        erase=[(17.6, 31, 18.52, 33), (31.48, 31, 32.4, 33), (39.48, 37, 40.4, 39), (15.9, 40.9, 16.95, 41.6)],
-        ends=[((10.8, 36.8, 14.6, 39.2), "right")],
+        erase=[(17.6, 34, 18.52, 36), (31.48, 34, 32.4, 36), (38.5, 37, 39.4, 38.9), (15.9, 40.9, 16.95, 41.6), (11.5, 37.2, 13, 38.8)],
+        ends=[((10.8, 36.8, 14.6, 39.2), "right"), ((34.8, 36.8, 38.6, 39.2), "left")],
         # the parks round the palace and the Temple of Heaven are dry grass, the square and what stands at it, the courts and the high-rises are paved
-        ground=dict(sand=True, slabs="pyongyang", grass=[(30, 8.5, 4.5, 4), (16.5, 9, 4, 3.6), (22, 12, 5, 2.4), (33.5, 44, 7.5, 5.5), (45.5, 34, 4.5, 4), (5, 35.5, 6, 4), (47.5, 12.5, 4, 3), (3, 3, 4, 3),
-                (42, 2, 5, 2.4), (10, 48, 5, 3.4), (8, 24.5, 4, 3), (29.5, 34.8, 3.6, 2.4)],
-            paving=[(25, 25.5, 5.4, 6, 5), (25, 17, 9.4, 1.9, 3), (15, 27, 3.6, 2.7), (35, 27, 3.6, 2.7), (24.5, 7.2, 4.4, 1.9), (33.5, 43.4, 4, 2), (18.6, 43.6, 4.2, 3)]),
-        props=[("common/shops", 3, 3, 36.3, 21.1, 2.8, 4), ("common/shops", 3, 5, 41.3, 32.3, 2.2, 3), ("common/wrecks", 5, 2, 21.3, 21.2, 2.1, 6), ("common/wrecks", 5, 6, 22.7, 40.2, 1.4, -5),
+        ground=dict(sand=True, slabs="pyongyang", grass=[(16.5, 15, 4.5, 2.8), (33, 15, 4.5, 2.8), (30, 8.5, 4.5, 4), (16.5, 9, 4, 3.6), (22, 12, 5, 2.4), (33.5, 44, 7.5, 5.5), (45.5, 34, 4.5, 4), (5, 35.5, 6, 4), (47.5, 12.5, 4, 3), (3, 3, 4, 3),
+                (42, 2, 5, 2.4), (10, 48, 5, 3.4), (8, 24.5, 4, 3)],
+            paving=[(25, 27.4, 5.4, 8.6, 5), (25, 17, 7.6, 1.9, 3), (14, 26.6, 4.6, 5.6, 4), (36, 26.6, 4.6, 5.6, 4), (24.5, 7.2, 4.4, 1.9)]),
+        props=[("beijing/shops", 3, 0, 16.5, 36.6, 2.8, 4), ("beijing/shops", 3, 1, 41.3, 32.3, 2.2, 3), ("common/wrecks", 5, 2, 21.3, 21.2, 2.1, 6), ("common/wrecks", 5, 6, 22.7, 40.2, 1.4, -5),
             ("common/wrecks", 5, 3, 45.7, 21.1, 1.8, 5), ("common/wrecks", 5, 9, 19.5, 39.9, 1.8, -5), ("common/billboards", 3, 0, 7.8, 21.0, 1.9, 5),
             ("common/wrecks", 5, 0, 20.8, 34.0, 1.2, 9), ("common/wrecks", 5, 1, 13.0, 8.4, 1.2, -8), ("common/wrecks", 5, 4, 32.9, 21.1, 1.1, -7),
             ("common/wrecks", 5, 5, 26.8, 43.2, 1, 8),
+            ("beijing/courtyards", 3, 0, 17.6, 43.4, 3, 3), ("beijing/courtyards", 3, 4, 20.9, 42.6, 2.8, -3), ("beijing/courtyards", 3, 2, 18.6, 46.4, 2.9, -2),
+            ("beijing/hutong", 3, 3, 21.6, 46, 2.4, 3), ("beijing/shops", 3, 2, 34.4, 36.4, 2.6, -2), ("beijing/shops", 3, 3, 16.5, 48.6, 2.6, 2),
+            ("beijing/grove", 3, 5, 15.9, 10.4, 2.4, 1), ("beijing/grove", 3, 3, 36.6, 47.6, 2.6, 1), ("beijing/grove", 3, 0, 45.6, 35.4, 2.6, -1),
+            ("beijing/grove", 3, 1, 14.2, 16.6, 3, 1), ("beijing/grove", 3, 0, 17.8, 14.8, 2.8, -1), ("beijing/grove", 3, 4, 31.6, 14.6, 2.8, 1), ("beijing/grove", 3, 3, 35, 16.7, 2.8, -1),
+            ("beijing/grove", 3, 2, 29, 41.8, 2.6, 1), ("beijing/grove", 3, 5, 31, 48.6, 2.6, -1), ("beijing/courtyards", 3, 1, 5.2, 35.6, 2.9, 2), ("beijing/courtyards", 3, 5, 8.6, 35.2, 2, -3),
             # The wall of the palace, measured on a satellite picture: 1 : 1.24, foreshortened here by the view from above; the hall on its axis, a little south of the
             # middle; a corner tower much smaller than the hall. Open where the Meridian Gate was, in the northwest, west and east, where oil and bunkers need a way
-            ("beijing/walls", 3, 0, 22.1, 2.3, 2.3, 2), ("beijing/walls", 3, 4, 24.4, 2.3, 2.3, -2), ("beijing/walls", 3, 5, 26.7, 2.4, 2.3, 2),
-            ("beijing/landmarks-weathered", 3, 5, 29.5, 3.5, 3.2, 4), ("beijing/walls-side", 4, 4, 29.6, 7, .95, -2),
+            ("beijing/walls", 3, 0, 22.1, 2.8, 2.3, 2), ("beijing/walls", 3, 4, 24.4, 2.8, 2.3, -2),
+            ("beijing/corner-tower", 1, 0, 28.06, 5.5, 4.2, 1), ("beijing/walls-side", 4, 2, 29.6, 7.4, .95, -2),
             ("beijing/walls-side", 4, 0, 19.7, 5.7, .95, 2), ("beijing/walls-side", 4, 5, 20.0, 11.3, 2.4, -2),
             ("beijing/walls", 3, 1, 22.1, 11.1, 2.45, 2), ("beijing/walls", 3, 3, 26.6, 11.1, 2.45, -2), ("beijing/walls-side", 4, 7, 28.75, 11.3, 2.4, 2)]),
     "mlti_19": dict(plan="pyongyang", seed=19, mend=[(17, 17), (39, 28), (12, 40), (39, 40)], row=(1700, 2200), keep="art/design/maps/mlti_19/places.json", old=dict(small="pyongyang/houses", towers="pyongyang/towers", rubble="pyongyang/huts"), towers=True, tight=True, no_forest=[(46.4, 17.4)],
@@ -192,12 +206,15 @@ def lay(plan, p, levels, names, cells, taken):
         piece = max(TOWERS, key=lambda q: min([99] + [np.hypot(x - a, y - b) for k, a, b in used if k == q[7]]))
         near(piece, x, y + dy / 2)
         used.append((piece[7], x, y))
+    park = lambda x, y: any(a <= x <= c and b <= y <= d for a, b, c, d in p.get("parks", ()))       # where reality has no houses
     for i, (_, x, y, dx, dy) in enumerate(plan["house"]):
+        if park(x, y): continue
         beside = [k for _, k in sorted((np.hypot(x - a, y - b), k) for a, b, k in stand)[:3]]      # not the same as the next three
         k = next(k for k in (j % len(HOUSES) for j in range(i, i + len(HOUSES))) if HOUSES[k] not in [HOUSES[b] for b in beside])
         near(HOUSES[k], x, y + dy / 2)
         stand.append((x, y, k))
-    for i, (x, y, dx, dy) in enumerate(plan["rubble"]): near(RUBBLE[i % len(RUBBLE)], x, y + dy)
+    for i, (x, y, dx, dy) in enumerate(plan["rubble"]):
+        if (x, y) not in p.get("no_rubble", ()) and not park(x, y): near(RUBBLE[i % len(RUBBLE)], x, y + dy)
     for kind, x, y, dx, dy in plan["blob"]:
         if kind == "forest" and (x, y) not in p.get("no_forest", ()): near(TREES, x, y + dy)
     return open_road, old_houses
@@ -233,9 +250,9 @@ def erase(canvas, box, plain, r, side=None):
     y, x = np.mgrid[:h, :w]
     d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) + (soft_noise(r, h, w, 60) - .5) * 50
     if side:        # the road comes out of the sand in patches
-        d = (h - y if side == "bottom" else w - x) - .45 * (h if side == "bottom" else w)
+        d = (h - y if side == "bottom" else x if side == "left" else w - x) - .45 * (h if side == "bottom" else w)
         d = np.minimum(d + (soft_noise(r, h, w, 170) - .5) * 420 + (soft_noise(r, h, w, 40) - .5) * 260 + (soft_noise(r, h, w, 9) - .5) * 60, np.minimum(np.minimum(x, w - 1 - x) if side == "bottom" else x, y if side == "bottom" else np.minimum(y, h - 1 - y)))
-        d, e = np.minimum(d, 3 * (h - 1 - y if side == "bottom" else w - 1 - x)), 9
+        d, e = np.minimum(d, 3 * (h - 1 - y if side == "bottom" else x if side == "left" else w - 1 - x)), 9
     m = np.clip(d / e, 0, 1)[..., None]
     canvas[y0:y1, x0:x1] = np.clip(canvas[y0:y1, x0:x1] * (1 - m) + canvas[v:v + h, u:u + w] * m + .5, 0, 255)
 
@@ -273,7 +290,7 @@ def aged(p, old_houses, busy, canvas, before, even, r):
         for y, x in np.ndindex(h, w):
             v, u = even[r.integers(len(even))]
             canvas[(row + y) * Z:(row + y + 1) * Z, (column + x) * Z:(column + x + 1) * Z] = before[v * Z:v * Z + Z, u * Z:u * Z + Z]
-        name, number, middle, foot, wide, lean = AGED[a, b]
+        name, number, middle, foot, wide, lean = p.get("aged", {}).get((a, b), AGED[a, b])
         foot = p.get("foot", {}).get((a, b), foot)
         found.append((column + middle, row + foot, wide, lean, .1, *dusty(*cut_out(sheets[name], 3, number))))
     return found, busy & ~there, there
@@ -288,8 +305,8 @@ def dusty(q, a):
 
 
 def cut_out(sheet, columns, number):
-    """One drawing of a sheet with two rows on green."""
-    h, w = sheet.shape[0] // 2, sheet.shape[1] // columns
+    """One drawing of a sheet with two rows on green, or the only one on it (columns = 1)."""
+    h, w = sheet.shape[0] // (1 if columns == 1 else 2), sheet.shape[1] // columns
     # the drawings do not keep to equal fields: cut in the gaps between them, not through a bonnet that reaches into the next field
     row = sheet[h * (number // columns):h * (number // columns + 1)]
     full = np.concatenate([[False], (row[..., 1] - np.maximum(row[..., 0], row[..., 2]) < 40).sum(0) > 2, [False]])
@@ -316,7 +333,7 @@ def props(p, busy, water):
         if busy[foot].mean() > .3 and wide > 2.2 or water and water.near[foot].any(): print("  no room for %s %d at %.1f, %.1f" % (name, number, x, y)); continue
         if name.endswith("-side"): p.setdefault("deep", set()).add((x, y))
         grey = q.mean(-1, keepdims=True)
-        found.append((x, y, wide, lean, .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
+        found.append((x, y, wide, lean, .3 if (x, y) in p.get("broad", {}) else .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
     return found
 
 
@@ -401,7 +418,7 @@ def main(name, quick=False):
         x0, x1 = max(int(x - wide / 2 - 2), 0), min(int(x + wide / 2 + 3), W)
         y0, y1 = max(int(y - tall - 1.5), 0), min(int(y + 2), H)
         G, laid = canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z].astype(np.float32), []
-        ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, (2, -2, 1, -1, 2) if i >= n_things else (9, -11, 12, -8, 10), laid=laid)
+        ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, (2, -2, 1, -1, 2) if i >= n_things else (9, -11, 12, -8, 10), laid=laid, broad=p.get("broad", {}).get((round(float(x), 2), round(float(y), 2))))
         canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z] = np.clip(G + .5, 0, 255)
         if i < n_things: windows.append([x0 * Z, y0 * Z, x1 * Z, y1 * Z])
         for a, b, al, line in laid:
@@ -410,7 +427,7 @@ def main(name, quick=False):
             stands = ((al > .5) & (rows > line - .7 * Z)).any(0)                    # columns in which the piece reaches the ground
             part = front[y0 * Z + a:y0 * Z + a + h, x0 * Z + b:x0 * Z + b + w]
             behind, solid_part = rows < line - .6 * Z, stands & (rows > line - 1.25 * Z) & (rows < line + .1 * Z)
-            if (x, y) in p.get("deep", ()):          # a wall that runs away from the viewer stands on the ground along its whole length
+            if (round(float(x), 2), round(float(y), 2)) in p.get("deep", ()):          # a wall that runs away from the viewer stands on the ground along its whole length
                 low = int(.7 * Z)
                 solid_part = (al > .5) & (np.pad(al, ((low, 0), (0, 0)))[:h] > .5)
                 behind = ~solid_part & behind

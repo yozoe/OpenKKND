@@ -26,8 +26,9 @@ def parts(a,S):
         ys,xs=np.nonzero(big==k)
         if (m&(big==k)).sum()>S*S*.08: out.append((ys.min(),ys.max()+1,xs.min(),xs.max()+1,big==k))
     return sorted(out,key=lambda q:q[1])
-def slump(G,S,med,p,a,x,y,wide,deg,depth,small=(9,-11,12,-8,10),laid=None):
+def slump(G,S,med,p,a,x,y,wide,deg,depth,small=(9,-11,12,-8,10),laid=None,broad=None):
     """Tilted and half sunk: every separate piece leans as a whole, one side deep in the ground, the other raised."""
+    if broad: return settle(G,S,med,p,a,x,y,wide,deg,depth,laid,*broad)
     k=wide*S/p.shape[1]; h,w=int(p.shape[0]*k),int(p.shape[1]*k); p=R.resize(p,h,w); a=R.resize(np.repeat(a[...,None],3,2),h,w)[...,0].clip(0,1)
     X0,Y0=int(x*S-w/2),int(y*S-h); rr=np.random.default_rng(3); under=G.copy() if laid is not None else None; N,wd=G.shape[:2]; ps=parts(a,S); largest=max(range(len(ps)),key=lambda i:(ps[i][1]-ps[i][0])*(ps[i][3]-ps[i][2]))
     for i,(t0,t1,l0,l1,mk) in enumerate(ps):
@@ -54,6 +55,59 @@ def slump(G,S,med,p,a,x,y,wide,deg,depth,small=(9,-11,12,-8,10),laid=None):
         al=A_[sl][...,None]; G[ya:yb,xa:xb]=G[ya:yb,xa:xb]*(1-al)+P_[sl]*al
         if laid is not None: laid.append((ya,xa,al[...,0].copy(),line[xa-ox:xb-ox]+oy))
         so=soil[sl][...,None]; G[ya:yb,xa:xb]=G[ya:yb,xa:xb]*(1-so)+((med*shade_[...,None])[sl] if laid is None else under[ya:yb,xa:xb]*(1.06-.36*u_)[sl][...,None])*so
+def cloud(rr,h,w,sizes):
+    """Uneven field from 0 to 1, sizes = (pixels, weight)."""
+    out=np.zeros((h,w),np.float32)
+    for e,v in sizes:
+        q=rr.random((max(int(h/e),1)+2,max(int(w/e),1)+2)).astype(np.float32); out+=v*R.resize(np.repeat(q[...,None],3,2),h,w)[...,0]
+    lo,hi=np.percentile(out,(2,98)); return ((out-lo)/max(hi-lo,1e-3)).clip(0,1)
+def spread(a,n):
+    """Mean over 2n+1 pixels both ways."""
+    for k in (0,1):
+        q=np.pad(a,[(n+1,n) if i==k else (0,0) for i in (0,1)],mode='edge').cumsum(k,dtype=np.float64); m=2*n+1
+        a=((q[m:]-q[:-m]) if k==0 else (q[:,m:]-q[:,:-m])).astype(np.float32)/m
+    return a
+def settle(G,S,med,p,a,x,y,wide,deg,depth,laid,open_,high=.15,up=.9):
+    """A low, broad building that covers a large area. Its shadow is a narrow strip as long as its walls are high, not the whole outline. high: that length in cells, small where
+    steps or a terrace run down to the ground. Its foot (up: also where it lies so many cells above the lowest point) and the sides in open_ ("left", "right"), where steps or a terrace lie on the ground, vanish unevenly under the soil that is there; broken stone lies around it."""
+    k=wide*S/p.shape[1]; h,w=int(p.shape[0]*k),int(p.shape[1]*k); M=int(1.1*S); H,W=h+2*M,w+2*M; rr=np.random.default_rng(int(x*7+y*3)); N,wd=G.shape[:2]
+    P_=np.zeros((H,W,3),np.float32); A_=np.zeros((H,W),np.float32); P_[M:M+h,M:M+w]=R.resize(p,h,w); A_[M:M+h,M:M+w]=R.resize(np.repeat(a[...,None],3,2),h,w)[...,0].clip(0,1)
+    P_,A_=turn(P_,A_,deg,W/2,H-M,0); ox,oy=int(x*S-w/2)-M,int(y*S-h)-M
+    ya,xa,yb,xb=max(oy,0),max(ox,0),min(oy+H,N),min(ox+W,wd); s=np.s_[ya-oy:yb-oy,xa-ox:xb-ox]; under=np.zeros((H,W,3),np.float32); under[:]=med; under[s]=G[ya:yb,xa:xb]
+    m=A_>.5; rows=np.arange(H)[:,None]; cols=np.arange(W)[None]
+    # how far a point lies inside the outline, from the foot and from the open sides
+    foot=np.where(m.any(0),H-1-m[::-1].argmax(0),0); foot=np.where(foot>H-M-up*S,foot,H*9); left=np.where(m.any(1),m.argmax(1),W); right=np.where(m.any(1),W-1-m[:,::-1].argmax(1),0)
+    flat=lambda v,n: np.median(np.lib.stride_tricks.sliding_window_view(np.pad(v.astype(np.float32),n,mode='edge'),2*n+1),1)
+    deep=np.full((H,W),9.,np.float32); deep=np.minimum(deep,(foot[None]-rows)/S)
+    if 'left' in open_: deep=np.minimum(deep,(cols-flat(left,S//12)[:,None])/S)
+    if 'right' in open_: deep=np.minimum(deep,(flat(right,S//12)[:,None]-cols)/S)
+    big,fine=cloud(rr,H,W,((S*1.3,1),(S*.5,.6))),cloud(rr,H,W,((S*.16,1),(S*.05,.6),(S*.02,.4)))
+    reach=depth*(.15+1.45*big**1.6)                               # cells the soil reaches in, here a hand, there a heap over the steps
+    cover=((reach-deep+(fine-.5)*.26)/.05).clip(0,1)
+    film=(1-(deep-reach)/.7).clip(0,1)*(.25+.45*fine)*(deep<8)       # thinner and thinner farther up
+    lay=A_*(1-cover)
+    # shadow of what still shows, to the lower right as in the drawings of the game, soft at its end; none along an outline that is under the soil
+    long=max(int(high*S),2); cast=np.zeros((H,W),np.float32); steps=12
+    for i in range(1,steps+1):
+        dx,dy=int(long*i/steps),int(long*.22*i/steps); q=np.zeros((H,W),np.float32); q[dy:,dx:]=lay[:H-dy,:W-dx]; cast=np.maximum(cast,q*(1-.45*i/steps))
+    cast=spread(cast,max(S//26,1))*.5; close=spread(lay,max(S//14,1))*.38
+    # soil that has blown against it is the ground of the place itself, a little lighter where it lies on the steps
+    ground=under*(1+.10*(spread(A_*cover,S//10)*(.4+fine))[...,None]); grit=cloud(rr,H,W,((S*.03,1),(S*.012,1)))[...,None]
+    near=spread(((A_>.5)&(deep<1)).astype(np.float32),S//5).clip(0,.5)[...,None]*2*(.25+.75*big[...,None]); ground=ground*(1-.30*near)+(med*(.74+.4*grit))*.30*near     # dust and grit over the paving around it
+    g=ground*(1-np.maximum(cast,close)[...,None])
+    pic=P_*(1-film[...,None])+(med*(.78+.4*fine[...,None]))*film[...,None]; g=g*(1-lay[...,None])+pic*lay[...,None]
+    # broken stone with edges and faces, thick where the soil meets the building, single pieces farther out
+    tone=np.median(P_[m][::97],0); seam=spread(cover*A_,S//8)*spread(lay,S//8)*4; edge=np.argwhere((rr.random((H,W))<seam.clip(0,1)**1.5+.04*(spread(A_,S//2)>.1)*(deep<.2))&(rows>M+h*.1)&(deep<1.2))
+    edge=edge[rr.permutation(len(edge))[:int(wide*46)]] if len(edge) else edge
+    for cy,cx in edge[np.argsort(edge[:,0])] if len(edge) else ():
+        size=S*(.010+.052*rr.random()**2.6); e=int(size*2)+3
+        if not (e<cy<H-e and e<cx<W-e): continue
+        v,u=np.mgrid[-e:e+1,-e:e+1].astype(np.float32); v=v*1.3; tu=rr.uniform(0,3.14); long_=rr.uniform(1,1.7); a_,b_=(u*np.cos(tu)+v*np.sin(tu))/long_,-u*np.sin(tu)+v*np.cos(tu)
+        an=np.arange(5)*1.257+rr.uniform(-.45,.45,5); d=np.max([(a_*np.cos(k_)+b_*np.sin(k_))/(size*rr.uniform(.7,1.05)) for k_ in an],0); stone=((1-d)*size/1.3).clip(0,1)
+        face=(v-u*rr.uniform(-.5,.5))>size*rr.uniform(-.05,.35); light=np.where(face,.95,1.5)+rr.uniform(-.2,.12); sh=np.roll(stone,(max(int(size*.35),1),max(int(size*.6),1)),(0,1)); q=np.s_[cy-e:cy+e+1,cx-e:cx+e+1]
+        g[q]*=1-.42*(sh*(1-stone))[...,None]; c=(tone*.75+med*.25)*light[...,None]*(.8+.4*fine[q][...,None]); g[q]=g[q]*(1-stone[...,None])+c*stone[...,None]
+    G[ya:yb,xa:xb]=g[s]
+    if laid is not None: laid.append((ya,xa,lay[s].copy(),flat(np.where(foot>H,H-M,foot),S//4)[xa-ox:xb-ox]+oy-.15*S))
 def sink(G,S,p,a,x,y,wide,low):
     """A shipwreck: the share low of its height is under water, above the water line the hull fades into the colour of the sea. x, y is the middle of the foot of the drawing."""
     k=wide*S/p.shape[1]; h,w=int(p.shape[0]*k),int(p.shape[1]*k); pad=int(.2*S); N,M=G.shape[:2]

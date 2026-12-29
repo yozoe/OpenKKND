@@ -225,7 +225,9 @@ async function newMap(g, map) {
 
 // What the other sides do in the first minute
 async function otherSides(g, map) {
-    const start = await startKaos(g, false, map), count = s => Object.entries(s.units.reduce((n, u) => ({ ...n, [u.side]: (n[u.side] ?? 0) + 1 }), {})).map(e => e.join(':')).join(' ');
+    await startKaos(g, false, map);
+    // the units of the player can come a moment after those of the others
+    const start = await g.until('the own units are there', s => s.units.some(u => u.side === s.side), 60), count = s => Object.entries(s.units.reduce((n, u) => ({ ...n, [u.side]: (n[u.side] ?? 0) + 1 }), {})).map(e => e.join(':')).join(' ');
     g.note(`sides ${count(start)}`);
     for (let i = 0; i < 3; ++i) {
         await new Promise(r => setTimeout(r, 18000));
