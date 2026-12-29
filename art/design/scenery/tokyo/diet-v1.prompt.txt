@@ -1,0 +1,12 @@
+Paint one picture and save it as art/design/scenery/tokyo/diet.png, 1536 x 1024 pixels: a single ruin that fills about four fifths of the width.
+
+The National Diet Building in Tokyo as a ruin. It is known by the square central tower with a stepped pyramid roof above a portico of tall square columns, and long lower wings on both sides, all in pale brownish granite. In the attached older version the whole tower with its pyramid stands upright and symmetrical: much too whole. Three quarters are gone now:
+- STANDS: the REAR RIGHT half of the central tower only, an open shell: two walls meeting at the corner, the front and the left side are gone, one looks into the hollow inside with stubs of floors; at the top the right half of the first two steps of the pyramid roof, broken off in a jagged line.
+- FALLEN: the top of the stepped pyramid has crashed down in one piece and lies tilted on the rubble in FRONT LEFT, its steps clearly recognisable, one side crushed.
+- PORTICO: of the row of tall square columns only two stand, of different height, apart from each other; others lie broken in drums across the steps, which are half buried.
+- WINGS: the LEFT wing is a low bank of granite blocks with a few wall stumps; the RIGHT wing has one broken piece of wall two storeys high with two empty window holes, then rubble.
+Broader than high, the outline irregular, highest right of the middle. Granite stained nearly black by water at the edges.
+
+Strategy game, sixty years after a nuclear war. Painterly realistic, no outlines, view, scale and light as in the attached picture. The camera looks down at about 50 degrees from the south, parallel projection: vertical things stay vertical. Light from the upper left. Muted, dark, dirty colours: grey, umber, soot, long dark water stains, rust, peeling paint, a little moss; no green or grey cast over the whole. Reddish brown soil and dust have drifted against the foot and into the rooms. Broken, never bent or melted; what has fallen obeys gravity and lies on something, nothing hangs in the air. The lower edge is ragged: rubble and soil run out unevenly, no straight line. No lettering, no people, no trees.
+The background is one flat pure green (#00FF00) everywhere, also seen through gaps, no ground patch, no cast shadow, no frame, a clear green margin on all sides.
+Use your built-in image generation tool once. Do not draw with code, except to bring the result to the wanted size and to make the background flat green.

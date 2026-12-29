@@ -124,16 +124,24 @@ MAPS = {
         own=[(14.0, 8.5), (41.0, 8.5), (12.0, 27.0), (39.0, 21.0), (30.5, 37.0), (1.5, 48.0), (18.5, 6.0), (48.5, 10.0), (16.0, 22.0), (45.0, 41.0), (26.0, 36.0), (11.0, 48.0), (14.0, 13.5), (44.5, 7.5), (4, 31), (39.0, 26.0), (32.5, 34.5), (1.5, 43.0)],
         contested=[(22.0, 27.5), (26.0, 11.0), (22, 34), (26.0, 20.5), (20.5, 46.0)], bunkers=[(1.5, 2.0), (47.0, 1.0), (10.5, 19.0), (48.0, 19.0), (29.5, 39.0), (6.0, 36.0), (22.0, 31.5), (29.0, 13.5), (19.5, 24.0), (29.0, 19.0), (22.0, 36.0), (32.0, 22.0)],
         fixed=[((A, 36, 18, 4, 6), 35, 39)], foot={(36, 18): 4.3},
-        erase=[(22.85, 27.3, 23.55, 28.7), (24.45, 37.3, 25.15, 38.7)],
-        # as in reality: grass in the park round the palace, Shiba Park at the tower, along the Sumida, Ueno Park in the north and on the reclaimed land in the east; paving at temple,
-        # parliament, Skytree and the high-rises, else sand
-        ground=dict(sand=True, banks=2, slabs="pyongyang", grass=[(19.5, 21.4, 5, 3.4), (9, 36, 6.4, 2.4), (34, 7, 3.4, 5), (17.4, 3.4, 4, 3), (44, 44.6, 4.4, 4), (4, 30.6, 4, 2.6), (28, 45, 4, 2.6)],
-            paving=[(28.6, 8.6, 3.8, 1.6), (31.4, 14, 3.4, 1.3), (13.4, 27, 4, 1.7), (43.4, 15.2, 3.6, 1.2), (42.6, 40.2, 4.8, 2.2, 3), (18.4, 12, 4.6, 2.6, 3), (29.4, 26, 3.4, 1.6)]),
-        bridges=[(2, 36.9, 17, 6.6), (4, 36.1, 28, 6)],
-        props=[("common/shops", 3, 4, 18.8, 40.3, 2.8, -4), ("common/shops", 3, 1, 28.2, 15.7, 2.4, 4), ("common/shops", 3, 3, 42.7, 41.8, 2.5, 4), ("common/shops", 3, 2, 7, 15.7, 2.3, -3), ("common/shops", 3, 5, 14.4, 19.4, 2, 5),
-            ("common/wrecks", 5, 0, 22.3, 20.2, 1.2, 9), ("common/wrecks", 5, 1, 25.9, 31.5, 1.2, -8), ("common/wrecks", 5, 2, 14.6, 15.8, 2.1, 6), ("common/wrecks", 5, 3, 48.9, 33.4, 1.8, 5), ("common/wrecks", 5, 4, 22.4, 12.2, 1.1, -7),
-            ("common/wrecks", 5, 5, 25.7, 14.4, 1, 8), ("common/wrecks", 5, 6, 31.2, 15.8, 1.4, -5), ("common/wrecks", 5, 7, 17.6, 42.6, 1.1, 7), ("common/wrecks", 5, 8, 48.9, 38.6, 1.7, 5), ("common/wrecks", 5, 9, 2.8, 16, 1.8, -5),
-            ("common/billboards", 3, 0, 48.9, 31.6, 1.8, 5), ("common/billboards", 3, 2, 22.2, 25.2, 1.1, 6), ("common/billboards", 3, 4, 49, 45.5, 1.9, -3)],
+        erase=[(22.85, 27.3, 23.55, 28.7), (24.45, 37.3, 25.15, 38.7), (24.2, 37.9, 24.95, 38.8)],
+        # on Google Earth the palace lies in woods without houses
+        woods=[(22, 25.6)],
+        old=dict(small="tokyo/small", towers="houses/towers", rubble="tokyo/rubble"),
+        settled=((), .08, .7, .2), high=1.25,
+        # heaps with low walls: soil over the foot, a shadow as long as what stands is high
+        broad={(28, 7.7): ((), .15, .9, .9), (32.2, 12.9): ((), .15, .9, .6), (19.4, 23.4): ((), .2, .9, .8), (13, 25.9): ((), .15, .9, .8), (21, 45.2): ((), .12, .9, .7),
+            (43, 15.4): ((), .12, .9, .3), (14, 36.4): ((), .12, 1.6, .5),
+            (18.8, 40.3): ((), .1, .7, .2), (28.2, 15.7): ((), .1, .7, .2), (22.4, 40.3): ((), .1, .7, .2), (7, 15.7): ((), .1, .7, .2), (14.4, 19.4): ((), .1, .7, .2)},
+        # as in reality: grass in the park round the palace, Shiba Park at the tower, along the Sumida, Ueno Park in the north and on the reclaimed land in the east; paving only in the
+        # precinct of the temple between pagoda and gate and at the high-rises, else sand
+        ground=dict(sand=True, banks=2, slabs="pyongyang", grass=[(19.5, 21.4, 5, 3.4), (21.8, 25.4, 3, 2.2), (9, 36, 6.4, 2.4), (34, 7, 3.4, 5), (17.4, 3.4, 4, 3), (44, 44.6, 4.4, 4), (4, 30.6, 4, 2.6), (28, 45, 4, 2.6)],
+            worn=.3, paving=[(28.2, 9.7, 3.3, 1.9), (31, 10.6, 2.8, 1.8), (43.4, 40, 3.9, 2, 2.4), (18.4, 12, 4.6, 2.6, 2.4)]),
+        bridges=[(2, 36.8, 17, 5.8), (4, 36.2, 28, 5.4)],
+        props=[("common/shops", 3, 4, 18.8, 40.3, 2.8, -4), ("common/shops", 3, 1, 28.2, 15.7, 2.4, 4), ("common/shops", 3, 3, 22.4, 40.3, 2.5, 4), ("common/shops", 3, 2, 7, 15.7, 2.3, -3), ("common/shops", 3, 5, 14.4, 19.4, 2, 5),
+            ("common/wrecks", 5, 0, 22.3, 20.2, 1, 9), ("common/wrecks", 5, 1, 25.9, 31.5, 1, -8), ("common/wrecks", 5, 2, 14.6, 15.8, 1.8, 6), ("common/wrecks", 5, 3, 48.9, 33.4, 1.5, 5), ("common/wrecks", 5, 4, 22.4, 12.2, 0.95, -7),
+            ("common/wrecks", 5, 5, 25.7, 14.4, 0.86, 8), ("common/wrecks", 5, 6, 31.2, 15.8, 1.2, -5), ("common/wrecks", 5, 7, 17.6, 42.6, 0.95, 7), ("common/wrecks", 5, 8, 48.9, 38.6, 1.5, 5), ("common/wrecks", 5, 9, 2.8, 16, 1.5, -5),
+            ("common/billboards", 3, 0, 48.9, 31.6, 1.8, 5), ("common/billboards", 3, 4, 49, 45.5, 1.9, -3)],
         ships=[("common/ships", 3, 0, 31, 45.8, 4.2, .2), ("common/ships", 3, 1, 36.6, 45.6, 3.4, .2), ("common/ships", 3, 4, 28.4, 49, 1.9, .12), ("common/ships", 3, 5, 39.6, 48, 1.5, .03)]),
 }
 
@@ -164,6 +172,7 @@ def lay(plan, p, levels, names, cells, taken):
         if taken[row:row + h, column:column + w].any(): return False
         for y, x in np.ndindex(h, w): cells[row + y, column + x] = names.index(source), a + y, b + x
         taken[row:row + h, column:column + w] = True
+        if piece is TREES: p["groves"].append((row + h, column))
         if source == A and (a, b) in AGED: old_houses.append((a, b, h, w, row, column))
         return True
 
@@ -217,6 +226,7 @@ def lay(plan, p, levels, names, cells, taken):
         if (x, y) not in p.get("no_rubble", ()) and not park(x, y): near(RUBBLE[i % len(RUBBLE)], x, y + dy)
     for kind, x, y, dx, dy in plan["blob"]:
         if kind == "forest" and (x, y) not in p.get("no_forest", ()): near(TREES, x, y + dy)
+    for x, y in p.get("woods", ()): near(TREES, x, y)
     return open_road, old_houses
 
 
@@ -291,6 +301,7 @@ def aged(p, old_houses, busy, canvas, before, even, r):
             v, u = even[r.integers(len(even))]
             canvas[(row + y) * Z:(row + y + 1) * Z, (column + x) * Z:(column + x + 1) * Z] = before[v * Z:v * Z + Z, u * Z:u * Z + Z]
         name, number, middle, foot, wide, lean = p.get("aged", {}).get((a, b), AGED[a, b])
+        if name == "towers" and wide < 2.5: wide *= p.get("high", 1)        # a storey of a high-rise is no lower than that of a house
         foot = p.get("foot", {}).get((a, b), foot)
         found.append((column + middle, row + foot, wide, lean, .1, *dusty(*cut_out(sheets[name], 3, number))))
     return found, busy & ~there, there
@@ -333,7 +344,7 @@ def props(p, busy, water):
         if busy[foot].mean() > .3 and wide > 2.2 or water and water.near[foot].any(): print("  no room for %s %d at %.1f, %.1f" % (name, number, x, y)); continue
         if name.endswith("-side"): p.setdefault("deep", set()).add((x, y))
         grey = q.mean(-1, keepdims=True)
-        found.append((x, y, wide, lean, .3 if (x, y) in p.get("broad", {}) else .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
+        found.append((x, y, wide, lean, (.1 if "shops" in name and wide < 2.2 else .3) if (x, y) in p.get("broad", {}) else .05 if wide < 2.2 or "walls" in name else .14, (grey + (q - grey) * .8) * .9, a))
     return found
 
 
@@ -364,6 +375,7 @@ def main(name, quick=False):
     if water: taken |= water.near
     p["apart"] = [(x, y - 1) for x, y, wide, _, _ in stored["how"] if wide < 4.6] + [tuple(plan["block"])]
     reserved = taken.copy()
+    p["groves"] = []
     roads, old_houses = lay(plan, p, levels, names, cells, taken)
     busy = taken & ~reserved | roads
     things = [(x, y, p.get("size", {}).get(i, wide), lean, depth, *weathered(stored, i)) for i, (x, y, wide, lean, depth) in enumerate(stored["how"]) if i not in p.get("without", ())] + ([] if quick else props(p, busy, water))
@@ -384,6 +396,10 @@ def main(name, quick=False):
         file = packs[n][0][f]
         src[y, x], refs[y, x] = (first[file] + picture, sy, sx), (1 + files.index(file), picture, sy, sx)
     canvas = U.paste(np.zeros((2 * H * HT, 2 * W * HT, 3), np.uint8), src, library, True)
+    # the roots of the clump of trees reach a little into the next row of cells, where a cliff begins on the map they come from
+    n = names.index(TREES[0])
+    under = [[(first[packs[n][0][f]] + q, sy, sx) for f, q, sy, sx in packs[n][1][2 * (TREES[1] + TREES[3]), 2 * TREES[2]:2 * (TREES[2] + TREES[4])]]]
+    roots = U.paste(np.zeros((HT, 2 * TREES[4] * HT, 3), np.uint8), np.array(under), library, True).astype(np.float32)
     del library
     before = canvas.copy()
 
@@ -407,6 +423,10 @@ def main(name, quick=False):
     if p.get("ground"):
         bare = soils.lay(canvas, p["ground"], p["plan"], open_ground, water, river.region_of, r)
         river.packs_of.clear()
+    for row, column in p["groves"]:
+        part = canvas[row * Z:row * Z + HT, column * Z:(column + TREES[4]) * Z]
+        m = np.clip((np.abs(roots - np.median(roots, (0, 1))).max(-1, keepdims=True) - 22) / 20, 0, 1) * np.clip(1.6 - np.arange(HT)[:, None, None] / HT * 3.4, 0, 1)
+        part[:] = np.clip(part * (1 - m) + roots * m + .5, 0, 255)
     if water: water.paint(canvas, r)
     ships(p, canvas)
     if not p.get("ground"): bare = None
@@ -418,7 +438,9 @@ def main(name, quick=False):
         x0, x1 = max(int(x - wide / 2 - 2), 0), min(int(x + wide / 2 + 3), W)
         y0, y1 = max(int(y - tall - 1.5), 0), min(int(y + 2), H)
         G, laid = canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z].astype(np.float32), []
-        ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, (2, -2, 1, -1, 2) if i >= n_things else (9, -11, 12, -8, 10), laid=laid, broad=p.get("broad", {}).get((round(float(x), 2), round(float(y), 2))))
+        broad = p.get("broad", {}).get((round(float(x), 2), round(float(y), 2)))
+        if i >= n_things and p.get("settled"): broad, depth = (*p["settled"], 100 + i), .3       # ordinary houses with soil and stones over the foot like the landmarks
+        ruins.slump(G, Z, stored["med"], picture, alpha, x - x0, y - y0, wide, lean, depth, (2, -2, 1, -1, 2) if i >= n_things else (9, -11, 12, -8, 10), laid=laid, broad=broad)
         canvas[y0 * Z:y1 * Z, x0 * Z:x1 * Z] = np.clip(G + .5, 0, 255)
         if i < n_things: windows.append([x0 * Z, y0 * Z, x1 * Z, y1 * Z])
         for a, b, al, line in laid:

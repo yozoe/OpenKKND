@@ -1,0 +1,9 @@
+Use your built-in image generation tool to edit the attached picture, art/design/scenery/tokyo/pagoda-v2.png, and save the result as art/design/scenery/tokyo/pagoda.png with exactly the same width and height. Edit it once. Do not draw, tint or filter with code; only the background may be made flat green afterwards.
+
+It is the ruin of the five-storied pagoda of Senso-ji in Tokyo, sixty years after a nuclear war. Keep everything: view, light, scale, colours, the thin standing pillar of storeys at the left, the mast, the white broken platform, the heap of beams and tiles at the right, the fallen bronze finial. Only one thing is wrong: the four eaves at the left of the standing pillar look like one eave copied four times, same length, same tiles, same break, and the wall of every storey has the same kind of hole. Make every storey different:
+- top: no roof at all, only three broken black rafters.
+- second eave from the top: tiles gone completely, only a short row of bare beam ends of different length.
+- third eave: the best kept one, long, upturned at its tip, with grey tiles, a few missing. This one carries the shape people know.
+- lowest eave: broken off close to the wall; its fallen piece leans against the pillar with one end on the platform.
+- walls: one storey still closed with cracked white plaster, one open so that only the red posts stand and one looks through, one with plaster at the left half only, the lowest dark and full of rubble.
+The outline of the pillar gets jagged and irregular, but it stays thin and upright. Nothing hangs in the air. Broken, never bent. Background one flat pure green (#00FF00), no cast shadow, a green margin on all sides.

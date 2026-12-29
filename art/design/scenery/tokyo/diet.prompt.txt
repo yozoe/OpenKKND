@@ -1,0 +1,14 @@
+Paint one picture and save it as art/design/scenery/tokyo/diet.png, 1536 x 1024 pixels: a single ruin that fills about four fifths of the width.
+
+The attached picture is an older version: take only style, light, materials and degree of destruction from it, NOT its shape, which does not fit the real building. Paint it new.
+
+The National Diet Building in Tokyo as a ruin, seen from its front. In reality it is a very wide, low building of pale grey granite, three storeys, with flat dark roofs, 206 metres wide; the square tower with the stepped pyramid roof in the middle takes only a FIFTH of the width and is about twice as high as the wings; a portico of tall square columns stands in front of the tower. Broad and low altogether: about two and a half times as wide as high. Now three quarters are gone:
+- TOWER, in the middle: only its rear right half stands, an open shell, with the right half of the first two steps of the pyramid, broken off in a jagged line. The rest of the stepped pyramid lies in one tilted, cracked piece in front, left of the middle, its steps clearly recognisable.
+- PORTICO: two tall square columns stand apart from each other, of different height; the others lie broken in drums over the half buried steps.
+- LEFT WING: only its far left corner stands, two storeys high, two walls meeting; between it and the tower a long low bank of granite blocks, broken floor slabs and earth.
+- RIGHT WING: a piece of its front wall next to the tower stands, three storeys high at the tower and falling in rough steps to the ground, with four or five empty window holes, no two alike, behind it fallen floors; its far right end is only rubble.
+- Pale grey granite, stained dark by water and soot; not brown.
+
+Strategy game, sixty years after a nuclear war. Painterly realistic, no outlines, view, scale and light as in the attached picture. The camera looks down at about 50 degrees from the south, parallel projection: vertical things stay vertical. Light from the upper left. Muted, dark, dirty colours: grey, umber, soot, long dark water stains, rust, peeling paint, a little moss; no green or grey cast over the whole. Reddish brown soil and dust have drifted against the foot and into the rooms. Broken, never bent or melted; what has fallen obeys gravity and lies on something, nothing hangs in the air. The lower edge is ragged: rubble and soil run out unevenly, no straight line. No lettering, no people, no trees.
+The background is one flat pure green (#00FF00) everywhere, also seen through gaps, no ground patch, no cast shadow, no frame, a clear green margin on all sides.
+Use your built-in image generation tool once. Do not draw with code, except to bring the result to the wanted size and to make the background flat green.

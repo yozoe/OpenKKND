@@ -1,0 +1,11 @@
+Paint one picture and save it as art/design/scenery/tokyo/castle.png, 1536 x 1024 pixels: a single ruin that fills about four fifths of the width.
+
+A corner keep of the Imperial Palace (Edo castle) in Tokyo, the Fujimi-yagura, as a ruin. It is known by white plastered walls and dark grey tiled roofs on a high sloping base of huge fitted stones. In the attached older version the base is perfect and two complete storeys with roofs stand on it: much too whole. Now:
+- BASE: a sloping wall of huge dark grey stones; only its LEFT part and rear corner still have the full height; the middle and the RIGHT have burst and slid down as a wide fan of big single blocks and earth, down to the ground.
+- STANDS on it: only the rear left corner of the lower storey: two pieces of white plastered wall meeting at the corner, plaster fallen off so that black laths and clay show, one small empty window hole; above it a torn strip of eave with a few grey tiles. The upper storey is gone.
+- FALLEN: roof and upper storey lie on the slope of blocks and at the foot in FRONT: a broken gable end with its ridge tile, black beams, white plaster lumps, heaps of grey tiles.
+The outline falls from the upper left to the lower right in rough steps, broader than high.
+
+Strategy game, sixty years after a nuclear war. Painterly realistic, no outlines, view, scale and light as in the attached picture. The camera looks down at about 50 degrees from the south, parallel projection: vertical things stay vertical. Light from the upper left. Muted, dark, dirty colours: grey, umber, soot, long dark water stains, rust, peeling paint, a little moss; no green or grey cast over the whole. Reddish brown soil and dust have drifted against the foot and into the rooms. Broken, never bent or melted; what has fallen obeys gravity and lies on something, nothing hangs in the air. The lower edge is ragged: rubble and soil run out unevenly, no straight line. No lettering, no people, no trees.
+The background is one flat pure green (#00FF00) everywhere, also seen through gaps, no ground patch, no cast shadow, no frame, a clear green margin on all sides.
+Use your built-in image generation tool once. Do not draw with code, except to bring the result to the wanted size and to make the background flat green.

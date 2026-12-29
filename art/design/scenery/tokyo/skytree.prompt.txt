@@ -1,0 +1,9 @@
+Use your built-in image generation tool to edit the attached picture, art/design/scenery/tokyo/skytree-ref.png, and save the result as art/design/scenery/tokyo/skytree.png, 1024 x 1024 or larger. Edit it once. Do not draw, tint or filter with code; only the background may be made flat green afterwards.
+
+It is the ruin of Tokyo Skytree, sixty years after a nuclear war, in a strategy game seen from above at an angle, light from the upper left. Keep the place and the slant of the white steel lattice stump at the left and of the fallen observation pod at the right with its mast. But it is far too whole: the stump is an unbroken cone and the pod looks new, only laid on its side. Three quarters of the tower are gone now:
+- Stump: the LEFT edge with its three thick legs stands to the full height, torn into splinters of different length at the top. The right side has broken away in big irregular bites: at half height a hole as wide as half the stump, through which one sees the background, legs snapped, cross pipes torn off at different lengths. The outline is jagged, no longer a clean cone.
+- Pod: hit the ground and burst. Only half of the round shell still keeps its shape, so that people know it; the other half is crushed flat, panels torn off, bare ribs and broken floors show, all windows without glass. Several white panels lie around it.
+- Mast: broken into two pieces lying on the ground, one apart from the other.
+- Everything rusty and dirty: peeled white paint, brown streaks, dark stains, dust; muted grey-white, never clean or shining.
+- Around the feet and the fallen pieces: broken concrete, bent single pipes, rubble and soil running out unevenly, no straight lower edge.
+Everything fallen lies on something, nothing hangs in the air. Broken, never melted or bent as a whole. Background one flat pure green (#00FF00), also through the lattice and holes, no cast shadow, a green margin on all sides.

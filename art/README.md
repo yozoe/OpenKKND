@@ -201,6 +201,8 @@ Rules, those marked (c) are checked by `plan.py`:
 - **Shipwrecks** (`scenery/common/ships.png`) lie in open sea of harbour cities, each once per map. About a fifth of the hull is cut off at the water line and the rest fades into the colour
   of the water there (`ships` of the map, `ruins.sink`); with the whole hull visible they seem to float.
 - **Small wrecks.** `props` of a map: sheet, columns, number, foot, width and lean. Sizes in cells: car 1.2, lorry and bus 2, billboard 1.9, shop 3. What has no room is left out and named in the output.
+- **Draft of a finished map.** `mock.py <plan>`, then `draft_map.py mlti_21`: runs `landmark_map.py` up to the point where the level is written and draws `<plan>-troops.jpg` and `-troops-close.jpg`; the level and the pack
+  of the game stay as they are. `look.py mlti_21 <folder> draft` enlarges the draft. `woods` in `MAPS` places clumps of trees; a fourth value in `broad` is the height of a tall part, for its slanting shadow. `settled` covers the foot of every ordinary house and high-rise with soil and stones. `worn` in `ground` puts patches of sand into the middle of the paving as well.
 - **Checking a map enlarged.** `look.py mlti_18 <folder>` writes `<map>-look-N.png`, twelve objects a sheet, each enlarged with its surroundings, after `landmark_map.py` has run. Look at every one:
   foot sunk in and covered with soil, no straight cut edge, no light fringe or stripes from the green background, nothing hidden behind or touching a neighbour, borders of the ground in tufts and broken
   slabs, no seam in the sand, no drawing twice except small houses, period and decay as in [AGENTS.md](../AGENTS.md). Afterwards run `map_previews.py` and the tests of the map.

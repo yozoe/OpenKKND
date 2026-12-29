@@ -159,7 +159,7 @@ block=cut(hd,box((389,772,500,870)),.03)
 D_='art/design/scenery/'+MAP+'/'
 if MAP in ('dubai','tokyo'):       # the ordinary houses of today, as landmark_map.py uses them
     def of(name):
-        q=R.read_image('art/design/scenery/houses/'+name+'.png')[...,:3]; H,W=q.shape[:2]
+        q=R.read_image('art/design/scenery/'+(MAP if MAP=='tokyo' and name!='towers' else 'houses')+'/'+name+'.png')[...,:3]; H,W=q.shape[:2]
         out=[]
         for p,a in [green(q,(int(W*x/3),int(H*y/2),int(W*(x+1)/3),int(H*(y+1)/2))) for y in(0,1) for x in(0,1,2)]:
             ys,xs=np.nonzero(largest(a>.5,.06)); e=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; out.append((p[e],a[e]))      # without what reaches in from the next field
@@ -206,9 +206,13 @@ BIG={}
 if MAP=='beijing':     # drawings of their own in the real proportions, see plan.py
     for n,f,wide in (('人民大会堂','great-hall',7.5),('国家博物馆','national-museum',7.5),('毛主席纪念堂','mausoleum',4),('故宫','palace',7.6),('天坛','temple-of-heaven',6.4),('人民英雄纪念碑','monument',3.4)): q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide)
     BIG={id(L[n][0][0]):v for n,v in (('人民大会堂',(('right',),.1)),('国家博物馆',(('left','right'),.4)),('毛主席纪念堂',(('left','right'),.12)),('故宫',((),.5)),('天坛',((),.4)),('人民英雄纪念碑',((),.35,.4)))}
+if MAP=='tokyo':       # one drawing each, three quarters gone, each fallen another way
+    for n,f,wide,how in (('浅草寺五重塔','pagoda',5.6,(.15,.9,.9)),('雷门','kaminarimon',4.3,(.15,.9,.6)),('皇居','castle',5.5,(.2,.9,.8)),('国会议事堂','diet',6.8,(.15,.9,.8)),('彩虹大桥','bridge',6,(.12,.9,.7)),('晴空塔','skytree',4.8,(.12,.9,.3))):
+        q=sheet(f); L[n]=(green(q,(0,0,q.shape[1],q.shape[0])),wide); BIG[id(L[n][0][0])]=((),*how)
 hero=None
 if os.path.exists(D_+'hero.png'):
     q=sheet('hero'); hero=green(q,(0,0,q.shape[1],q.shape[0]))
+if MAP=='tokyo': BIG|={id(hero[0]):((),.12,1.6,.5)}
 items=[]; pillar=None
 if MAP=='beijing':     # the broken column stands before the wall: a piece of its own
     q=sheet('hero'); hh,ww=q.shape[:2]; yy_,xx_=np.mgrid[:hh,:ww]*1000/ww

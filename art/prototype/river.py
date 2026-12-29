@@ -191,18 +191,29 @@ class River:
         v = np.clip((np.arange(hh) / Z + (top / Z)) * Q, 0, s.h * Q - 1).astype(int)
         u = np.clip((np.arange(ww) / Z + (left / Z)) * Q, 0, s.w * Q - 1).astype(int)
         over = R.resize(np.repeat(np.clip(s.d[np.ix_(v[::8], u[::8])] * 5 + 3, 0, 1)[..., None], 3, 2), hh, ww)[..., 0]
-        under = np.arange(hh)[:, None] > deck + .17 * ww
+        modern = bool(s.p.get("sheet"))
+        under = np.arange(hh)[:, None] > deck + (.2 if modern and i == 2 else .17) * ww
+        if modern:      # what is wider than the road breaks off unevenly on the bank: no step beside the road, no straight end of a parapet on the grass
+            near = R.resize(np.repeat(np.clip(s.d[np.ix_(v[::8], u[::8])] * 4 + 1.4 + wear[::8, ::8] * 2.2, 0, 1)[..., None], 3, 2), hh, ww)[..., 0]
+            wider = np.clip((middle - .38 + wear * .12) / .06, 0, 1)
+            fade, over = fade * (1 - wider) + np.minimum(fade, near) * wider, over * (1 - wider) + near * wider
         fade, dust = np.maximum(fade, over), dust * (1 - over)       # over the water the deck is whole
         a = np.where(under, a * np.clip(over, 0, 1), a)
+        if modern:      # piers stand in the water, not on the bank, and their feet vanish under it along an uneven line
+            wet = R.resize(np.repeat(np.clip(s.d[np.ix_(v[::8], u[::8])] * 6 + 1, 0, 1)[..., None], 3, 2), hh, ww)[..., 0]
+            foot = np.where((a > .5).any(0), hh - 1 - (a > .5)[::-1].argmax(0), 0)
+            a = np.where(under, a * wet * np.clip((foot[None] - np.arange(hh)[:, None]) / Z / .24 + wear * .9, 0, 1), a)
         if deck_only: a = np.where(np.arange(hh)[:, None] < deck + .12 * ww, a, 0)
-        else: stamp(canvas, np.zeros_like(q), np.clip(a, 0, 1) * fade * .35, top + 45 * Z / 256, left + 25 * Z / 256)
+        else: stamp(canvas, np.zeros_like(q), np.clip(a, 0, 1) * fade * (np.where(np.arange(hh)[:, None] > deck + .1 * ww, .3 * wet, .35) if modern else .35), top + 45 * Z / 256, left + 25 * Z / 256)
         stamp(canvas, q, np.clip(a, 0, 1) * fade * (1 - dust * .75), top, left)
         if deck_only and Z > 100:       # small rubble of the parapets at the ends
-            for _ in range(46):
+            for _ in range(80 if modern else 46):
                 side = rr.integers(2)
                 u = rr.uniform(-.25, .75) * Z
                 b = left + (u if side else ww - u)
                 a = top + deck + rr.choice([-1, 1]) * rr.uniform(.4, .72) * Z
+                if modern: a, b = top + deck + (rr.uniform(.44, .2 * wide) if rr.random() < .6 else -rr.uniform(.44, .13 * wide)) * Z, left + (rr.uniform(-.1, .24 * wide) * Z if side else ww - rr.uniform(-.1, .24 * wide) * Z)
+                if modern and s.d[min(int(a / Z * Q), s.h * Q - 1), min(int(b / Z * Q), s.w * Q - 1)] > -.05: continue       # not in the water
                 n = int(rr.uniform(.035, .1) * Z)
                 yy, xx = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]
                 t = rr.uniform(0, 3.1)

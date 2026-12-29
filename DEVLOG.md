@@ -736,3 +736,20 @@ showed more than 8000 changed lines instead of about 25.
 - Counted the original art: about 3900 distinct frames (units, buildings, effects, interface) and 65 maps.
 - Made samples of the rifleman and a piece of level 1, and settled on a realistic wasteland look that keeps the
   original outlines and team colours, so old and new art can be mixed.
+
+### Review of the other landmark maps against the rules of Beijing (2026-12-28)
+
+Looked at enlarged with `look.py` (Moscow: only the draft). Sizes and fairness were not measured again.
+Tokyo is corrected and built into the game (approved 2026-12-28): all landmarks, houses, high-rises and shops redrawn, sizes measured, every joint looked at enlarged.
+Tests `tokyo`, `tokyooriginal`, `bridge21`, `bay21`, `map21` (62.7 fps) and `computer21` pass in the browser, and its pictures were looked at.
+Windows, pending: start Tokyo Bay in Kaos Mode, cross both bridges with a tank, walk along the bay, stand behind Tokyo Tower, the Skytree and the parliament, leave to the main menu; repeat without `HD/`.
+Expected: units cross on the road only, ruins cover what stands behind them, no crash. Known: base 2 (cyan) has 10 of the wanted 10 to 24 parts of free land, just at the limit.
+Dubai is being redrawn: Google Earth has no 3D buildings there, only the flat picture, so heights come from published figures. High-rises stand only along Sheikh Zayed Road and
+round the Burj Khalifa; the coast has walled two-storey villas with flat roofs. Pyongyang and Moscow are not corrected.
+
+- Tokyo and Dubai: ordinary houses, high-rises and shops are far too whole, and both maps use the same houses, which are not of the country. Redraw per country.
+- Tokyo: pagoda, parliament and castle tower too whole; cable and deck of the Rainbow Bridge end in the air; small paving under temple, gate, parliament, Skytree and single high-rises.
+- Dubai: ring of the Museum of the Future nearly closed, stairs of the Burj Khalifa too even; the slanted office tower appears three times (22.6,3.1; 34.9,35.8; 20.2,48.8); paving under museum and station.
+- Pyongyang: houses and huts pass. Arch and study house too whole, high-rises too; cliffs along the Taedong although the banks are flat, their rocks cover the bridges;
+  the road stub at (40,28) and the paving beside the arch (24,14.5) end in straight cuts.
+- Moscow: colours too bright, dome of Saint Basil's whole, wooden huts, bridges are bare slabs, the square is a blurred rectangle, no grass and no wrecks.

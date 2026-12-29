@@ -1,0 +1,13 @@
+Paint one picture and save it as art/design/scenery/tokyo/castle.png, 1536 x 1024 pixels: a single ruin that fills about four fifths of the width.
+
+The attached picture is an older version: take only style, light, materials and degree of destruction from it, NOT its shape, which does not fit the real building. Paint it new.
+
+The Fushimi-yagura of the Imperial Palace in Tokyo as a ruin. In reality: a small, slender white plastered turret of two storeys with dark grey curved tiled roofs stands at the LEFT end; from it a long, low, single-storey white gallery with one grey tiled roof runs to the RIGHT, about three times as long as the turret is wide; both stand on one long, low wall of big fitted grey stones, about as high as the gallery. Broad and low altogether, about two and a half times as wide as high. Now three quarters are gone:
+- TURRET, left: only the rear left corner still stands, up to the upper storey: two narrow strips of white wall meeting at the corner, plaster fallen off in patches so that clay and laths show, one small dark window hole; torn scraps of the two tiled eaves at that corner only, with splintered black rafters, each damaged in another way. No roof is whole.
+- GALLERY: its middle has vanished completely. Of its right part one piece of white wall with a scrap of tiled roof stands at the far right, lower than the turret, leaning on its rubble; between it and the turret only knee-high wall stumps, black beams and slopes of grey tiles.
+- STONE WALL: it has burst in two places of different width, there big single blocks and earth have slid out to the front; the parts between stand, with moss and water stains.
+- In front lies the fallen gable of the turret with its ridge tile, half buried.
+
+Strategy game, sixty years after a nuclear war. Painterly realistic, no outlines, view, scale and light as in the attached picture. The camera looks down at about 50 degrees from the south, parallel projection: vertical things stay vertical. Light from the upper left. Muted, dark, dirty colours: grey, umber, soot, long dark water stains, rust, peeling paint, a little moss; no green or grey cast over the whole. Reddish brown soil and dust have drifted against the foot and into the rooms. Broken, never bent or melted; what has fallen obeys gravity and lies on something, nothing hangs in the air. The lower edge is ragged: rubble and soil run out unevenly, no straight line. No lettering, no people, no trees.
+The background is one flat pure green (#00FF00) everywhere, also seen through gaps, no ground patch, no cast shadow, no frame, a clear green margin on all sides.
+Use your built-in image generation tool once. Do not draw with code, except to bring the result to the wanted size and to make the background flat green.

@@ -93,7 +93,7 @@ def joints(tex):
     return [min(range(int(step)), key=lambda o: dark.mean(axis)[(o + np.arange(SLABS) * step).astype(int) % (N * Z)].mean()) for axis in (1, 0)]
 
 
-def slabs(big, t, d, j, i, phase, lost, sand):
+def slabs(big, t, d, j, i, phase, lost, sand, worn=0):
     """The paving ends with whole slabs: near the border some are missing, those left are chipped and partly under sand."""
     step = N * Z / SLABS
     # places within the whole picture; the grid begins anew with every repeat of the texture
@@ -108,7 +108,7 @@ def slabs(big, t, d, j, i, phase, lost, sand):
     rim = np.minimum(np.minimum(v, 1 - v), np.minimum(u, 1 - u)) * step     # from the edge of the slab, in pixels
     f = sand[(j % N) * Z:(j % N) * Z + Z, (i % N) * Z:(i % N) * Z + Z]      # 0 to 1
     # sand lies on it in patches with clear borders, more of them towards the border, where big in cells falls to 0; broken corners
-    left = np.clip(.12 + np.clip(big, -.3, 1.2) * .85, 0, 1.1)
+    left = np.clip(.12 + np.clip(big, -.3, 1.2) * .85, 0, 1.1 - worn)       # worn: patches of sand in the middle as well
     m = np.clip((left - f) * 14 + .5, 0, 1) * np.clip((rim - 16 * np.clip(1 - left, 0, 1) * f) / 3 + .4, 0, 1) * there
     return np.where(there & (left > 1.04), 1, m)[..., None], t
 
@@ -160,13 +160,13 @@ def lay(canvas, spec, plan, busy, river, region, r):
                 at = np.s_[j * Z:j * Z + Z, i * Z:i * Z + Z]
                 t = tex[(j % N) * Z:(j % N) * Z + Z, (i % N) * Z:(i % N) * Z + Z]
                 sand, light = sandy(before, busy, j, i, usual)
-                if part.min() > (.95 if kind != "paving" else 1.15) and sand is None:
+                if part.min() > (.95 if kind != "paving" else 99 if spec.get("worn") else 1.15) and sand is None:
                     canvas[at] = t
                     continue
                 a, b, c, e = max(j * Q - 4, 0), max(i * Q - 4, 0), min(j * Q + Q + 4, H * Q), min(i * Q + Q + 4, W * Q)
                 big = R.resize(np.repeat(d[a:c, b:e, None], 3, 2), (c - a) * Z // Q, (e - b) * Z // Q)[..., :1]
                 big = big[(j * Q - a) * Z // Q:, (i * Q - b) * Z // Q:][:Z, :Z]
-                if kind == "paving": m, t = slabs(big[..., 0], t, d, j, i, phase, lost, over)
+                if kind == "paving": m, t = slabs(big[..., 0], t, d, j, i, phase, lost, over, spec.get("worn", 0))
                 else:       # single tufts first, then more and more of them
                     m = np.clip((big + .1 + edge[(j % N) * Z:(j % N) * Z + Z, (i % N) * Z:(i % N) * Z + Z, None] * .62) * 5 + .5, 0, 1)
                 if sand is not None: m, t = m * sand, t * light

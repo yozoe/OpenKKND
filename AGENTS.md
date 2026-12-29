@@ -83,7 +83,12 @@ node mac/test/run.mjs       # automatic test, see mac/README.md; run it after ev
    It is a reference only; nothing of it is copied into the picture.
 3. Measure, compare with the map in a table (position, direction, size, river, bridges, squares), then correct what is wrong. The view from above shortens north to south to about 0.7.
    Where bases, oil or passages do not allow the real proportions, say so to the user.
-4. Look at every building, wreck, bridge and border of two grounds enlarged with `art/prototype/look.py`: foot, shadow, cut edges, neighbours. Beijing and Pyongyang are the model for all later maps.
+4. Look at every building, wreck, bridge and border of two grounds enlarged with `art/prototype/look.py`. Beijing and Pyongyang are the model for all later maps. Four things are checked for each one:
+   - proportion: size against the real building, the neighbours, vehicles and units;
+   - joints: every building with the ground (foot, shadow, cut edges), ordinary houses and high-rises as carefully as landmarks, bridge with road and bank, road with road, one kind of ground with the next;
+   - ruin: about three quarters of a landmark gone, at least half of a house, no two alike in how they broke;
+   - place: would it stand there in reality, beside a road, clear of water, bases, oil and passages.
+   Look at all sheets again after the last change; what was seen in an earlier version does not count.
 5. Have Codex review the draft (whole map and enlarged parts): what looks pasted on, proportions, terrain, borders, overlaps, fairness. Check each finding, correct what is true, and tell the user which ones were not followed and why.
 6. Show the draft to the user, one map at a time; the user approves each before it is built into the game and before the next is begun. A draft is the whole map from `troops.py` as in `art/design/maps/landmarks/tokyo-troops.jpg`:
    the starting bases of all six sides in their team colours and at their real size, a ring in the team colour around each, oil as black dots (contested: yellow ring), bunkers as light blue squares.

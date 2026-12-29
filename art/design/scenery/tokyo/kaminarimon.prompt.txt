@@ -1,0 +1,11 @@
+Paint one picture and save it as art/design/scenery/tokyo/kaminarimon.png, 1536 x 1024 pixels: a single ruin that fills about four fifths of the width.
+
+The Kaminarimon gate in Asakusa, Tokyo, as a ruin. It is known by the huge round red paper lantern between thick red posts under a wide dark grey tiled gabled roof. In the attached older version half of the roof stands whole on a complete side bay, and the lantern looks new: much too whole. Three quarters of the gate are gone now:
+- STANDS: only the RIGHT end: two thick red posts of different height on their stone bases, joined by one cracked cross beam, on them a torn corner of the roof: a bare gable of splintered black rafters with a small patch of grey tiles. Behind them a few slats of the niche.
+- FALLEN: the whole roof has come down to the LEFT and lies broken in three tilted pieces on the ground, tiles slid off in heaps, rafters sticking out; the posts of the left end are snapped at knee height.
+- IN FRONT, in the middle, half sunk in the soil and lying on its side: the great lantern, crushed, two thirds of its faded dirty red skin torn away, bare ribs, a dark metal ring at its end. No lettering on it.
+Red paint faded to a dull brownish red, mostly peeled off, wood black and rotten.
+
+Strategy game, sixty years after a nuclear war. Painterly realistic, no outlines, view, scale and light as in the attached picture. The camera looks down at about 50 degrees from the south, parallel projection: vertical things stay vertical. Light from the upper left. Muted, dark, dirty colours: grey, umber, soot, long dark water stains, rust, peeling paint, a little moss; no green or grey cast over the whole. Reddish brown soil and dust have drifted against the foot and into the rooms. Broken, never bent or melted; what has fallen obeys gravity and lies on something, nothing hangs in the air. The lower edge is ragged: rubble and soil run out unevenly, no straight line. No lettering, no people, no trees.
+The background is one flat pure green (#00FF00) everywhere, also seen through gaps, no ground patch, no cast shadow, no frame, a clear green margin on all sides.
+Use your built-in image generation tool once. Do not draw with code, except to bring the result to the wanted size and to make the background flat green.

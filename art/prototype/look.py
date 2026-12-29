@@ -1,6 +1,6 @@
 """Every building, ruin, wreck and bridge of a finished landmark map enlarged, to check style and joints before the map is shown to anybody.
 
-    python art/prototype/look.py mlti_19 [folder]      writes <map>-look-1.png, -2.png ... (12 on each)
+    python art/prototype/look.py mlti_19 [folder] [draft]      writes <map>-look-1.png, -2.png ... (12 on each); draft: of draft_map.py
 
 What to look for: "Checking a map enlarged" in art/README.md.
 """
@@ -11,7 +11,7 @@ import landmark_map as L
 
 name = sys.argv[1]
 folder = sys.argv[2] if len(sys.argv) > 2 else L.U.OUT
-picture = R.read_image(R.Map(name).dir + "/map.jpg")[..., :3]
+picture = np.load(L.PLANS + "draft.npy") if sys.argv[3:] == ["draft"] else R.read_image(R.Map(name).dir + "/map.jpg")[..., :3]
 k = picture.shape[0] / 50
 things = json.load(open(L.U.OUT + name + "_things.json")) + [[x, y + .8, wide, wide * .5] for _, x, y, wide, *_ in L.MAPS[name].get("bridges", ())]
 W, H, N = 640, 520, 12

@@ -1,11 +1,9 @@
-Use your built-in image generation tool to edit the first attached picture, art/design/scenery/tokyo/hero.png, and save the result as art/design/scenery/tokyo/hero-weathered.png with exactly the same width and height. Edit it once. Do not draw or filter it with code, except to bring the result to the same size and to make the background flat green again. Change no other file.
+Use your built-in image generation tool to edit the attached picture, art/design/scenery/tokyo/hero-weathered-v1.png, and save the result as art/design/scenery/tokyo/hero-weathered.png with exactly the same width and height. Edit it once. Do not draw, tint or filter with code; only the background may be made flat green afterwards.
 
-The picture holds the broken Tokyo Tower for a strategy game that is set decades after a nuclear war. It looks freshly painted and far too bright. Repaint only the surfaces so that they look corroded by sixty years of rain, salt wind and dust:
-- the orange and white paint has peeled off more than half of the steel in irregular patches; below it lies dark brown rust. What is left of the paint is dull brick red and dirty grey-beige, still enough to recognise the red and white bands
-- rust streaks run down from rivets and joints, some thin braces are rusted through and missing, in an irregular way, not the same on both legs
-- the observation deck: blind and missing windows, stained grey concrete, soot
-- concrete feet cracked and stained, reddish brown soil and dust on ledges and at the foot
-- muted, dark, dirty colours, darker than before by about a third, but the lit sides stay clearly lighter than the shaded ones and the tower is recognised at once.
-The second attached picture is an approved ruin of the same game: match its degree of decay and its darkness.
-
-Keep everything else exactly: every piece at the same place and in the same size, the same outline, the same view, the same light from the upper left, the gaps between separate pieces. All beams stay straight, nothing bent, wavy or melted. The background stays one flat pure green (#00FF00), without shadow or texture. No lettering, no people.
+It is the ruin of Tokyo Tower, sixty years after a nuclear war. View, light, scale, the red and white peeling paint and the lattice are right. But the lower half of the tower is far too whole: two complete legs, a complete arch and rows of unbroken cross beams, nearly symmetrical. Three quarters of the tower are gone now:
+- LEFT leg: stands, the tallest part, up to the height it has now, its top torn off in splinters at different heights; it leans a little to the left. From it the big arch still springs as a broken curved girder that ends torn at the top of the arch, a little right of the middle: this curve is what people know the tower by.
+- Cross beams: of the big grid above the arch only the left third remains, stepped and torn, some beams hang on one bolt and rest on the ones below.
+- RIGHT leg: snapped at a quarter of its height; only its concrete foot and a short torn stump of lattice stand. The rest of this leg has crashed down and lies on the ground between the two feet and to the right, in three broken lattice pieces of different length, on top of each other.
+- The upper part of the tower with the white observation deck at the far right stays where it lies, but its lattice is broken into two pieces, the deck is crushed at one corner, windows without glass. The small antenna at the far left lies flat on the ground in two pieces instead of standing.
+- Around all feet and fallen pieces: broken concrete, rusty single beams, rubble and soil, running out unevenly; no clean straight lower edge.
+Everything fallen lies on something, nothing hangs in the air. Broken, never bent or melted. Background one flat pure green (#00FF00), also seen through the lattice, no cast shadow, a green margin on all sides.

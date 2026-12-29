@@ -67,10 +67,11 @@ def spread(a,n):
         q=np.pad(a,[(n+1,n) if i==k else (0,0) for i in (0,1)],mode='edge').cumsum(k,dtype=np.float64); m=2*n+1
         a=((q[m:]-q[:-m]) if k==0 else (q[:,m:]-q[:,:-m])).astype(np.float32)/m
     return a
-def settle(G,S,med,p,a,x,y,wide,deg,depth,laid,open_,high=.15,up=.9):
+def settle(G,S,med,p,a,x,y,wide,deg,depth,laid,open_,high=.15,up=.9,tower=0,seed=None):
     """A low, broad building that covers a large area. Its shadow is a narrow strip as long as its walls are high, not the whole outline. high: that length in cells, small where
-    steps or a terrace run down to the ground. Its foot (up: also where it lies so many cells above the lowest point) and the sides in open_ ("left", "right"), where steps or a terrace lie on the ground, vanish unevenly under the soil that is there; broken stone lies around it."""
-    k=wide*S/p.shape[1]; h,w=int(p.shape[0]*k),int(p.shape[1]*k); M=int(1.1*S); H,W=h+2*M,w+2*M; rr=np.random.default_rng(int(x*7+y*3)); N,wd=G.shape[:2]
+    steps or a terrace run down to the ground. Its foot (up: also where it lies so many cells above the lowest point) and the sides in open_ ("left", "right"), where steps or a terrace lie on the ground, vanish unevenly under the soil that is there; broken stone lies around it.
+    tower: something tall stands on it, so many cells above the lowest point: it throws the slanting shadow of the other tall ruins on the ground, besides the strip. seed: other stones, for a drawing that appears more than once."""
+    k=wide*S/p.shape[1]; h,w=int(p.shape[0]*k),int(p.shape[1]*k); M=int(1.1*S); H,W=h+2*M,w+2*M; rr=np.random.default_rng(int(x*7+y*3) if seed is None else seed); N,wd=G.shape[:2]
     P_=np.zeros((H,W,3),np.float32); A_=np.zeros((H,W),np.float32); P_[M:M+h,M:M+w]=R.resize(p,h,w); A_[M:M+h,M:M+w]=R.resize(np.repeat(a[...,None],3,2),h,w)[...,0].clip(0,1)
     P_,A_=turn(P_,A_,deg,W/2,H-M,0); ox,oy=int(x*S-w/2)-M,int(y*S-h)-M
     ya,xa,yb,xb=max(oy,0),max(ox,0),min(oy+H,N),min(ox+W,wd); s=np.s_[ya-oy:yb-oy,xa-ox:xb-ox]; under=np.zeros((H,W,3),np.float32); under[:]=med; under[s]=G[ya:yb,xa:xb]
@@ -90,6 +91,11 @@ def settle(G,S,med,p,a,x,y,wide,deg,depth,laid,open_,high=.15,up=.9):
     long=max(int(high*S),2); cast=np.zeros((H,W),np.float32); steps=12
     for i in range(1,steps+1):
         dx,dy=int(long*i/steps),int(long*.22*i/steps); q=np.zeros((H,W),np.float32); q[dy:,dx:]=lay[:H-dy,:W-dx]; cast=np.maximum(cast,q*(1-.45*i/steps))
+    if tower:
+        # every column from its own foot, else what lies on rising ground throws a shadow apart from itself
+        some=m.any(0); f_=np.interp(np.arange(W),np.flatnonzero(some),(H-1-m[::-1].argmax(0))[some]); f_=np.minimum(flat(f_,S//3)-.12*S,H-M-tower*S); cast*=.6; to=np.arange(W)
+        for t in range(int(f_.max())):
+            v=(f_-t).astype(int); v2=(f_-.45*t).astype(int); u2=to+int(.25*t); ok=(v>=0)&(v2>=0)&(u2<W); np.maximum.at(cast,(v2[ok],u2[ok]),lay[v[ok],to[ok]]*.85)
     cast=spread(cast,max(S//26,1))*.5; close=spread(lay,max(S//14,1))*.38
     # soil that has blown against it is the ground of the place itself, a little lighter where it lies on the steps
     ground=under*(1+.10*(spread(A_*cover,S//10)*(.4+fine))[...,None]); grit=cloud(rr,H,W,((S*.03,1),(S*.012,1)))[...,None]
