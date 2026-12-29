@@ -789,6 +789,12 @@ Tests `tankers18` to `tankers22`: every tanker keeps driving. Windows, pending: 
 Tests `wreck18`, `bus21`, `bus22` (a tank is sent straight at a car and at two buses) failed on the old levels and pass now, as do `house18`, `sign18` and 22 others of the five maps in the browser.
 Not checked: the other maps, where obstacles are those of the original. Windows, pending: on each of the five maps send a tank and infantry straight at cars, signs and small houses. Expected: they go around.
 
+Trainer for testing, 2026-12-29 (asked for by the user, who tests on Windows): F7 speed, F8 instant production, F9 highest upgrades, in `src/Trainer.cpp`, with buttons on the debug page. Messages stay
+as long at high speed as at normal speed. Checked in the browser only; it is not compiled for Windows yet. Tests `trainer`, `mutetrainer` (No Future, both sides) and `campaigntrainer`; 8x reaches about 500 steps a second.
+Windows, pending: build x86, start No Future in Kaos Mode, press F7 three times (message, everything faster), once more (normal); F8, unfold the base, order a building, three soldiers, a vehicle and research
+(ready at once, oil hardly changes); F9 (levels and ranks rise, more units in the menus); switch both off, order a soldier (normal time and price); quit to the main menu, whose speed is normal. Expected: no crash.
+Not tested by themselves: vehicles and research with F8.
+
 Kaos Mode menu, 2026-12-29: the plate of the colour button was the wide one since it opens a list and covered the value beside it; it is the narrow one again, as in the original
 (`script_main_menu_kaos_color()`). Tests `lists`, `listsoriginal` and `maplist` pass. Windows, pending: open Kaos Mode, the plate ends before the box with the colour; choose another colour by the button and by its name.
 

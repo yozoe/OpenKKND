@@ -17,6 +17,7 @@ set(UNSORTED_SOURCES
     Render.cpp
     RenderDrawHandlers.cpp
     Script.cpp
+    Trainer.cpp
     ScriptEvent.cpp
     Sprite.cpp
 	stru29.cpp
@@ -42,6 +43,7 @@ set(UNSORTED_HEADERS
     HdSprites.h
     Render.h
     RenderDrawHandlers.h
+    Trainer.h
 	Script.h
 	ScriptEvent.h
     Sprite.h

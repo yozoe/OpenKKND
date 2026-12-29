@@ -155,6 +155,74 @@ async function recruit(g, evolved) {
     }
 }
 
+// The trainer of the debug page: speed, orders that are ready at once, highest levels and ranks
+async function trainer(g, evolved) {
+    await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
+    await g.mouse('mouseMoved', 320, 240);    // in the corner it would move the view
+    const press = async text => { check(await g.js(`(() => { const b = [...document.querySelectorAll('#debug button')].find(b => b.textContent === '${text}'); b?.click(); return !!b; })()`), `no button ${text}`); await g.frames(10); };
+    const keys = async (key, code, times, done) => {
+        for (let i = 0; i < times; ++i) { await g.key(key, code); await g.frames(10); }
+        check(done(await g.state()), `${key} does not work`);
+    };
+    await g.frames(60);
+    await g.picture('panel');
+    await g.js(`document.querySelector('#debug header').click()`);
+    const speeds = [];
+    for (const name of ['1×', '½×', '2×', '4×', '8×', '1×']) {
+        await press(name);
+        speeds.push((await g.measure(2)).speed);
+    }
+    g.note(`${speeds.join(', ')} steps a second at 1, 1/2, 2, 4, 8 and 1`);
+    const [one, half, two, four, eight, again] = speeds;
+    check(half < one * .6 && two > one * 1.7 && four > one * 3 && eight > four && Math.abs(again - one) < 6, 'the speed is wrong');
+
+    await keys('F7', 118, 2, s => s.speed === 400);
+    await g.picture('key');
+    await keys('F7', 118, 2, s => s.speed === 100);
+    if (evolved) await keys('F8', 119, 1, s => s.instant); else await press('一键生产');
+    const base = evolved ? UNIT.clanhall : UNIT.outpost, [row, unit, x, y] = evolved ? [176, UNIT.beastEnclosure, 410, 385] : [208, UNIT.powerStation, 400, 400];
+    if (!evolved) await move(g, UNIT.anacondaTank, -90, 60);
+    await deploy(g, evolved ? UNIT.clanhallWagon : UNIT.mobileOutpost, base);
+    const cash = (await g.state()).cash;
+    await g.click(-15, 144);
+    await g.frames(70);
+    await g.click(-48, row);
+    await g.frames(40);
+    await g.mouse('mouseMoved', x, y);
+    await g.frames(20);
+    for (let i = 0; i < 6 && !own(await g.state(), unit).length; ++i) {    // a scout of the enemy may stand there
+        await g.click(x, y);
+        await g.frames(60);
+    }
+    check(own(await g.state(), unit).some(b => !b.building), 'the building is not ready at once');
+    const known = new Set((await g.state()).units.map(u => u.id)), fresh = s => s.units.filter(u => u.side === s.side && !known.has(u.id) && u.unit < 20);
+    await g.click(-15, 144);    // closes the menu of buildings, which would push the other one to the left
+    await g.frames(70);
+    await g.click(-15, 80);
+    await g.frames(70);
+    await g.picture('menu');
+    for (let i = 0; i < 3; ++i) await g.click(-48, 80);
+    await g.until('three soldiers', s => fresh(s).length >= 3, 5);
+    check((await g.state()).cash >= cash - 5, `it cost ${cash - (await g.state()).cash}`);
+
+    const levels = evolved ? { [UNIT.clanhall]: 5, [UNIT.beastEnclosure]: 4 } : { [UNIT.outpost]: 5, [UNIT.powerStation]: 5 };
+    const others = s => s.units.filter(u => u.side !== s.side).map(u => u.rank).reduce((a, b) => a + b, 0), before = others(await g.state());
+    if (evolved) await keys('F9', 120, 1, s => s.upgrades); else await press('无限升级');
+    await g.until('highest levels and ranks', s => Object.entries(levels).every(([u, n]) => own(s, +u).every(b => b.rank === n)) && s.units.filter(u => u.side === s.side && u.unit < 20).every(u => u.rank === 2), 10);
+    await g.frames(120);
+    const s = await g.state();
+    check(own(s, base)[0].rank === 5 && others(s) - before < 3, 'the computer gets upgrades too');
+    await g.picture('upgraded');
+    await press('8×');
+    await g.frames(600);    // all of it together
+    await g.picture('fast');
+    await press('1×');
+    await press('无限升级');
+    await g.js(`Module._test_spawn(${UNIT.anacondaTank}, ${s.side}, ${s.viewX + 300}, ${s.viewY + 200})`);
+    const tanks = new Set(own(await g.state(), UNIT.anacondaTank).map(u => u.id));
+    await g.until('a new tank without a rank', s => own(s, UNIT.anacondaTank).some(u => !tanks.has(u.id) && u.rank === 0), 10);
+}
+
 // Pictures of the whole map, width x height original pixels, named by the place of their upper left corner
 async function wholeMap(g, map, width, height, campaign = false) {
     if (campaign) await startCampaign(g, map);
@@ -954,6 +1022,18 @@ export default {
             await g.picture('original');
         },
     },
+    trainer: { about: 'the trainer of the debug page: speed, instant production, upgrades', slow: true, query: 'debug/?OPENKKND_LEVEL=35', run: g => trainer(g, false) },
+    mutetrainer: { about: 'the same for the Evolved', slow: true, query: 'debug/?OPENKKND_LEVEL=35&OPENKKND_FACTION=1', run: g => trainer(g, true) },
+    campaigntrainer: { about: 'the trainer in a level of the campaign with bases', slow: true, query: 'debug/?OPENKKND_LEVEL=7', run: async g => {
+        await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
+        await g.mouse('mouseMoved', 320, 240);
+        for (const text of ['一键生产', '无限升级', '8×']) await g.js(`[...document.querySelectorAll('#debug button')].find(b => b.textContent === '${text}').click()`);
+        await g.until('all units have the highest rank', s => { const u = s.units.filter(u => u.side === s.side && u.unit < 20); return u.length && u.every(u => u.rank === 2); }, 20);
+        for (let i = 0; i < 40; ++i) await g.frames(20);
+        const s = await g.state();
+        g.note(`level ${s.level}, ${s.units.filter(u => u.side === s.side).length} own units, ranks ${s.units.filter(u => u.side === s.side).map(u => u.rank).join('')}`);
+        await g.picture('level');
+    } },
     debugintro: {
         about: 'the debug page without a level goes to the main menu without the opening video', slow: true,
         query: 'debug/',

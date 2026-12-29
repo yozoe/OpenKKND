@@ -61,6 +61,15 @@ vga_resolution_height=1024
 vga_fullscreen=1
 ```
 
+### Trainer
+For testing, these keys work in every mission, for your own side only. A message shows the new state, and a restart of the game switches all of it off.
+
+| Key | Effect |
+|---|---|
+| F7 | Speed of the whole game: 1, 2, 4, 8 times, then 1 again |
+| F8 | Instant production on or off: units, buildings and research are ready at once and cost next to nothing |
+| F9 | Highest upgrades on or off: buildings go to their last level, beyond the limit of the map, and units to their last rank; they keep it when it is switched off |
+
 # Build
 
 Clone the repository and checkout the desired branch:

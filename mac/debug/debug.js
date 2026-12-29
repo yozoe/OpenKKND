@@ -1,5 +1,5 @@
 // The debug panel of the browser build: http://localhost:8765/debug/
-// Goes straight into a level, puts units, buildings and oil on the map, destroys them, and compares with the original art.
+// Goes straight into a level, changes the speed, production and upgrades, puts units, buildings and oil on the map, destroys them, and compares with the original art.
 // Uses the functions of mac/state.cpp.
 (() => {
   const UNITS = {
@@ -69,6 +69,27 @@
   button('用幸存者进入', () => enter(0));
   button('用进化者进入', () => enter(1));
   add(box, 'small', '战役的阵营由关卡决定');
+
+  add(box, 'h4', '修改器');
+  const speeds = [[50, '½×'], [100, '1×'], [200, '2×'], [400, '4×'], [800, '8×']].map(([percent, name]) => {
+    const b = button(name, () => {
+      Module._test_set_speed(percent);
+      speeds.forEach(o => o.classList.toggle('on', o === b));
+    });
+    b.title = '游戏速度，游戏里按 F7';
+    b.percent = percent;
+    return b;
+  });
+  speeds[1].classList.add('on');
+  const toggle = (text, title, set) => {
+    const b = button(text, () => set(b.classList.toggle('on') ? 1 : 0));
+    b.title = title;
+    return b;
+  };
+  box.append(document.createElement('br'));
+  const instant = toggle('一键生产', 'F8：下单的兵、车辆、建筑和研究马上完成，不花石油', on => Module._test_instant_production(on));
+  const upgrades = toggle('无限升级', 'F9：我方建筑升到最高级，单位升到最高军衔，新造的也一样', on => Module._test_all_upgrades(on));
+  add(box, 'small', '只对我方有效，再点一次关闭。游戏里也可以按 F7 变速、F8 一键生产、F9 无限升级');
 
   add(box, 'h4', '放单位和建筑');
   const units = add(box, 'select');
@@ -143,6 +164,9 @@
     const s = game(), fps = frames;
     frames = 0;
     if (!s) return;
+    speeds.forEach(b => b.classList.toggle('on', b.percent === s.speed));    // the keys change them too
+    instant.classList.toggle('on', s.instant);
+    upgrades.classList.toggle('on', s.upgrades);
     status.textContent = s.screen === 'level' ? `${fps} fps · ${s.units.length} 个单位 · ${s.oil.length} 口油井 · 视野 ${s.viewX}, ${s.viewY}` : '选一张地图进入';
   }, 1000);
 })();

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "src/HdSprites.h"
+#include "src/Trainer.h"
 #include "src/kknd.h"
 #include "src/Config.h"
 #include "src/ScriptEvent.h"
@@ -36,15 +37,18 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
         screen, netz_47C6C0_mapd_idx, (int)current_level_idx, (int)player_side, game_globals_per_player.cash[player_side],
         is_async_execution_supported ? "true" : "false", hd_is_enabled() ? "true" : "false", width, middle ? 480 : render_height);
     json = part;
+    snprintf(part, sizeof(part), ",\"speed\":%d,\"instant\":%s,\"upgrades\":%s", trainer_speed, trainer_instant_production ? "true" : "false", trainer_all_upgrades ? "true" : "false");
+    json += part;
     json += ",\"units\":[";
     if (is_mission_running && entityRepo) {
         bool first = true;
         for (Entity *e : entityRepo->FindAll()) {
             if (!e->sprite || e->destroyed) continue;
-            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s,\"enemy\":%s}",
+            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s,\"enemy\":%s,\"rank\":%d}",
                 first ? "" : ",", e->entity_id, (int)e->unit_id, (int)e->player_side,
                 (e->sprite->x - _47C380_mapd.mapd_cplc_render_x) >> 8, (e->sprite->y - _47C380_mapd.mapd_cplc_render_y) >> 8,
-                e->sprite->x >> 8, e->sprite->y >> 8, e->hitpoints, entity_402AC0_is_mode_402AB0(e) ? "true" : "false", is_enemy(player_side, e) ? "true" : "false");
+                e->sprite->x >> 8, e->sprite->y >> 8, e->hitpoints, entity_402AC0_is_mode_402AB0(e) ? "true" : "false", is_enemy(player_side, e) ? "true" : "false",
+                trainer_highest_level(e->unit_id) && e->state ? ((EntityBuildingState *)e->state)->num_upgrades : e->veterancy_level);    // level of a building, rank of a unit
             json += part;
             first = false;
         }
@@ -153,6 +157,12 @@ static void make_changes() {
     }
     changes.clear();
 }
+
+// ----- the trainer (src/Trainer.cpp) for the buttons of the debug page
+
+extern "C" EMSCRIPTEN_KEEPALIVE void test_set_speed(int percent) { trainer_speed = std::min(std::max(percent, 25), 800); }
+extern "C" EMSCRIPTEN_KEEPALIVE void test_instant_production(int on) { trainer_instant_production = on != 0; }
+extern "C" EMSCRIPTEN_KEEPALIVE void test_all_upgrades(int on) { trainer_all_upgrades = on != 0; }
 
 // ----- where the time goes. The functions are linked with --wrap, see the Makefile.
 

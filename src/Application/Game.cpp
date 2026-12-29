@@ -9,6 +9,7 @@ using Application::Game;
 #include "src/Cursor.h"
 #include "src/Coroutine.h"
 #include "src/kknd.h"
+#include "src/Trainer.h"
 #include "src/Map.h"
 #include "src/Pathfind.h"
 #include "src/Random.h"
@@ -274,6 +275,7 @@ void Game::Run() {
                         boxd_40EA20_gameloop_update();
                         _44C4B0_mess_with_turrets();
                     }
+                    trainer_step();
                     script_list_update();
                     _4393F0_call_mapd();
                     draw_list_update_and_draw();

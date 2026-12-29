@@ -6,6 +6,7 @@
 
 #include "src/Infrastructure/Input.h"
 #include "src/Config.h"
+#include "src/Trainer.h"
 
 #include "src/Infrastructure/Window/SdlWindow.h"
 
@@ -328,6 +329,12 @@ void SdlWindow::MessageProcessor(SDL_Event &e) {
                 NofifyCharUp(35, ctrlStatus, altStatus);           // VK_END
             } else if (scan == SDL_SCANCODE_INSERT) {
                 NofifyCharUp(45, ctrlStatus, altStatus);           // VK_INSERT
+            } else if (scan == SDL_SCANCODE_F7) {
+                trainer_key(TrainerKey::Speed);
+            } else if (scan == SDL_SCANCODE_F8) {
+                trainer_key(TrainerKey::InstantProduction);
+            } else if (scan == SDL_SCANCODE_F9) {
+                trainer_key(TrainerKey::AllUpgrades);
             } else {
                 // even more required ...
                 // check 0041AC50 input_get_string (convert into platform-independed enum)

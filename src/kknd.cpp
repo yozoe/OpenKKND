@@ -24,6 +24,7 @@
 #include "src/Sprite.h"
 #include "src/stru29.h"
 #include "src/stru31.h"
+#include "src/Trainer.h"
 #include "src/Video.h"
 
 #include "src/Application/Game.h"
@@ -3427,7 +3428,7 @@ void TimedMessagePump()
 	if (timer_delta_updated)
 	{
 		timer_delta_updated = 0;
-		timer_time = timer_delta_ms + OsGetPrecisionTime();
+		timer_time = trainer_step_time(timer_delta_ms) + OsGetPrecisionTime();
 	}
 	else
 	{
@@ -3438,7 +3439,7 @@ void TimedMessagePump()
 		else
 			OsThreadSleep(0); // the browser must get control every frame
 #endif
-		timer_time += timer_delta_ms;
+		timer_time += trainer_step_time(timer_delta_ms);
         gWindow->PeekMessageAll();
 	}
 }
@@ -14949,7 +14950,7 @@ void script_show_message_ex(Script *a1)
 				8,
 				8);
 			if (!translated) render_string_445770(v13, text, 0);
-			v1 = script_yield_any_trigger(a1, 4 * strlen(text)) & SCRIPT_FLAGS_20_EVENT_TRIGGER;
+			v1 = script_yield_any_trigger(a1, trainer_message_time(4 * strlen(text))) & SCRIPT_FLAGS_20_EVENT_TRIGGER;
 			render_string_list_remove(v13);
 		}
 	}
