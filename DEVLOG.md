@@ -181,6 +181,10 @@ Positions from OpenStreetMap and Google Maps, looked up 2026-12-27, distance and
 - Browser: at the start every map pack was fetched as a whole and stayed in memory, about 900 MB with the new levels, as reading its header opened it. Now only the first 64 bytes
   are fetched (`host_open_start()` in `mac/platform.cpp`, `do_GET()` in `mac/serve.py`), whole packs when their level is loaded, and they are removed when closed. In the test
   `campaign`: 81 headers and 4 whole maps, 41 MB, none left in memory; it fails when this changes. Windows always read only the headers; its code is unchanged.
+- Proofread again on 2026-12-28 (39 maps of this commit, beside the original): layout, roads, cliffs and buildings agree. Slivers of rock a few pixels high floated in the water, where the top of a
+  rock reached into the tile above. `repair_edges.py water <level>` puts water of the same map there: 83 spots in 11 maps (Survivors 4, 9, 11, 13, 19, 23, Evolved 1, 5, 13, 21, 25); rocks,
+  shores and reflections stay. Evolved 10 and 24 and Survivors 17 only have ponds and were left alone. Still visible: a rock top with a ragged upper edge at the shore of Survivors 9, tile (59, 26).
+  Checked on macOS (browser): the 11 levels in the automatic test. Windows: pending, look at the shores of Survivors 9 and 23.
 - Not tested: whole games in these levels, vehicles on the bridges.
 - Windows: pending. Start each new level from the campaign, look at the ground, trees and cliffs in front of units, water and bridges, scroll to all four edges and return to
   the main menu. Expected: HD ground everywhere, no crash. Repeat one level without `HD/`: the original ground.

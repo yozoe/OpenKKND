@@ -109,7 +109,7 @@ $PY art/prototype/reuse_map.py make mlti_06     # keeps finished pieces, writes 
 Look at plain ground and water afterwards. If thin lines stand at the borders of tiles, `$PY art/prototype/clean_joints.py mlti_05` exchanges those tiles
 for clean ones of the same colour. With `shade` after the name it also exchanges tiles with a dark spot, which shows when it repeats.
 For lines beside a crack or stones there is no other tile: `$PY art/prototype/repair_edges.py mute_21` gives the map repaired copies. Run it once, after `clean_joints.py`;
-`repair_edges.py look mute_21` changes nothing and only saves the picture.
+`repair_edges.py water mute_21` removes slivers of rock floating in open water. `repair_edges.py look mute_21` changes nothing and only saves the picture.
 
 `LIBRARY` in that script is the order in which maps are made; add a new one at the end of its line. Make maps of one landscape one after
 the other, not at the same time.

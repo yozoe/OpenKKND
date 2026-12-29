@@ -1,7 +1,8 @@
 """Removes thin straight lines at the borders of tiles in finished maps.
 
     python repair_edges.py mute_21 ...         changes bin/HD/<level>.hdm and map.jpg
-    python repair_edges.py look mute_21 ...    only writes <level>_edges.npy to the output folder
+    python repair_edges.py water mute_21 ...   only slivers of rock in open water, which the repair above can leave: see slivers()
+    python repair_edges.py look mute_21 ...    only writes <level>_edges.npy to the output folder; also "look water"
 
 A tile painted beside a road can keep a little of its edge, which shows as a line where the tile is used again. clean_joints.py exchanges plain
 tiles; this is for the others, with a crack or some stones, for which there is no other tile. A line counts when the original has none there.
@@ -47,7 +48,66 @@ def find(m, canvas):
     return np.argwhere((new > 9) & (new > old + 4) & calm & ((hue > 60) | (hue < -5))).tolist()
 
 
-def repair(name, write=True):
+def slivers(m, canvas):
+    """The map with small separate spots of rock taken out of the water where the original has none, and the tiles that changed.
+    What is joined to a real rock or a shore stays. The water comes from a clean tile of the same map, as bright as the place."""
+    H, W, h = m.ny, m.nx, C.h
+    small = canvas.reshape(H * h, 2, W * h, 2, 3).mean((1, 3), dtype=np.float32)
+    old = R.resize(R.blur(m.rgb, .8), H * h, W * h)
+    def grow(a, n):
+        for k in (0, 1):
+            b = a.copy()
+            for i in range(-n, n + 1): np.maximum(b, np.roll(a, i, k), out=b)
+            a = b
+        return a
+    cold = ~grow(old[..., 0] - old[..., 2] > -4, 2)
+    warm = small[..., 0] - small[..., 2] > -8
+    seen, spots = np.zeros_like(warm), []
+    for y, x in np.argwhere(warm & cold):
+        if seen[y, x]: continue
+        todo, spot, real = [(y, x)], [], False
+        seen[y, x] = True
+        while todo:
+            v, u = todo.pop()
+            spot.append((v, u))
+            real |= not cold[v, u]
+            for b in range(max(v - 2, 0), min(v + 3, H * h)):
+                for a in range(max(u - 2, 0), min(u + 3, W * h)):
+                    if warm[b, a] and not seen[b, a]: seen[b, a] = True; todo.append((b, a))
+        if not real and 6 <= len(spot) <= 600 and max(small[q][0] - small[q][2] for q in spot) > 22: spots.append(np.array(spot))
+    if not spots: return canvas, []
+    sea = (old[..., 0] - old[..., 2]).reshape(H, h, W, h).max((1, 3)) < -4
+    clean = np.argwhere(sea & ~warm.reshape(H, h, W, h).any((1, 3)))
+    if not len(clean): return canvas, []        # only ponds, nothing to copy from
+    flat = small.reshape(H, h, W, h, 3).std((1, 3)).max(-1)[tuple(clean.T)]
+    clean = clean[flat <= np.median(flat)]
+    bright = small.reshape(H, h, W, h, 3).mean((1, 3))[tuple(clean.T)]
+    usual, done = np.median(bright, 0), []
+    result, tiles = canvas.copy(), set()
+    for spot in spots:
+        y0, x0 = np.maximum(spot.min(0) - 10, 0); y1, x1 = np.minimum(spot.max(0) + 11, (H * h, W * h))
+        mask = np.zeros((y1 - y0 + 20, x1 - x0 + 20), np.float32); mask[spot[:, 0] - y0 + 10, spot[:, 1] - x0 + 10] = 1
+        mask = R.blur(np.repeat(grow(mask, 4)[..., None], 3, -1), 1.5)[10:-10, 10:-10, :1]
+        near = small[y0:y1, x0:x1][(mask[..., 0] < .02) & ~warm[y0:y1, x0:x1] & cold[y0:y1, x0:x1]]
+        if len(near) < 20 or np.abs(near.mean(0) - usual).max() > 14: continue       # light streaks in the reflection of a cliff belong there
+        done.append(spot)
+        n = clean[np.abs(bright - near.mean(0)).max(-1).argmin()]
+        water = canvas[n[0] * U.HT:(n[0] + 1) * U.HT, n[1] * U.HT:(n[1] + 1) * U.HT].astype(np.float32)
+        water += near.mean(0) - water.mean((0, 1))
+        ys, xs = np.arange(2 * y0, 2 * y1), np.arange(2 * x0, 2 * x1)
+        a = mask.repeat(2, 0).repeat(2, 1).clip(0, 1)
+        q = np.s_[2 * y0:2 * y1, 2 * x0:2 * x1]
+        result[q] = np.clip(result[q] * (1 - a) + water[ys % U.HT][:, xs % U.HT] * a + .5, 0, 255)
+        # a neighbour lies over the border of a tile
+        ys, xs = np.nonzero(a[..., 0] > .02)
+        for v in range((2 * y0 + ys.min() - U.M) // U.HT, (2 * y0 + ys.max() + U.M) // U.HT + 1):
+            for u in range((2 * x0 + xs.min() - U.M) // U.HT, (2 * x0 + xs.max() + U.M) // U.HT + 1):
+                if 0 <= v < H and 0 <= u < W: tiles.add((v, u))
+    print(m.dir.rsplit("/", 1)[-1], "slivers", len(done), [(int(s[:, 1].mean() / h), int(s[:, 0].mean() / h)) for s in done][:12], flush=True)
+    return result, sorted(tiles)
+
+
+def repair(name, write=True, water=False):
     m, path = R.Map(name), K.R + "bin/HD/%s.hdm" % name
     H, W = m.ny, m.nx
     data = open(path, "rb").read()
@@ -67,7 +127,15 @@ def repair(name, write=True):
     canvas = U.paste(np.zeros((H * U.HT, W * U.HT, 3), np.uint8), src, library, True)
     new, count = {}, []         # what a tile shows and which borders are repaired: number of the picture
     marks = {}
-    for step in range(3):
+    if water:
+        fixed, tiles = slivers(m, canvas)
+        now = src.copy()
+        for y, x in tiles:
+            marks[y, x] = ()
+            now[y, x] = len(library), 0, 0
+            library.append(fixed[y * U.HT:(y + 1) * U.HT, x * U.HT:(x + 1) * U.HT].copy())
+        canvas = fixed
+    for step in range(0 if water else 3):
         found = find(m, canvas)
         count.append(len(found))
         if not found: break
@@ -87,7 +155,7 @@ def repair(name, write=True):
                 library.append(np.clip(p, 0, 255).astype(np.uint8))
             now[y, x] = new[key][0], 0, 0
         canvas = U.paste(canvas, now, library, True)
-    print(name, "lines", *count, flush=True)
+    if not water: print(name, "lines", *count, flush=True)
     os.makedirs(U.OUT, exist_ok=True)
     if not write: return np.save(U.OUT + name + "_edges.npy", canvas)
     if not marks: return
@@ -113,5 +181,5 @@ def repair(name, write=True):
 
 
 if __name__ == "__main__":
-    look = sys.argv[1] == "look"
-    for name in sys.argv[2 if look else 1:]: repair(name, not look)
+    names = [a for a in sys.argv[1:] if a not in ("look", "water")]
+    for name in names: repair(name, "look" not in sys.argv[1:3], "water" in sys.argv[1:3])
