@@ -703,7 +703,7 @@ void entity_mode_clanhall_set_default_production(Entity *a1)
 		script_trigger_event_group(a1->script, EVT_MSG_BUILDING_COMPLETE, 0, SCRIPT_MUTE_CLANHALL_HANDLER);
 		if (!v2->same_buildings_count)
 		{
-			if (!_47B3E0_unit_int_outpost_clanhall && !_47B3D0_building_production_group)
+			if (!_47B3D0_building_production_group)    // also after the last building was destroyed: the menu went with it
 				_47B3D0_building_production_group = entity_building_create_production_group(v1, PRODUCTION_GROUP_BUILDINGS);
 			if (!_47B3B8_tower_production_group)
 			{
@@ -8325,7 +8325,7 @@ void entity_mode_outpost_enable_basic_construction(Entity *a1)
 		script_trigger_event_group(a1->script, EVT_MSG_BUILDING_COMPLETE, 0, SCRIPT_SURV_OUTPOST_HANDLER);
 		if (!v2->same_buildings_count)
 		{
-			if (!_47B3E0_unit_int_outpost_clanhall && !_47B3D0_building_production_group)
+			if (!_47B3D0_building_production_group)    // also after the last building was destroyed: the menu went with it
 				_47B3D0_building_production_group = entity_building_create_production_group(v1, PRODUCTION_GROUP_BUILDINGS);
 			if (!_47B3B8_tower_production_group)
 			{

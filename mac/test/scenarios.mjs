@@ -156,6 +156,30 @@ async function recruit(g, evolved) {
 }
 
 // The trainer of the debug page: speed, orders that are ready at once, highest levels and ranks
+// The list of the player's buildings has to stay in order when the last building of a kind, and the last one of all, is destroyed
+async function rebuild(g, evolved) {
+    const start = await startKaos(g, evolved), vehicle = evolved ? UNIT.clanhallWagon : UNIT.mobileOutpost, base = evolved ? UNIT.clanhall : UNIT.outpost;
+    const other = evolved ? UNIT.beastEnclosure : UNIT.machineShop, at = (x, y) => `${start.viewX + x}, ${start.viewY + y}`;
+    const destroy = async unit => {
+        for (const b of own(await g.state(), unit)) await g.js(`Module._test_kill(${b.id})`);
+        await g.until(`${unit} is gone`, s => !own(s, unit).length);
+        await g.frames(60);
+    };
+    await deploy(g, vehicle, base);
+    await destroy(base);
+    await g.js(`Module._test_spawn(${other}, ${start.side}, ${at(130, 400)})`);
+    await g.until('another building', s => own(s, other).some(b => !b.building), 60);
+    await destroy(other);
+    await g.js(`Module._test_spawn(${vehicle}, ${start.side}, ${at(300, 240)})`);
+    let last;    // it first drives to the middle of its cell
+    await g.until('a new vehicle stands still', s => { const u = own(s, vehicle)[0], still = u && last && u.x === last.x && u.y === last.y; last = u; return still; });
+    await g.frames(60);
+    await deploy(g, vehicle, base);
+    await g.picture('new-base');
+    await build(g, evolved ? 176 : 208, evolved ? UNIT.beastEnclosure : UNIT.powerStation, evolved ? 410 : 400, evolved ? 385 : 400);
+    await g.picture('building');
+}
+
 async function trainer(g, evolved) {
     await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);
     await g.mouse('mouseMoved', 320, 240);    // in the corner it would move the view
@@ -1023,6 +1047,8 @@ export default {
         },
     },
     trainer: { about: 'the trainer of the debug page: speed, instant production, upgrades', slow: true, query: 'debug/?OPENKKND_LEVEL=35', run: g => trainer(g, false) },
+    rebuild: { about: 'all buildings are destroyed one after the other, then a new base is founded and builds', run: g => rebuild(g, false) },
+    muterebuild: { about: 'the same for the Evolved', slow: true, run: g => rebuild(g, true) },
     mutetrainer: { about: 'the same for the Evolved', slow: true, query: 'debug/?OPENKKND_LEVEL=35&OPENKKND_FACTION=1', run: g => trainer(g, true) },
     campaigntrainer: { about: 'the trainer in a level of the campaign with bases', slow: true, query: 'debug/?OPENKKND_LEVEL=7', run: async g => {
         await g.until('level starts', s => s.screen === 'level' && s.units.length > 10, 120);

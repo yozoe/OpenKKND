@@ -59,6 +59,15 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2026-12-27
 
+### Freeze after the last building of a kind was destroyed (2026-12-29)
+
+- The list of the player's buildings by kind (`src/Engine/BuildingLimits.cpp`) went on starting with an entry that had been given back. The next building of a kind not in the list
+  then froze the browser build and would probably crash on Windows. The start of the list moves on now.
+- With that the menu of buildings goes away with the last building of all, as the code always meant it to. The next outpost or clanhall has to make a new one (`src/kknd.cpp`); a flag prevented it.
+- Seen in the browser, both sides (tests `rebuild`, `muterebuild`): base destroyed, another building put up and destroyed, new base, construction from the menu.
+  Windows, pending: Kaos Mode, unfold the base, lose it while another kind of building stands, build something of a third kind; lose all buildings but keep a mobile outpost, unfold it and build a power station.
+  Expected: no freeze, no crash, the menu of buildings is complete.
+
 ### Fallen Capital, the first landmark map
 
 - "Fallen Capital" (北京中轴线), `MLTI_18.LVL`, number 47 of the level table, made by `landmark_map.py` from the draft the user approved: Tiananmen 15 cells wide, tilted and half sunk, the

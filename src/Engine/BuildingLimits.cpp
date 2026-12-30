@@ -154,6 +154,8 @@ void building_limits_on_building_destroyed(Entity *a1)
                 if (v2 == &building_limits_sentinel)
                     goto LABEL_9;
             }
+            if (building_limits_list_head == v2)    // otherwise the list would start with an entry of the free pool
+                building_limits_list_head = v2->next;
             v2->next->prev = v2->prev;
             v2->prev->next = v2->next;
             v2->next = building_limits_list_free_pool;
