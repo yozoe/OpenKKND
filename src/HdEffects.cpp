@@ -336,6 +336,35 @@ MobdSprtImage *hd_oil_image(int x, int y, int oil_left, bool has_rig, const Mobd
     return hd_text_image(name, original);
 }
 
+// Sprites are used again after a while: a death counts only as long as its sprite plays the animation it started with.
+struct Death {
+    int unit, direction;
+    DataMobdItem_stru0 **animation;
+};
+static std::map<const Sprite *, Death> deaths;
+
+void hd_begin_death(const Sprite *sprite, int unit, int direction) {
+    if (hd_is_enabled() && sprite->_inside_mobd_item) deaths[sprite] = { unit, direction, sprite->_inside_mobd_item };
+}
+
+MobdSprtImage *hd_death_image(const Sprite *sprite, const MobdSprtImage *original) {
+    static const int FRAMES = 12, TICKS = 3;       // for each picture; the last one stays
+    auto found = deaths.find(sprite);
+    if (found == deaths.end() || !original) return nullptr;
+    const Death &d = found->second;
+    if (sprite->mobd_id != MOBD_EXPLOSIONS || sprite->_inside_mobd_item != d.animation || sprite->_60_mobd_anim_speed <= 0) {
+        deaths.erase(found);
+        return nullptr;
+    }
+    // the time since the beginning, from the place in the original animation
+    int64_t shown = sprite->_inside_mobd_item_2 - d.animation - 1;
+    int64_t time = shown * 0x80000000ll + (0x7FFFFFFFll - std::max(0, sprite->_64_mobd_anim_related));
+    int frame = (int)std::min<int64_t>(FRAMES - 1, std::max<int64_t>(0, time / sprite->_60_mobd_anim_speed / TICKS));
+    char name[16];
+    snprintf(name, sizeof(name), "#die_%02d%d%02d", d.unit, d.direction, frame);
+    return hd_text_image(name, original);
+}
+
 void hd_draw_effects() {
     static auto last = std::chrono::steady_clock::now();
     static int frame = 0;

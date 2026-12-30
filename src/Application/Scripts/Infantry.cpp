@@ -1,6 +1,7 @@
 #include "src/_unsorted_functions.h"
 #include "src/_unsorted_data.h"
 #include "src/Cursor.h"
+#include "src/HdSprites.h"
 #include "src/kknd.h"
 #include "src/Map.h"
 #include "src/Pathfind.h"
@@ -4658,6 +4659,8 @@ void entity_419560_on_death(Entity *a1)
         }
     LABEL_11:
         sprite_load_mobd(v1->sprite, v7);
+        if (v4->is_infantry)
+            hd_begin_death(v1->sprite, v1->unit_id, _47D3C4_entity_mobd_lookup_ids[v1->GetCurrentAnimFrame() + 1] / 2 & 7);
         entity_438D90_on_death_explosion(v1);
         goto LABEL_15;
     }

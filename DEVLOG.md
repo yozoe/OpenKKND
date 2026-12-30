@@ -59,6 +59,24 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2026-12-27
 
+### The Survivors get a wasteland look (2026-12-29)
+
+The user found all 67 drawings and models compared (`art/design/compare/`) too bright, and the Survivors too clean in shape, not only in colour. New style, approved: salvaged, patched, asymmetric equipment.
+Drawings: `art/design/style-goal/wasteland/` (SWAT, flamer, technician, Anaconda Tank, cannon tower). Rules for the models: `art/queue/WASTELAND.md`, started with `run.py --revise`, own notes in `REVISE_<unit>.md`.
+
+- Finished first: flamer (hood, dark gas mask, two different tanks, torn coat, bent shoulder plate) and Anaconda Tank (patched plates, cargo, hollow muzzle, gun mount). `bin/HD/{flamer,anaconda_tank}.hds`.
+- The gun of the tank sat with its axis at the height of the roof (reported by the user). It now leaves the middle of the turret front, 15 % thinner; `AXIS` and `BORE` in `anaconda_tank.py`.
+- New tools: `art/prototype/ground_check.py` shows packs at game size on five real grounds, `art/queue/blue.py` measures the team colour. The numbers only warn: a first tank reached them with a pattern of cracks.
+- Checked in the browser: standing, walking, firing, blue and green teams, all default tests, 62.5 fps. Test for the pictures: `wasteland`. The tank has no muzzle flash in the original, only the shell.
+- Also finished: SWAT, technician and cannon tower (`bin/HD/{swat,technician,cannon_tower}.hds`, `cannon_tower.fx`), two passes each and the paint corrected by hand.
+- Flamer, SWAT and technician have a death of their own, with new poses (the user found the original ones ugly): 8 directions, 12 pictures, `bin/HD/<unit>_death.hds`. All other soldiers still share the old one of their side.
+  The engine puts the pictures over the original animation (`hd_begin_death()`, `hd_death_image()` in `src/HdEffects.cpp`), so the time until the dead are removed is unchanged. A new pack only has to be listed in `pack_names`.
+- Seen in the browser (`deaths`, `deathsoriginal`): falling and lying in two team colours, the old animation for a soldier without a pack and without `HD/`, all dead removed; all default tests, 62.5 fps. Not every direction was seen in the game.
+- Next: all other Survivors; they need a drawing first.
+- Windows, pending: all five standing, walking and firing in two team colours, building a cannon tower and its turret turning; flamer, SWAT and technician die facing different ways,
+  expected: a smooth fall, weapon or hat beside them, gone after a second; one of them at the lower edge of the screen, his feet out of sight,
+  expected: he falls too and does not vanish at once; then without `HD/`: the old deaths.
+
 ### Freeze after the last building of a kind was destroyed (2026-12-29)
 
 - The list of the player's buildings by kind (`src/Engine/BuildingLimits.cpp`) went on starting with an entry that had been given back. The next building of a kind not in the list

@@ -1,0 +1,8 @@
+Use the built-in image generation tool (the newest image model available, gpt-image-2 if you can choose) to EDIT the attached picture model.png, with drawing.png as the reference for colour, material and equipment. Make exactly one picture and save it here as goal.png.
+
+model.png shows a unit of a real-time strategy game rendered from a 3D model, too bright and clean, like a plastic toy. drawing.png is the approved design. The result is the target look for reworking the 3D model: a believable Blender render of the same unit, not a new illustration.
+
+Keep from model.png without any change: number of figures, their positions, poses, facing, scale, the camera from above, the flat sand background and the direction and length of the shadows. Square picture.
+Change to match drawing.png: muted, worn deep cobalt blue instead of light sky blue, still clearly the blue team colour and readable at a small size; matte used materials; chipped paint, scratches, rust at edges, dust and grime towards the feet or base; darker creases; crisp small-scale contrast. Wear is irregular. Post-apocalyptic wasteland. No outlines, no text, no frame, no labels.
+
+Unit: armoured trooper. The most important change: at present he is nearly all black. As in drawing.png the helmet, shoulder plates, chest plate, sleeves, trousers and knee pads are blue; only visor, straps, gloves, boots and rifle are black.

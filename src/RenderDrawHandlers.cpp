@@ -156,6 +156,12 @@ void drawjob_update_handler_44C430_default_sprite(Sprite *a1, DrawJob *a2)
             - a1->_54_inside_mobd_ptr4->y_offset;
         a2->job_details.z_index = (a1->z_index + a1->y) >> 8;
         a2->job_details.image = a1->_54_inside_mobd_ptr4->sprt;
+        if (auto dying = hd_death_image(a1, v2->sprt))
+        {
+            a2->job_details.x += v2->x_offset;
+            a2->job_details.y += v2->y_offset - HD_DEATH_LIFT;
+            a2->job_details.image = dying;
+        }
         a2->job_details.params = render_default_stru1;
     }
     else

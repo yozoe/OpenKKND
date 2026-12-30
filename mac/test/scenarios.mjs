@@ -452,6 +452,34 @@ const duel = (unit, name) => ({
     },
 });
 
+async function dying(g) {
+    const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side, kinds = [2, 4, 12, 1];    // flamer, SWAT, technician; one without art of its own
+    const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    const known = new Set(start.units.map(u => u.id));
+    for (let i = 0; i < 24; ++i)
+        await g.js(`Module._test_spawn(${kinds[i % 4]}, ${i < 12 ? start.side : other}, ${left + 60 + i % 8 * 70}, ${top + 70 + (i >> 3) * 90})`);
+    // the feet below the lower edge of the picture, the rest in it
+    for (let i = 0; i < 6; ++i) await g.js(`Module._test_spawn(${kinds[i % 3]}, ${start.side}, ${left + 60 + i * 60}, ${top + start.height + 6})`);
+    await g.frames(20);
+    const mine = (await g.state()).units.filter(u => !known.has(u.id) && kinds.includes(u.unit));
+    check(mine.length >= 20, `only ${mine.length} soldiers`);
+    // each walks another way for a moment, so that they do not all look in one direction
+    for (const [i, u] of mine.filter(u => u.side === start.side).entries()) {
+        await g.click(u.x, u.y);
+        await g.click(u.x + Math.round(60 * Math.sin(i * Math.PI / 4)), u.y - Math.round(60 * Math.cos(i * Math.PI / 4)));
+    }
+    await g.frames(12);
+    await g.js('Module._test_set_speed(25)');
+    await g.picture('before');
+    await g.js(`${JSON.stringify(mine.map(u => u.id))}.forEach(id => Module._test_kill(id))`);
+    for (let i = 0; i < 40; ++i) { await g.frames(2); await g.picture(`fall${String(i).padStart(2, '0')}`); }
+    await g.js('Module._test_set_speed(100)');
+    await g.frames(90);
+    await g.picture('after');
+    const rest = (await g.state()).units.filter(u => mine.some(m => m.id === u.id));
+    check(!rest.length, `${rest.length} of the dead are still there`);
+}
+
 export default {
     menus: {
         about: 'main menu and its pages look like the reference pictures',
@@ -1243,6 +1271,41 @@ export default {
     map11: {
         about: 'the whole of mlti_11, with soldiers everywhere to see what covers them', slow: true,
         run: g => wholeMap(g, 10, 3200, 2880),
+    },
+    deaths: {
+        about: 'soldiers with a death of their own fall and lie still, in all directions and two team colours, then are taken away', slow: true, run: dying,
+    },
+    deathsoriginal: { about: 'the same without HD art', withoutHd: true, slow: true, run: dying },
+    wasteland: {
+        about: 'the reworked Survivors: standing, walking and firing in all directions, in two team colours, to look at the pictures', slow: true,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side, kinds = [2, 34, 4, 12];      // flamer, Anaconda Tank, SWAT, technician
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
+            for (let i = 0; i < 8; ++i) await put(kinds[i % 4], start.side, 50 + i * 66, 60);
+            await put(54, start.side, 330, 130);                      // cannon towers
+            await put(54, other, 560, 60);
+            await g.js('Module._test_set_speed(800), Module._test_instant_production(1)');    // until the towers are built
+            for (let i = 0; i < 6; ++i) { await g.frames(100); await g.picture(`building${i}`); }
+            await g.js('Module._test_set_speed(100), Module._test_instant_production(0)');
+            await g.frames(90);
+            await g.picture('standing');
+            const row = (await g.state()).units.filter(u => u.side === start.side && kinds.includes(u.unit));
+            for (const [i, u] of row.slice(0, 4).entries()) {
+                await g.click(u.x, u.y);
+                await g.click(u.x + 60, u.y + 120 + i * 40);
+            }
+            for (let i = 0; i < 3; ++i) { await g.frames(9); await g.picture(`walking${i}`); }
+            // targets all around the units
+            for (const [x, y] of [[90, 330], [330, 330], [540, 200], [200, 210]]) await put(35, other, x, y);
+            for (const [x, y] of [[150, 260], [400, 260]]) await put(2, start.side, x, y);
+            for (const [x, y] of [[120, 290], [450, 290]]) await put(4, start.side, x, y);
+            await put(4, other, 470, 240);
+            await put(34, other, 560, 330);
+            await put(2, other, 470, 330);
+            await g.js('Module._test_set_speed(25)');     // slow, or a shot is over between two pictures
+            for (let i = 0; i < 40; ++i) { await g.frames(3); await g.picture(`firing${String(i).padStart(2, '0')}`); }
+        },
     },
     battle: {
         about: 'two armies on one screen, then other sizes of the window', slow: true,

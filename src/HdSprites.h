@@ -8,6 +8,7 @@ struct MapdScrlImage;
 struct Palette;
 struct MobdSprtImage;
 struct RenderString;
+struct Sprite;
 
 // High resolution true colour replacements for original sprites.
 //
@@ -61,6 +62,14 @@ void hd_show_original(bool original);
 // The picture of an oil deposit by what is left in it, null to show the original. x and y are its place on the map in pixels;
 // under a drill rig the oil shows beside it.
 MobdSprtImage *hd_oil_image(int x, int y, int oil_left, bool has_rig, const MobdSprtImage *original);
+
+// A soldier dies: his sprite gets pictures of his own instead of the ones all soldiers of a side share. direction is 0 to 7.
+void hd_begin_death(const Sprite *sprite, int unit, int direction);
+
+// The picture of a dying soldier, null to show the original. Unlike the originals it is placed relative to the sprite, without an offset,
+// but HD_DEATH_LIFT higher: the game leaves out pictures that begin below the screen, and a soldier reaches up from his feet.
+static const int HD_DEATH_LIFT = 64;    // in original pixels, LIFT in art/prototype/death_pack.py
+MobdSprtImage *hd_death_image(const Sprite *sprite, const MobdSprtImage *original);
 
 // Draws the ground, before the surface.
 void hd_draw_ground();
