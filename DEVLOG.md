@@ -69,10 +69,15 @@ Drawings: `art/design/style-goal/wasteland/` (SWAT, flamer, technician, Anaconda
 - New tools: `art/prototype/ground_check.py` shows packs at game size on five real grounds, `art/queue/blue.py` measures the team colour. The numbers only warn: a first tank reached them with a pattern of cracks.
 - Checked in the browser: standing, walking, firing, blue and green teams, all default tests, 62.5 fps. Test for the pictures: `wasteland`. The tank has no muzzle flash in the original, only the shell.
 - Also finished: SWAT, technician and cannon tower (`bin/HD/{swat,technician,cannon_tower}.hds`, `cannon_tower.fx`), two passes each and the paint corrected by hand.
-- Flamer, SWAT and technician have a death of their own, with new poses (the user found the original ones ugly): 8 directions, 12 pictures, `bin/HD/<unit>_death.hds`. All other soldiers still share the old one of their side.
+- Flamer, SWAT and technician have a death of their own, with new poses (the user found the original ones ugly): 8 directions, 12 pictures, `bin/HD/<unit>_death.hds`. The Evolved still share the old one of their side.
   The engine puts the pictures over the original animation (`hd_begin_death()`, `hd_death_image()` in `src/HdEffects.cpp`), so the time until the dead are removed is unchanged. A new pack only has to be listed in `pack_names`.
 - Seen in the browser (`deaths`, `deathsoriginal`): falling and lying in two team colours, the old animation for a soldier without a pack and without `HD/`, all dead removed; all default tests, 62.5 fps. Not every direction was seen in the game.
-- Next: all other Survivors; they need a drawing first.
+- Second batch (2026-12-30): rifleman, sapper, rocket soldier, sniper, saboteur and general, with drawings approved by the user, two passes each, a correction of colour and a death each. All infantry of the Survivors is done.
+  Scout and El Presidente show the pictures of rifleman and general, also when they die (`hd_begin_death()`).
+  The new rifleman is `art/prototype/units/rifleman_unit.py`; `art/prototype/rifleman.py` stays as it is, because the rider of the motorcycle and other units use it.
+- Seen in the browser (`infantry`, `deaths2`): standing, walking, firing and dying, blue and green; all default tests, 62.5 fps. Soldiers with only four idle pictures turn a little when they die facing a diagonal; not noticeable in the game.
+- Next: vehicles, the bomber and buildings of the Survivors (about 19 units); they need a drawing first. Later perhaps a death of their own for the Evolved.
+- Windows, pending, second batch: the six standing, walking, firing and dying in two team colours, facing different ways; a sniper and a saboteur in shadow and on grass must be found at once; El Presidente dies like the general. Without `HD/`: the old look.
 - Windows, pending: all five standing, walking and firing in two team colours, building a cannon tower and its turret turning; flamer, SWAT and technician die facing different ways,
   expected: a smooth fall, weapon or hat beside them, gone after a second; one of them at the lower edge of the screen, his feet out of sight,
   expected: he falls too and does not vanish at once; then without `HD/`: the old deaths.

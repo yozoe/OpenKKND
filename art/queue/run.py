@@ -23,7 +23,7 @@ TIMEOUT = 3 * 3600
 UNITS = {   # pack name: MOBD number, kind
     "swat": (0x4C, "infantry"), "flamer": (0x19, "infantry"), "rpg_launcher": (0x3B, "infantry"),
     "sapper": (0x3F, "infantry"), "sniper": (0x47, "infantry"), "saboteur": (0x3E, "infantry"),
-    "technician": (0x4E, "infantry"), "general": (0x15, "infantry"),
+    "technician": (0x4E, "infantry"), "general": (0x15, "infantry"), "rifleman": (0x22, "infantry"),
     "atv": (0x01, "vehicle"), "atv_flamethrower": (0x18, "vehicle"), "autocannon_tank": (0x0B, "vehicle"),
     "anaconda_tank": (0x4D, "vehicle"), "barrage_craft": (0x02, "vehicle"), "oil_tanker": (0x49, "vehicle"),
     "mobile_derrick": (0x41, "vehicle"), "drillrig": (0x4B, "vehicle"), "mobile_outpost": (0x35, "vehicle"),
@@ -57,6 +57,8 @@ UNITS.update(EVOLVED)
 UNITS.update((name, (mobd, "effects")) for name, mobd in EFFECTS.items())
 UNITS.update(REST)
 UNITS.update((name, (mobd, "building")) for name, (mobd, _) in BUILDINGS.items())
+# art/prototype/rifleman.py is the first rifleman and a library of other units: a second module of that name would hide it
+SCRIPTS = {"rifleman": "rifleman_unit"}
 stop, running = threading.Event(), set()
 revise = "--revise" in sys.argv
 
@@ -80,7 +82,7 @@ def keep_old(unit):
         n += 1
     design = ROOT + "/art/design/" + unit
     shutil.copy2("%s/%s.hds" % (HD, unit), "%s/%s-v%d.hds" % (LOGS, unit, n))
-    shutil.copy2("%s/%s.py" % (UNITS_PY, unit), "%s/%s-v%d.py" % (LOGS, unit, n))
+    shutil.copy2("%s/%s.py" % (UNITS_PY, SCRIPTS.get(unit, unit)), "%s/%s-v%d.py" % (LOGS, unit, n))
     shutil.copy2(design + "/check.jpg", "%s/%s-v%d.jpg" % (LOGS, unit, n))
     os.rename("%s/%s.report.txt" % (LOGS, unit), "%s/%s-v%d.report.txt" % (LOGS, unit, n))
 

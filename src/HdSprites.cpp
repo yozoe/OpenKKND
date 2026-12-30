@@ -39,7 +39,8 @@ static const char *const pack_names[] = {
     "explosions", "effects", "debris", "oil_patch",
     "cursors", "projectiles", "dire_wolf_death", "sidebar_extra", "plasma_tank",
     "sentinel_droid", "mech", "gort",
-    "swat_death", "flamer_death", "technician_death"
+    "swat_death", "flamer_death", "technician_death",
+    "rifleman_death", "sapper_death", "saboteur_death", "rpg_launcher_death", "sniper_death", "general_death"
 };
 static const char *const map_names[] = {
     "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode",
