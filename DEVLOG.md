@@ -67,6 +67,7 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Seen in the browser, both sides (tests `rebuild`, `muterebuild`): base destroyed, another building put up and destroyed, new base, construction from the menu.
   Windows, pending: Kaos Mode, unfold the base, lose it while another kind of building stands, build something of a third kind; lose all buildings but keep a mobile outpost, unfold it and build a power station.
   Expected: no freeze, no crash, the menu of buildings is complete.
+- `art/prototype/compare_page.py` writes `art/design/compare/index.html`: the drawings of all 67 units and buildings next to the finished models. Rerun it after a model changes.
 
 ### Fallen Capital, the first landmark map
 
