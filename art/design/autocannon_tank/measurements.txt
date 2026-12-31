@@ -1,0 +1,8 @@
+SPRITES.LVL MOBD 11, original pixels, excluding black cast shadows.
+E hull x -25..28, top -25, wheel bottoms +17. W -29..24. N width 43.
+SE projected hull x -27..26, y -31..21. S width 44, top -29.
+Tracks about 42 long, two conspicuous central road wheels about 9 across each.
+Deck height inferred from E far track: (25 - 21.5 sin 50) / cos 50 = 13.3.
+Slot ~8 aft, 16.5 screen pixels high. Ring and fork above deck.
+E gun -23..45, axis -5, bundle 8 thick. N tip -39, S tip +30.
+SE gun -18..34, -18..21 including dish. Dish diameter 14, right offset 16.

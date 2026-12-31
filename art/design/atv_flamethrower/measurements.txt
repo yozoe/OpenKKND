@@ -1,0 +1,12 @@
+Original pixels, shadow 177 excluded. Bounds relative to layer origin (inclusive).
+0 896 35x29 -18 16 -21 7
+0 768 8x22 -4 3 -19 2
+4 896 40x29 -19 20 -19 9
+4 768 30x9 -9 20 -7 1
+6 896 42x35 -21 20 -24 10
+6 768 17x19 -6 10 -10 8
+8 896 36x36 -18 17 -25 10
+8 768 8x21 -4 3 -10 10
+12 896 40x29 -21 18 -19 9
+12 768 30x9 -21 8 -7 1
+Side wheel diameter ~10, centres spaced 10, front tyre width ~8, hub diameter 4–5. Diagonal near tyre ~10x10. Body length 40, width across wheels 35, height to swivel ~18 (11–12 projected). Side gun length 30, width 6, projection along N 22, diagonal about 20x20.

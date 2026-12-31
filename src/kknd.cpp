@@ -5,6 +5,7 @@
 #include <string>
 #include <stdlib.h>
 
+#include "src/HdEffects.h"
 #include "src/HdSprites.h"
 #include "src/kknd.h"
 
@@ -14034,6 +14035,7 @@ void tower_attachment_handler_448C40(EntityTurret *a1)
 			if (v4 && _47C048_num_attack_projectile_sprites < 200 && !v1->field_18)
 			{
 				++_47C048_num_attack_projectile_sprites;
+				hd_eject_casings(v1);
 				v5 = sprite_create_scripted(v4->mobd_id, v1->turret_sprite, v4->dmg_handler, SCRIPT_COROUTINE, v1->ptr_24);
 				v6 = v4->mobd_lookup_offset_flying;
 				v7 = v5;

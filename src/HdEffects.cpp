@@ -368,6 +368,117 @@ MobdSprtImage *hd_death_image(const Sprite *sprite, const MobdSprtImage *origina
     return hd_text_image(name, original);
 }
 
+// Guns that throw out empty cartridges. Distances in original pixels.
+struct Breech {
+    int unit_id;
+    float up, along, side;    // where they leave the gun, seen from the point it turns on: height, towards the muzzle, to its right
+    float ground;             // height of that point above the ground
+    float length;             // of a cartridge
+    int count;                // for each shot
+};
+static const Breech breeches[] = {
+    { UNIT_STATS_SURV_AUTOCANNON_TANK, 3, 2, 4, 20, 3.8f, 2 },
+    { UNIT_STATS_SURV_ATV, 2, 0, 2, 13, 2.8f, 1 },
+    { UNIT_STATS_SURV_4x4_PICKUP, 12, 0, 2, 6, 2.8f, 1 },
+    { UNIT_STATS_SURV_GUARD_TOWER, 22, 0, 3, 20, 2.8f, 1 },
+    { UNIT_STATS_MONSTER_TRUCK, 16, 0, 2, 10, 2.8f, 1 },
+    { UNIT_STATS_MUTE_BIKE_AND_SIDECAR, 9, 0, 2, 5, 2.8f, 1 },
+    { UNIT_STATS_MUTE_MACHINEGUN_NEST, 27, 0, 3, 18, 2.8f, 1 },
+    { UNIT_STATS_MUTE_ROTARY_CANNON, 14, -2, 8, 4, 3.8f, 1 },
+};
+
+struct Casing {
+    float x, y, z, vx, vy, vz;    // a place on the ground and the height above it
+    float angle, spin;
+    float age, life, length;
+    int bounces;
+};
+static std::vector<Casing> casings;
+static const size_t MAX_CASINGS = 240;
+
+void hd_eject_casings(const EntityTurret *turret) {
+    if (!hd_is_enabled() || !turret->entity || !turret->entity->sprite || !turret->entity->stru60.ptr_0) return;
+    for (auto &b : breeches) {
+        if (b.unit_id != turret->entity->unit_id) continue;
+        float a = turret->mobd_lookup_id * 6.2831853f / 256, fx = std::sin(a), fy = -std::cos(a);    // clockwise from north
+        float rx = -fy, ry = fx;
+        const Sprite *sprite = turret->entity->sprite;
+        float x = (sprite->x + turret->entity->stru60.ptr_0->x_offset) / 256.f, y = (sprite->y + turret->entity->stru60.ptr_0->y_offset) / 256.f;
+        // battles out of sight must not use up the limit
+        float left = x - _47C380_mapd.mapd_cplc_render_x / 256.f, top = y - _47C380_mapd.mapd_cplc_render_y / 256.f;
+        if (left < -120 || top < -120 || left > render_width + 120 || top > render_height + 120) return;
+        for (int i = 0; i < b.count && casings.size() < MAX_CASINGS; ++i) {
+            Casing c;
+            c.x = x + fx * b.along + rx * b.side;
+            c.y = y + (fy * b.along + ry * b.side) * .7f + b.ground;    // the ground is seen at an angle
+            c.z = b.ground + b.up;
+            float speed = 26 + random01() * 20, back = random01() * 18 - 2;
+            c.vx = rx * speed - fx * back;
+            c.vy = (ry * speed - fy * back) * .7f;
+            c.vz = 34 + random01() * 26;
+            c.angle = random01();
+            c.spin = (random01() < .5f ? -1 : 1) * (1.5f + random01() * 2);
+            c.age = -i * .05f;
+            c.life = 2 + random01() * .8f;
+            c.length = b.length;
+            c.bounces = 0;
+            casings.push_back(c);
+        }
+        return;
+    }
+}
+
+static void move_casings(float seconds) {
+    static const float GRAVITY = 190;
+    for (auto &c : casings) {
+        c.age += seconds;
+        if (c.age < 0 || c.bounces > 2) continue;
+        c.x += c.vx * seconds;
+        c.y += c.vy * seconds;
+        c.z += c.vz * seconds;
+        c.vz -= GRAVITY * seconds;
+        c.angle += c.spin * seconds;
+        if (c.z <= 0 && c.vz < 0) {
+            c.z = 0;
+            c.vz *= -.36f;
+            c.vx *= .5f;
+            c.vy *= .5f;
+            c.spin *= .5f;
+            if (++c.bounces > 2 || c.vz < 7) c.bounces = 3;    // lies still
+        }
+    }
+    casings.erase(std::remove_if(casings.begin(), casings.end(), [](const Casing &c) { return c.age >= c.life; }), casings.end());
+}
+
+// Whether something that stands nearer hides a cartridge: effects are drawn after all units.
+static bool is_hidden(const Casing &c) {
+    auto shows = [&c](const DataMobdItem_stru0 *item, float x, float y) {
+        return item && item->sprt && item->sprt->data
+            && is_painted(item->sprt, (int)std::floor(c.x - x + item->x_offset), (int)std::floor(c.y - c.z - y + item->y_offset));
+    };
+    for (auto entity : entityRepo->FindAll()) {
+        const Sprite *sprite = entity->sprite;
+        if (!sprite || entity->destroyed) continue;
+        float x = sprite->x / 256.f, y = sprite->y / 256.f;
+        if (y < c.y + 1.5f || y > c.y + 120 || x < c.x - 120 || x > c.x + 120) continue;
+        if (shows(sprite->_54_inside_mobd_ptr4, x, y)) return true;
+        if (entity->turret && entity->turret->turret_sprite && entity->stru60.ptr_0
+            && shows(entity->turret->turret_sprite->_54_inside_mobd_ptr4, x + entity->stru60.ptr_0->x_offset / 256.f, y + entity->stru60.ptr_0->y_offset / 256.f)) return true;
+    }
+    return false;
+}
+
+static void draw_casings(float left, float top) {
+    for (auto &c : casings) {
+        float x = c.x - left, y = c.y - top;
+        if (c.age < 0 || x < -20 || y < -20 || x > render_width + 20 || y > render_height + 60) continue;
+        if (is_hidden(c)) continue;
+        float strength = std::min(1.f, (c.life - c.age) * 2.5f);
+        hd_draw_casing(x + 1 + c.z * .4f, y + 1 + c.z * .15f, c.length, c.angle, 0, strength * .45f / (1 + c.z * .06f));
+        hd_draw_casing(x, y - c.z, c.length, c.angle, 0xF0BE58, strength);
+    }
+}
+
 void hd_draw_effects() {
     static auto last = std::chrono::steady_clock::now();
     static int frame = 0;
@@ -401,6 +512,7 @@ void hd_draw_effects() {
             p.vx += (5 - p.vx) * seconds;    // the wind takes over
         }
         puffs.erase(std::remove_if(puffs.begin(), puffs.end(), [](const Puff &p) { return p.age >= p.life; }), puffs.end());
+        move_casings(seconds);
         for (auto i = sites.begin(); i != sites.end();) {
             if (i->second.frame != frame) i = sites.erase(i);
             else ++i;
@@ -414,6 +526,7 @@ void hd_draw_effects() {
         glows.erase(std::remove_if(glows.begin(), glows.end(), [](const Glow &g) { return g.age >= g.life; }), glows.end());
     }
 
+    draw_casings(left, top);
     for (auto &p : puffs) {
         float t = p.age / p.life;
         float size = p.size * (.35f + .65f * std::sqrt(t));

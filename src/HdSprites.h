@@ -52,6 +52,9 @@ void hd_draw_puff(float x, float y, float radius, int shape, unsigned int rgb, f
 // Adds light: a soft round spot, brightest in the middle.
 void hd_draw_glow(float x, float y, float radius, unsigned int rgb, float strength);
 
+// Draws an empty cartridge, length original pixels long, turned by angle (0 to 1 is a full turn); a rgb of 0 makes a shadow of it.
+void hd_draw_casing(float x, float y, float length, float angle, unsigned int rgb, float strength);
+
 // False if there is no HD art: then nothing may be added to the original picture.
 bool hd_is_enabled();
 bool hd_is_dimmed();
@@ -88,6 +91,9 @@ void hd_prepare_main_menu();
 
 // A picture that replaces a whole text in the menus, null if there is none. letter is any picture of its font.
 MobdSprtImage *hd_text_image(const char *text, const MobdSprtImage *letter);
+
+// The picture of a gun that belongs to this unit alone, null if there is none: some units borrow the gun of another one.
+MobdSprtImage *hd_gun_image(int unit, const MobdSprtImage *original);
 
 // The lines (UTF-8) of a text in Chinese from HD/briefings.txt, null to show the original.
 const std::vector<std::string> *hd_translation(const std::string &key);

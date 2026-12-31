@@ -1,0 +1,9 @@
+MOBD 07, coordinates relative to the sprite origin in original pixels.
+1024 E/W occupied box 24 x 17 (shadow included), ride body y -7 to +8.
+Rear wheel and guard span about 10, hub 7.5 behind centre, front tyre 6-7,
+hub 8 ahead. Wheelbase 15.5. Side stripe about 5 x 1. Ground datum +6.
+N 13 x 21 and S 14 x 22, grips 12 apart, rear tread 6-7, front 2.
+SE 16 x 21, front tip (+7,+13), head near (0,-7).
+960 aim E 24 x 21, S 16 x 26, SE 16 x 24. Muzzle ends 7 ahead of
+origin, about 2 below top in E. Extended boot reaches +12 in E.
+Use a 19 high seated figure including bike (21 aiming), with 50 degree camera.

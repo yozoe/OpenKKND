@@ -108,7 +108,7 @@ static std::vector<Picture> pictures;
 static std::vector<PicturePage> pages;       // of this frame, only the first page_count
 static int page_count;
 static int patch_page, patch_x, patch_y, patch_height;    // free place for the next patch
-enum PictureKind : uint64_t { SPRITE = 1, COVER_TILE, PUFF_SHAPE, GLOW };    // the upper bits of the id
+enum PictureKind : uint64_t { SPRITE = 1, COVER_TILE, PUFF_SHAPE, GLOW, CASING };    // the upper bits of the id
 
 #ifdef __EMSCRIPTEN__
 FILE *host_open_start(const char *path, int size);    // mac/platform.cpp: fopen() would fetch the whole file
@@ -1022,6 +1022,7 @@ static void load_sprite(uint64_t id, uint32_t *to) {
 
 static void load_puff(int shape, uint32_t *out);
 static void load_glow(uint32_t *out);
+static void load_casing(int turn, uint32_t *out);
 
 void hd_end_frame() {
     if (pictures.empty()) return;
@@ -1032,6 +1033,7 @@ void hd_end_frame() {
         case COVER_TILE: load_cover(id, out); break;
         case PUFF_SHAPE: load_puff(id & 255, out); break;
         case GLOW: load_glow(out); break;
+        case CASING: load_casing(id & 255, out); break;
         }
     });
     if (!ok) {
@@ -1103,6 +1105,29 @@ static void load_glow(uint32_t *out) {
     }
 }
 
+static const int CASING_SIZE = 32, CASING_TURNS = 32;
+
+// A cylinder seen from the side: light along its upper half, a dark mouth at one end and a rim at the other.
+static void load_casing(int turn, uint32_t *out) {
+    float a = turn * 6.2831853f / CASING_TURNS, c = std::cos(a), s = std::sin(a);
+    for (int y = 0; y < CASING_SIZE; ++y) {
+        for (int x = 0; x < CASING_SIZE; ++x) {
+            float dx = (x + .5f) * 2 / CASING_SIZE - 1, dy = (y + .5f) * 2 / CASING_SIZE - 1;
+            float along = dx * c + dy * s, across = dy * c - dx * s;
+            float radius = along < -.72f ? .36f : along > .45f ? .27f : .32f;    // rim, body, neck
+            float edge = std::min(.92f - std::fabs(along), radius - std::fabs(across)) * CASING_SIZE / 2;
+            float cover = std::min(1.f, std::max(0.f, edge + .5f));
+            // the light comes from above whichever way the cartridge lies
+            float up = (c < 0 ? across : -across) / radius;
+            float light = .62f + .3f * up + .5f * std::max(0.f, 1 - std::fabs(up - .35f) * 4);
+            if (along > .74f) light = .25f;
+            if (along < -.62f && along > -.72f) light *= .55f;
+            int v = (int)(std::min(1.f, std::max(.12f, light)) * cover * 255);
+            *out++ = (uint32_t)(cover * 255) << 24 | v << 16 | v << 8 | v;
+        }
+    }
+}
+
 // Something round, on top of everything drawn so far.
 static void add_round(uint64_t id, int size, float x, float y, float radius, uint32_t rgb, float strength) {
     int x0 = std::max((int)std::floor(x - radius), 0), x1 = std::min((int)std::ceil(x + radius), surface_width);
@@ -1125,6 +1150,12 @@ void hd_draw_puff(float x, float y, float radius, int shape, unsigned int rgb, f
 
 void hd_draw_glow(float x, float y, float radius, unsigned int rgb, float strength) {
     add_round(GLOW << 60, GLOW_SIZE, x, y, radius, rgb, dimmed ? strength / 2 : strength);
+}
+
+void hd_draw_casing(float x, float y, float length, float angle, unsigned int rgb, float strength) {
+    if (dimmed) rgb = rgb >> 1 & 0x7F7F7F;
+    int turn = (int)std::floor((angle - std::floor(angle)) * CASING_TURNS) % CASING_TURNS;
+    add_round(CASING << 60 | turn, CASING_SIZE, x, y, length / 2, rgb, strength);
 }
 
 void hd_set_dimmed(bool value) {
@@ -1154,6 +1185,13 @@ MobdSprtImage *hd_text_image(const char *text, const MobdSprtImage *letter) {
     t.image.flags = 0;
     t.image.data = original;
     return find_sprite(original, false) ? &t.image : nullptr;
+}
+
+MobdSprtImage *hd_gun_image(int unit, const MobdSprtImage *original) {
+    if (!original || !hd_is_enabled()) return nullptr;
+    char name[32];
+    snprintf(name, sizeof(name), "#gun_%02d_%08x%d", unit, (unsigned int)hash_pixels(original->data), (int)(original->flags & 1));
+    return hd_text_image(name, original);
 }
 
 const std::vector<std::string> *hd_translation(const std::string &key) {

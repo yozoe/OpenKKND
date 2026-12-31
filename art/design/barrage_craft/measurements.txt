@@ -1,0 +1,8 @@
+SPRITES.LVL MOBD 2, original pixels, excluding the black shadow (approximate)
+E/W hull length 52, height on screen 34, S width 47, height 44,
+SE 45 by 42. Cross deck 22-25 wide, 4 transverse pods in pairs
+centred about 9 pixels apart in side view, no wheels. Body roof
+about 18 above ground at 50 degrees. Twin exhausts span 15.
+Launcher E length 35 by 14, S width 19 by 29, SE 33 by 28.
+Three tubes pitch 5.6. Sheet plan omits one pod per side and side
+view stacks exhausts. Use original and gameview for placement.

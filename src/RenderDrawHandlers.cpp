@@ -382,6 +382,12 @@ void drawjob_update_handler_44BDC0_entity_turret(Sprite *a1, DrawJob *a2)
             a2->job_details.z_index = ((*(_DWORD *)(*(_DWORD *)(v3 + 92) + 24) + *(_DWORD *)(*(_DWORD *)(v3 + 92) + 20)) >> 8)
                 + 1;
             a2->job_details.image = a1->_54_inside_mobd_ptr4->sprt;
+            // the pickup borrows the gun of the monster truck
+            if (((EntityTurret *)a1->param)->stats_attachment_point == &turret_4x4Pickup)
+            {
+                if (auto gun = hd_gun_image(UNIT_STATS_SURV_4x4_PICKUP, v4->sprt))
+                    a2->job_details.image = gun;
+            }
             a2->job_details.params = render_default_stru1;
         }
         else

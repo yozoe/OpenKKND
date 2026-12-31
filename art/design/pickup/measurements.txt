@@ -1,0 +1,12 @@
+SPRITES.LVL MOBD 54, move 1024 f0. Screen pixels relative to origin.
+E 43 x 23 incl shadow, body x -20..19, blower +11..16, wheels
+centred around -6 and +13 (dark contact patches 5 and 6 wide).
+Bed rim y -9, roof -12, pipe -14, tyre contact +8. Hub spacing 19.
+N 20 x 32 incl shadow, roof 13 wide, outer tyres 18, tail ends at +11.
+S 20 x 35 incl shadow, rear starts -19, front teeth end +15.
+SE 34 x 35 incl shadow, x -17..16, y -19..15.
+Gun pivot N (0,3), E (-12,-5), S (0,-15), SE (-7,-12).
+Moving frame 1 raises each pivot by 1. The shared HD gun starts at
+6.6 above its pivot and barrel centre is at 11.6. Model in game pixels:
+40 long plus teeth, 16 wide, open tyres diameter 7.6, roof 12,
+stacks 14. Compress the length in receding views as in the sprite.

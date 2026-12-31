@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the unit in the game of 1997, enlarged.
+
+draft.png is right except for one thing: the gun is too thin. Change it in all three views in the same way:
+- The bundle of SIX barrels is much thicker, about 1.6 times its present diameter: seen from the front or from above it is about one fifth as wide as the whole vehicle with tracks (now one eighth). Each single barrel is thicker too, with a clearly larger hollow muzzle; still six, still in a round bundle, straight and parallel.
+- The two dark clamping rings grow with it.
+- The bundle is as thick as the blue receiver behind it, so that the gun is one thick straight line as in original.png; the receiver, its fork mount and the turning ring become a little stronger to fit. The gun sticks out over the front of the hull by about a quarter of its length, as in original.png.
+Keep everything else as it is: hull, deck, tracks, dish, box, belt, tarpaulin, colours, wear, camera, background.

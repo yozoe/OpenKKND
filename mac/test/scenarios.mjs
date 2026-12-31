@@ -20,6 +20,39 @@ async function armies(g, start, count) {
     await g.frames(60);
 }
 
+// Every kind of gun fires to the right and to the left; the enemy stands in the middle.
+async function casings(g, guns) {
+    const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+    check(other, 'nobody to fight against');
+    const x0 = start.units[0].mapX - start.units[0].x + 230, y0 = start.units[0].mapY - start.units[0].y;
+    const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${x0 + x}, ${y0 + y})`);
+    await g.js(`Module._test_look(${x0}, ${y0})`);
+    for (const u of start.units) if (u.enemy && u.mapX < x0 + 1000 && u.mapY < y0 + 900) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(120);
+    for (const [i, unit] of guns.entries()) {
+        const y = 60 + i * 400 / guns.length;
+        await put(unit, start.side, 320, y);
+        await put(unit, start.side, 520, y);
+    }
+    await g.js('Module._test_add_cash(20000)');
+    if (guns.includes(57)) {    // towers are built first
+        await g.js('Module._test_set_speed(800)');
+        for (let before = 0, cash = -1, i = 0; before !== cash && i < 20; ++i) {    // they are paid for while they are built
+            await g.frames(90);
+            before = cash;
+            cash = (await g.state()).cash;
+        }
+        await g.js('Module._test_set_speed(100)');
+    }
+    for (const y of [80, 190, 300, 390]) await put(UNIT.mobileOutpost, other, 420, y);    // lasts for a while
+    await g.frames(90);
+    for (let i = 0; i < 24; ++i) {
+        await g.frames(7);
+        await g.picture(String(i).padStart(2, '0'));
+    }
+    g.note(`${await g.fps()} fps`);
+}
+
 export function check(condition, text) {
     if (!condition) throw new Error(text);
 }
@@ -1331,6 +1364,47 @@ export default {
             await g.js('Module._test_set_speed(25)');
             for (let i = 0; i < 40; ++i) { await g.frames(3); await g.picture(`firing${String(i).padStart(2, '0')}`); }
         },
+    },
+    vehicles: {
+        about: 'the vehicles of the Survivors and the monster truck: standing, on their way, firing at another colour, to look at the pictures', slow: true,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            const kinds = [26, 28, 30, 32, 34, 36, 38, 23, 21, 40, 31];
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
+            const known = new Set(start.units.map(u => u.id));
+            for (let i = 0; i < 11; ++i) await put(kinds[i], start.side, 60 + i % 6 * 90, 70 + (i / 6 | 0) * 90);
+            await g.frames(60);
+            await g.picture('standing');
+            const row = (await g.state()).units.filter(u => !known.has(u.id) && u.side === start.side && kinds.includes(u.unit)).slice(0, 11);    // the base may have built something as well
+            check(row.length >= 11, `only ${row.length} vehicles`);
+            const targets = [[30, 200], [100, 30], [240, 100], [330, 110], [440, 60], [560, 190], [30, 440], [240, 330], [110, 270], [330, 420], [560, 420]];    // free places
+            const moved = s => s.units.filter(u => row.some(v => v.id === u.id && Math.hypot(u.mapX - v.mapX, u.mapY - v.mapY) > 20));
+            let now = await g.state();
+            for (let round = 0; round < 3 && moved(now).length < 6; ++round) {    // a click can hit another vehicle that passes
+                for (const [i, u] of row.entries()) {
+                    const at = now.units.find(v => v.id === u.id);
+                    if (!at || moved(now).includes(at)) continue;
+                    await g.click(at.x, at.y);
+                    await g.click(...targets[i]);
+                }
+                for (let i = 0; i < 6; ++i) { await g.frames(16); if (!round) await g.picture(`moving${i}`); }
+                now = await g.state();
+            }
+            const count = moved(now).length;
+            check(count >= 6, `only ${count} vehicles moved`);
+            for (let i = 0; i < 11; ++i) await put(kinds[i], other, 60 + i % 6 * 90, 280 + (i / 6 | 0) * 80);      // the same of another colour as targets
+            await g.js('Module._test_set_speed(25)');
+            for (let i = 0; i < 24; ++i) { await g.frames(4); await g.picture(`firing${String(i).padStart(2, '0')}`); }
+            await g.js('Module._test_set_speed(100)');
+            g.note(`${count} moved, ${await g.fps()} fps`);
+        },
+    },
+    casings: {
+        about: 'guns of vehicles throw out cartridges, to look at the pictures', slow: true, run: g => casings(g, [38, 30, 28, 31, 29]),
+    },
+    towercasings: {
+        about: 'the same for the guns of towers', slow: true, run: g => casings(g, [52, 53, 57]),
     },
     battle: {
         about: 'two armies on one screen, then other sizes of the window', slow: true,

@@ -81,19 +81,35 @@ done
 This writes `bin/HD/rifleman.hds`. `soldier.py` is the first version, without a drawing; its poses are
 still used. Death animations still use the original sprites.
 
+## Checking vehicle clearances
+
+Run `python3 art/queue/blender.py -b -P art/prototype/swing_check.py -- all` before rendering.
+Replace `all` with a unit name or a comma-separated list for a shorter run. This builds the meshes
+in memory. It does not render or pack them. Check both suspension positions and every track phase.
+The 16 columns start with the gun facing forward and advance clockwise in steps of 22.5 degrees.
+The minimum is a vertical gap in original pixels. Investigate gaps below 0.3, any BVH intersection
+outside the bearing, and wrong draw order over more than six HD pixels. For cargo, check the
+support under the whole object as well as the centre ray. A strap or another roll can carry the load.
+
+For a new vehicle, add the mesh builder, the attachment transform from its render script and the
+part labels. Labels are the source lines that add primitives to the merged meshes, numbered as in the first version of
+the check. `swing_labels.json` holds the text of these lines, so they are found again when code moves; the check stops
+when one was changed or is no longer unique. Correct the text there, or add it for a new unit. Compare the packed silhouette with the previous pack using the alpha threshold
+from `size_check.py`, then run `node mac/test/run.mjs vehicles`.
+
 ## Pickup and dirt bike
 
 ```sh
-for step in pickup turret dirtbike pack; do
-  Blender -b -P art/prototype/export_vehicles.py -- $step
-done
+python3 art/queue/blender.py -b -P art/prototype/units/pickup.py -- finish      # renders and packs
+python3 art/queue/blender.py -b -P art/prototype/units/dirtbike.py -- finish
 ```
 
-`vehicles.py` builds the pickup from height and width profiles traced from the sheet, and the bike by
-giving the side view thickness; its rider is the rifleman with a helmet. For vehicles, ask Codex for one
-sheet with side, top, front and rear views at the same scale. The pickup's gun is a separate sprite that
-turns on its own; the original borrows it from the Evolved monster truck, which therefore gets it too.
-Check with `preview_vehicles.py -- pickup` or `-- dirtbike`.
+`preview` renders a few directions only, `check` compares the pack with the original. The gun of the pickup is a sprite of
+its own that turns separately. The original borrows it from the Evolved monster truck; the pack holds both, the slim one for the pickup
+(`#gun_28_...`, see `hd_gun_image()`) and the shared one, which the monster truck still uses.
+
+`export_vehicles.py` and `vehicles.py` made the first version. Do not run the `pack` step of `export_vehicles.py`: it overwrites both
+packs with the old models. The files stay because other units import `vehicles.py`.
 
 ## Level maps
 
@@ -314,6 +330,10 @@ how he falls, how he lies, what must stay recognisable). It writes `art/prototyp
 `src/HdSprites.cpp` and look at it with the test `deaths`. No two soldiers fall in the same way.
 
 ## Wasteland look of the Survivors
+
+A new drawing must look like the original unit. Enlarge the original sprites (`art/design/<unit>/original.png`) until single pixels show, list every part, its place, colour and size, and give Codex that picture and list.
+Do not work from the older HD drawing: several of them misread the sprite. Wasteland is wear on the original parts, not other parts. Compare the result with the enlarged sprites part by part. Then put it beside the finished units (`anaconda_tank.png`, `cannon_tower.png`): it must have the same
+amount of patched plates, torn edges, rust and cargo, or it looks like another army.
 
 Rules and target numbers: `art/queue/WASTELAND.md`; approved drawings: `art/design/style-goal/wasteland/`. Per unit: write `art/queue/REVISE_<unit>.md`, run `python3 art/queue/run.py --revise <unit>`, look at every sprite
 enlarged, add a "Second pass" to the note where needed. For infantry point the note to `art/queue/WASTELAND_INFANTRY.md` as well. Two passes are normal; the word OK in the report of Codex is no proof. Then check with

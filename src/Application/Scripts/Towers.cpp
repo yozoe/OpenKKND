@@ -1,3 +1,4 @@
+#include "src/HdEffects.h"
 #include "src/HdSprites.h"
 #include "src/_unsorted_data.h"
 #include "src/kknd.h"
@@ -733,6 +734,7 @@ void EntityTowerAttachment_handler_447FA0(EntityTurret *a1)
     if (v2 && _47C048_num_attack_projectile_sprites < 200)
     {
         ++_47C048_num_attack_projectile_sprites;
+        hd_eject_casings(a1);
         v3 = sprite_create_scripted(v2->mobd_id, a1->turret_sprite, v2->dmg_handler, SCRIPT_COROUTINE, a1->ptr_24);
         v4 = v2->mobd_lookup_offset_flying;
         v5 = v3;

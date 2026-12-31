@@ -1,0 +1,6 @@
+MOBD 01, idle 896, origin-relative pixels. Ignore the near-black shadow outside the lower contour.
+E 40 x 31 (-19..20, -19..11), S 36 x 39 (-18..17,-25..13), N 35 x 31,
+SE 42 x 38 (-21..20,-24..13). Side roof y=-16..-10; front shell 16 wide,
+slit plate 10 wide, nose 10 wide. Six tyres, side pitch 10-11, diameter about 10,
+tread width 8, hubs about 5. Ground to bearing 13 / cos(50) = 20.2.
+Gun E 30 x 9 (-9..20), S 8 x 22, SE 19 x 19. Receiver about 15 x 6, bore along -Y.

@@ -1,0 +1,11 @@
+SPRITES.LVL 0x49, 704, measured at 1/4 of original.png. Origin at (0,0).
+E/W 67 x 36 including the black shadow. Body ~67 x 33. Rear coupling to
+front guard -34..33 in E. Rear wheels at -23 and -13.5, front +22,
+diameters ~9-10, six tyres, no weapon. Tank -23..-3, cab -2..9,
+raised cowl 9..17, bonnet to 28. Top of cab at -17, tank -16.
+N/S 29 x 55 and 28 x 56 including shadow. Rear guards span 28,
+tank ~19 wide, cab ~20, bonnet ~10, front guards span ~19.
+SE 51 x 55 incl. shadow, ~51 x 51 body. Projected axle spacing
+~7 x 5 rear pair and ~25 x 19 to front. Cab height inferred from
+E roof edge at -17 with half width 10 and ground offset 7:
+(17+7-10*sin(50))/cos(50) ~25 at extreme edge, ~22 on flat.

@@ -57,6 +57,47 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
+## 2026-12-30
+
+### Cartridges
+
+- Machine guns throw out empty cartridges: autocannon tank, ATV, pickup, guard tower, monster truck, sidecar bike, machine gun nest, rotary cannon. The table `breeches` in `src/HdEffects.cpp` says where
+  they leave the gun, how long they are and how many come with each shot. They fly to the right of the gun, bounce, lie for about two seconds and fade. At most 240 at a time, none for guns out of sight; guns, hulls and buildings in front hide them.
+- `hd_eject_casings()` is called where a turret fires: `EntityTowerAttachment_handler_447FA0()` for towers, `tower_attachment_handler_448C40()` for vehicles. Picture only: own random numbers, no effect on the game.
+- Seen in the browser build with `casings` and `towercasings`; `battle` with 160 units stays at 62 to 63 fps. Infantry has none.
+- Windows checks, pending: let each of the eight fire to the left and to the right. Expected: cartridges come from the gun, not from its muzzle, and lie on the ground; they stand still while the menu is open.
+  Repeat without `HD/`: there must be none.
+
+### Muzzle flash of the autocannon tank
+
+- The flat orange cone was replaced by broken tongues of fire with a white core, sparks, some smoke and light on the barrels; only the 32 firing pictures changed. Original, before and after: `art/design/autocannon_tank/flash.jpg`.
+- Browser build: seen firing to both sides, 62 fps; all default tests, `vehicles`, `tanker`, `infantry`, `deaths`, `casings` and `towercasings` pass. Windows pending: fire in several directions, on sand and on grass.
+
+### Survivor vehicle clearances
+
+- `art/prototype/swing_check.py` builds the meshes without rendering. Test 16 relative gun headings
+  for each hull view, including suspension travel. Compare the nearest surfaces along the camera rays
+  wherever the hull reaches above the lowest moving part. The draw-order threshold is six HD pixels.
+- Before correction, the autocannon dish arm cut through the tied roll at 67.5, 90 and 112.5 degrees.
+  Vertical separation needed was 0.64, 0.24 and 0.90 original pixels. Compressed the roll against the
+  deck. Recessed the running gear on both tanks and the mobile outpost. Reseated the Anaconda rolls.
+- Cut wheel wells on the pickup and tanker. Lifted the ATV apron and its rail locally during suspension
+  travel. Adjusted the bike frame, forks, rider and rifle. The flamethrower ATV and barrage craft kept
+  their packs. The mobile derrick was checked separately while its model was being revised elsewhere.
+- The geometry check uses the launcher foot 5.7 below the tube axes on the barrage craft and the top
+  of the collar on the Anaconda. Minimum vertical gaps in original pixels, rounded to two decimals,
+  were pickup 0.97, ATV 4.51, flamethrower ATV 0.81, autocannon barrels 10.20, barrage craft 2.25
+  and Anaconda 0.45. No reported draw-order error exceeded six HD pixels.
+- Final mesh run took 36.73 seconds. Inspected the 16 headings and compared all 401 packed entries
+  for the seven changed vehicles with their pre-edit bounds at alpha > 215. Width and height changed
+  by at most 0.25 and 0.50 original pixels respectively. This measures change from the previous HD
+  packs. The 1997 sprites already differed from those packs.
+- Browser build: `vehicles` passes, 8 moved, 62 fps. It used to fail now and then, because a vehicle that the base had built got into the list; corrected.
+- Windows x86 pending. Start from the data directory, enter Survivors 1, move and return to the menu.
+  In Kaos Mode inspect the seven changed vehicles standing and driving, then fire across the rear deck
+  at another team. Check the moving wheels, the bike rider, and the autocannon dish over the roll.
+  Expect no visible clipping, correct team colours, and unchanged attachment points.
+
 ## 2026-12-27
 
 ### The Survivors get a wasteland look (2026-12-29)
@@ -76,7 +117,13 @@ Drawings: `art/design/style-goal/wasteland/` (SWAT, flamer, technician, Anaconda
   Scout and El Presidente show the pictures of rifleman and general, also when they die (`hd_begin_death()`).
   The new rifleman is `art/prototype/units/rifleman_unit.py`; `art/prototype/rifleman.py` stays as it is, because the rider of the motorcycle and other units use it.
 - Seen in the browser (`infantry`, `deaths2`): standing, walking, firing and dying, blue and green; all default tests, 62.5 fps. Soldiers with only four idle pictures turn a little when they die facing a diagonal; not noticeable in the game.
-- Next: vehicles, the bomber and buildings of the Survivors (about 19 units); they need a drawing first. Later perhaps a death of their own for the Evolved.
+- Vehicles (2026-12-30): ten drawings approved and modelled: dirtbike, pickup, atv, atv_flamethrower, autocannon_tank, barrage_craft, oil_tanker, mobile_derrick, drillrig, mobile_outpost.
+  Drawings and all rejected versions in `art/design/style-goal/wasteland/`, next to the originals in `vehicles.png`. The user wants units to look like the original: compare every part with the enlarged sprite before drawing.
+  The Anaconda tank got five visible road wheels on each side. Brief for the queue: `art/queue/WASTELAND_VEHICLES.md`; sizes: `art/prototype/size_check.py`.
+  The pickup has a gun of its own; in the original it shares the picture with the monster truck. `hd_gun_image()` finds it as `#gun_<unit>_<hash>`, the monster truck keeps the shared one.
+  Autocannon tank: parts and wear from `autocannon_tank.png`, proportions from `autocannon_tank-proportions.png` (width 100: hull 125 long, tracks 100 long, gun 160 long and 19 thick all along).
+  A drawing with these proportions was refused by the safety check of the image generator and was not tried again.
+- Next: drawings for the bomber and the buildings of the Survivors, then the gallery of the main menu again (`art/prototype/gallery.py`, it still shows older drawings). Later perhaps a death of their own for the Evolved.
 - Windows, pending, second batch: the six standing, walking, firing and dying in two team colours, facing different ways; a sniper and a saboteur in shadow and on grass must be found at once; El Presidente dies like the general. Without `HD/`: the old look.
 - Windows, pending: all five standing, walking and firing in two team colours, building a cannon tower and its turret turning; flamer, SWAT and technician die facing different ways,
   expected: a smooth fall, weapon or hat beside them, gone after a second; one of them at the lower edge of the screen, his feet out of sight,

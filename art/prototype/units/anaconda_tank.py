@@ -1,4 +1,4 @@
-"""Anaconda Tank. Run reference/check in Python with numpy and preview/tips/hull/gun/pack in Blender."""
+"""Anaconda Tank. Run reference/check in Python with numpy and preview/finish in Blender. Finish renders the hull and carries over the installed turret."""
 import sys, os, struct, math
 from pathlib import Path
 import numpy as np
@@ -225,6 +225,59 @@ def front_deck(m,wear):
     m.box((-1.1,y-.25,z+1.3),(1.1,y+.25,z+1.75),steel)
     for k in range(6): a=k*math.pi/3+.5; pin(m,2.62*math.cos(a),y+2.62*math.sin(a),z+.95+t*2.6*math.sin(a),.2,steel)
 
+def running_gear(m,pads,s,frame):
+    # The five tyres touch both straight runs. Positive travel on the
+    # ground goes aft, so the wheel faces turn about local +X.
+    pitch=5.24
+    radius=2.29
+    z=radius+.78
+    path_r=radius+.39
+    span=4*pitch
+    mid=1.6
+    step=(2*span+2*math.pi*path_r)/32
+    travel=frame*step/2
+    rim=(.39,.33,.255)
+    tyre=(.026,.022,.018)
+    hub=(.225,.161,.104)
+    m.box((min(12*s,16.75*s),mid-span/2,1.2),(max(12*s,16.75*s),mid+span/2,5.3),tyre)
+    for i in range(5):
+        y=mid+(i-2)*pitch
+        def disc(r,a,b,c):
+            m.tube([(s*a,y,z),(s*b,y,z)],r,c,32)
+        disc(radius,16.8,19.98,tyre)
+        disc(2.04,19.96,20.24,(.445,.391,.321))
+        disc(1.56,20.23,20.29,tyre if i%2==0 else (.258,.218,.171))
+        for k in range(6):
+            a=math.tau*k/6+travel/radius+.17*i
+            def pos(x,r):
+                return (s*x,y+r*math.cos(a),z+r*math.sin(a))
+            if i%2==0:
+                m.tube([pos(20.3,.55),pos(20.3,1.7)],.254,iron,8)
+            else:
+                m.tube([pos(20.28,1.33),pos(20.42,1.33)],.21,chip if k else rust,8)
+        disc(.81,20.26,20.48,hub if i%2==0 else iron)
+        disc(.43,20.47,20.65,rim if i%2==0 else gunmetal)
+    # Wrap individual shoes along the two semicircles and straight runs.
+    for j in range(32):
+        t=j*step+travel
+        half=span+math.pi*path_r
+        sign=1 if t<half else -1
+        t%=half
+        a=max(0,t-span)/path_r
+        normal=np.array([0,math.sin(a),math.cos(a)])*sign
+        tangent=np.array([0,math.cos(a),-math.sin(a)])*sign
+        center=np.array([0,mid+sign*(min(t,span)-span/2),z])+path_r*normal
+        def shoe(x0,x1,width,lo,hi,c):
+            v=[center+(x,0,0)+tangent*u+normal*v
+               for x in sorted((s*x0,s*x1)) for u in (-width,width) for v in (lo,hi)]
+            pads.add(v,((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)),c)
+        shoe(13.57,19.78,step*.51,-.37,-.12,black)
+        shoe(13.57,20.03,.745,-.27,.25,[(.224,.187,.149),(.149,.128,.109),(.266,.22,.17)][j%3])
+        shoe(13.57,20.09,.245,.24,.39,(.304,.268,.222) if j%4 else dust)
+        if j%3:
+            fleck(pads,center+(s*18.73,0,0)+.55*tangent+.27*normal,
+                  (1.07,0,0),.31*tangent,(.129,.078,.039),512+j)
+
 def hull(frame):
     # Sun-bleached grit sits in the shoe grooves and on the exposed wheel rims.
     dust=(.245,.197,.146)
@@ -250,42 +303,7 @@ def hull(frame):
         m.box((x-2,-24.12,5.5),(x+2,-23.9,7.65),black)
         for z in (6,6.7,7.4):
             m.box((x-1.8,-24.2,z),(x+1.8,-24,z+.14),iron)
-        # Track belt around two sprockets, offset half a shoe per phase.
-        x=15.5*s
-        plate(running,x,2,8,22,.45,8.6,iron)
-        for y in (-8,12):
-            running.tube([(x-4,y,4.5),(x+4,y,4.5)],4.1,black,20)
-        for j in range(30):
-            t=(j+frame*.5)*(40+8.4*math.pi)/30
-            flip=t>=20+4.2*math.pi
-            if flip: t-=20+4.2*math.pi
-            a=max(0,t-20)/4.2
-            y=-10+min(t,20)
-            if flip: a+=math.pi; y=-y
-            v=[]
-            for dx in (-4.15,4.15):
-                for dy in (-.98,.98):
-                    for r in (3.95,4.5):
-                        v.append((x+dx,2+y+dy*math.cos(a)+r*math.sin(a),4.5+r*math.cos(a)-dy*math.sin(a)))
-            # Each shoe carries its own dirt through both track phases.
-            colors=np.tile((.285,.224,.164) if j%2 else (.209,.161,.114),(8,1))
-            colors[4 if s>0 else 0:8 if s>0 else 4]=(.32,.24,.17) if j%3 else (.189,.132,.081)
-            colors[(j*3)%8]=(.064,.036,.017) if j%5==1 else dust
-            lugs.add(v,((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)),colors)
-            # Dried mud packed between shoes, moving with the tread.
-            if j%5 in (0,1,3):
-                q=np.mean([v[3],v[7]],axis=0)
-                q[0]+=s*(1.5+1.35*math.sin(7*j))
-                tangent=np.array([0,math.cos(a),-math.sin(a)])
-                n=np.array([0,math.sin(a),math.cos(a)])
-                fleck(lugs,q-.17*tangent+.036*n,(1.35,0,0),.78*tangent,
-                      (.086,.044,.019) if j%3 else (.234,.154,.081),512+j)
-        for y in (-5,2,9):
-            for a in np.arange(6)*math.pi/3:
-                u,v=y+2.12*math.cos(a),4.6+2.12*math.sin(a)
-                running.tube([(x+s*4.5,u,v),(x+s*4.65,u,v)],.49 if y==2 else .32,black if y==2 else dust,8)
-            for r,off,c in [(3.45,4.2,black),(2.8,4.55,(.338,.29,.225)),(1.45,4.85,(.121,.082,.048)),(.8,5,rust if y!=2 else dust)]:
-                running.tube([(x+s*3.9,y,4.6),(x+s*off,y,4.6)],r,c,12)
+        running_gear(running,lugs,s,frame)
         for y,h in [(-8,8),(0,7.5),(8,8)]:
             plate(m,s*10,y,5.8,h,7,12,blue if y else navy,1,.65)
             plate(m,s*10,y,4.3,h-1.5,12,12.45,edge,.8)
@@ -362,8 +380,8 @@ def skirts(m):
     # Sample the chipped plate faces in the side elevation. Each panel
     # has its own bent hem, thickness, hinge line and missing paint.
     for s in (-1,1):
-        for i,(a,b,reach,low) in enumerate([(-13,-6,17.8,9.7),(-7,-1,18.9,9.4),
-                                            (-2,6,19.7,9.3),(5,12,18.8,9.6),(11,17,17.4,8.3)]):
+        for i,(a,b,reach,low) in enumerate([(-13,-6,17.65,9.9),(-7,-1,18.2,9.9),
+                                            (-2,6,18.4,9.65),(5,12,18.1,9.85),(11,17,17.7,9.45)]):
             a+=.55*s
             high=11.3+.23*(i%2)
             base=[blue,(.052,.142,.337),blue,(.013,.052,.164),blue][i]
@@ -371,7 +389,7 @@ def skirts(m):
                 bend=max(0,v-.73)
                 return np.array([s*(11.5+(reach-11.5)*v+bend*2),
                                  a+(b-a)*u-v*(.75+.22*s),
-                                 high+(low-high)*v+.35*u+(.38 if i%2 else -.24)*u*v-2.5*bend])
+                                 high+(low-high)*v+.35*u+(.38 if i%2 else -.24)*u*v-bend*(1.6+1.1*math.sin(17*u+i)+.7*math.sin(31*u))])
             pts=[]; cols=[];faces=[]
             for j in range(17):
                 for k in range(17):
@@ -420,8 +438,8 @@ def skirts(m):
 
 def cargo(m):
     for i in range(3):
-        textile(m,8.9+.65*i,-18.7+2.81*i,9.14+.71*i,7.2,1.62,(.48,.313,.153),[.74] if i else [])
-    textile(m,1.1,22.65,11.55,14.3,2.12,(.267,.207,.118),[-3.3,3.6])
+        textile(m,8.9+.65*i,-18.7+2.81*i,9.34+.74*i,7.2,1.62,(.48,.313,.153),[.74] if i else [])
+    textile(m,1.1,22.65,11.44,14.3,2.12,(.267,.207,.118),[-3.3,3.6])
     for i,(x,y,r,h) in enumerate([(-9,20.6,1.44,13.02),(-9.55,17.54,.93,12.3)]):
         fleck(m,(x,y,9.59),(1.94,0,0),(0,1.68,0),oil,301+i)
         m.tube([(x,y,9.4),(x,y,10.5)],r+.25,iron)
@@ -600,7 +618,7 @@ def mount(l,t,d,f):
     p=l.u(l.u(l.tab('MOBD')[MOBD]+t+d*4)+4+4*f)
     return np.array(struct.unpack_from('<ii',l.d,l.u(p+24)+4))/256
 
-TEST=[1,6,8,11]
+TEST=[4,6,10,12]
 CHECK_ROWS=(240,216,228,228,228,240,216)
 
 CELL=(88,80)
@@ -655,6 +673,19 @@ def draw(step):
     if step in ('tips','preview'):
         inspect_render(step)
 
+def wheel_grid(tiles,x,y,name):
+    # Centre crops on the near wheel row, retaining its projected slope.
+    SE,CE=math.sin(math.radians(50)),math.cos(math.radians(50))
+    crops=[]
+    for d,tile in zip(TEST,tiles):
+        angle=d*math.pi/8
+        u=x-round(4*(1.6*math.sin(angle)-20*math.copysign(1,math.sin(angle))*math.cos(angle)))
+        v=y+round(4*(SE*(20*abs(math.sin(angle))+1.6*math.cos(angle))-3.23*CE))-4
+        crops.append(np.pad(tile,((0,32),(32,32),(0,0)),mode="edge")[v-53:v+53,u-48:u+112])
+    grid=np.vstack([np.hstack(crops[:2]),np.hstack(crops[2:])])
+    K.png(K.R+'art/prototype/out/'+NAME+'_wheels_'+name+'.png',1280,848,
+          grid.repeat(4,0).repeat(4,1).tobytes())
+
 def inspect_render(step):
     test=step=='preview'
     cw,ch=CELL
@@ -669,6 +700,7 @@ def inspect_render(step):
         print('coverage, luminance',mask.sum()/solid.sum(),(a[...,2::-1][solid]@[.299,.587,.114]).mean()/255)
         print('Blue',a[...,2::-1][mask].mean(0),np.percentile(v[mask],[10,50,90]),np.abs(np.diff(v))[mask[:,1:]&mask[:,:-1]].mean())
         K.png(path('four'),4*w,4*h,rgb.tobytes())
+        wheel_grid(rgb.reshape(4*h,len(TEST),4*cw,3).transpose(1,0,2,3),160,188,'preview')
     else:
         tiles=[]
         for d in dirs:
@@ -680,16 +712,39 @@ def inspect_render(step):
         K.png(path('bores'),1536,1536,grid.repeat(8,0).repeat(8,1).tobytes())
 def pack():
     p=Pack()
-    for name in ('hull','gun'):
-        sheet=load(path(name),vivid=1.1,contrast=1.15)
-        for t,f in ROWS:
-            if (t==GUN)!=(name=='gun'): continue
-            for d in range(16):
-                p.add(name,MOBD,t+d*4,d,f,sheet,d,f,CELL,ANCHOR if name=="gun" else (40,47))
+    sheet=load(path('hull'),vivid=1.1,contrast=1.15)
+    for t,f in ROWS[:3]:
+        for d in range(16):
+            p.add('hull',MOBD,t+d*4,d,f,sheet,d,f,CELL,(40,47))
+    # Preserve the approved turret including its original team mask.
+    old=PACK.read_bytes() if PACK.exists() else None
+    if old is None:
+        gun_sheet=load(path('gun'),vivid=1.1,contrast=1.15)
+        for d in range(16):
+            p.add('gun',MOBD,GUN+d*4,d,0,gun_sheet,d,0,CELL,ANCHOR)
+        p.save(NAME,also=[(MOBD,t) for t in (IDLE,MOVE,GUN)])
+        return
+    records=[struct.unpack_from('<4I4iI',old,20+36*i)
+             for i in range(struct.unpack_from('<I',old,12)[0])]
+    by_key={rec[:4]:rec for rec in records}
+    for d in range(16):
+        entry=p.L.tab('MOBD')[MOBD]+GUN+4*d
+        image=p.L.u(p.L.u(p.L.u(entry)+4)+12)
+        w,h,v=K.raw_hash(p.L,image)
+        key=(v,w,h,p.L.u(image+4)&1)
+        if key in p.found: continue
+        rec=by_key[key]
+        x,y,w,h,o=rec[4:]
+        p.found[key]=(x,y,w,h,len(p.blob),('gun',d,0))
+        p.blob+=old[o:o+5*w*h]
+    assert len(records)==len(p.found)
     # G.O.R.N. uses the same MOBD and tables, including turret_AnacondaCannon.
     p.save(NAME,also=[(MOBD,t) for t in (IDLE,MOVE,GUN)])
 
 if STEP in ('preview','hull','gun','tips'): draw(STEP)
+if STEP=='finish':
+    draw('hull')
+    pack()
 if STEP=='pack': pack()
 
 def check():
@@ -744,6 +799,7 @@ def check():
         dst[:]=np.minimum(255,rgb[sl]+dst*(1-alpha[sl]/255))
         if t!=GUN:
             return np.array(struct.unpack_from('<ii',l.d,l.u(p+24)+4))//64
+    crops=[]
     cases=[(d,IDLE,0,d) for d in range(16)]
     for d in (4,7):
         cases.extend([(d,MOVE,0,d),(d,MOVE,1,d)])
@@ -759,8 +815,11 @@ def check():
             y=154 if g==0 else 151 if g in (1,15) else 138 if g in (2,14) else 120 if j//3 in (1,6) else 126
             dx,dy=layer(t,d,f,x,y,hd)
             layer(GUN,g,0,x+dx,y+dy,hd)
+        if j<16 and d in TEST:
+            crops.append(tile[y-110:y+100,x-120:x+120])
         opaque=visible[:,:,0]>.95
         coverage.append((visible[:,:,1][opaque]>.5).mean())
+    wheel_grid(crops,120,110,'pack')
     print('Visible mask %.1f to %.1f percent'%(100*min(coverage),100*max(coverage)))
     # Exercise independent aiming with the actual frame offsets, including
     # the one-pixel travel of the sprung hull in the second movement frame.
@@ -779,6 +838,34 @@ def check():
     print('Independent aim: %d cases, mask %.1f to %.1f percent'%
           (len(coverage),100*min(coverage),100*max(coverage)))
     assert seen==set(index)
+    previous=Path(K.R)/'art/prototype/out'/(NAME+'_pass3.hds')
+    if previous.exists():
+        old=previous.read_bytes()
+        def bounds(buf,rec):
+            x,y,w,h,o=rec
+            alpha=np.frombuffer(buf,np.uint8,w*h*4,o).reshape(h,w,4)[:,:,3]
+            j,i=np.where(alpha>240)
+            return np.array([x+i.min(),x+i.max(),y+j.min(),y+j.max()])
+        old_index={}
+        for i in range(count):
+            rec=struct.unpack_from('<4I4iI',old,20+36*i)
+            old_index[rec[:4]]=rec[4:]
+        assert old_index.keys()==index.keys()
+        changes=[]
+        for t,f in ROWS:
+            for d in range(16):
+                image=l.u(l.u(l.u(base+t+d*4)+4+4*f)+12)
+                w,h,v=K.raw_hash(l,image)
+                key=(v,w,h,l.u(image+4)&1)
+                a,b=old_index[key],index[key]
+                if t==GUN:
+                    size=5*a[2]*a[3]
+                    assert a[:4]==b[:4] and old[a[4]:a[4]+size]==data[b[4]:b[4]+size]
+                else:
+                    changes.append(bounds(data,b)-bounds(old,a))
+        diff=np.array(changes)/4
+        print('Turret identical. Hull edge changes (left/right/top/bottom)',diff.min(0),diff.max(0))
+        print('Maximum projected width change', abs(diff[:,1]-diff[:,0]).max())
     measured=np.load(Path(K.R)/'art/prototype/out'/(NAME+'_pivots.npy'))
     for d in range(16):
         distances=[]
@@ -797,7 +884,7 @@ def ground_samples():
     """Centre both layers on the unit origin for ground_check.py's image reader."""
     out=Path(K.R)/'art/prototype/out'
     l=K.L(K.R+'bin/LEVELS/640/SPRITES.LVL')
-    for label,file in [('old',out/(NAME+'_pass2.hds')),('new',PACK)]:
+    for label,file in [('old',out/(NAME+'_pass3.hds')),('new',PACK)]:
         data=file.read_bytes()
         idx={}
         for i in range(struct.unpack_from('<I',data,12)[0]):
@@ -848,7 +935,7 @@ def comparison():
             x=d%3*528+264
             tiles.append(pic[y:y+228,x:x+264])
         return tiles
-    old=bitmap(out/(NAME+'_pass2.jpg'))
+    old=bitmap(out/(NAME+'_pass3.jpg'))
     new=bitmap(DESIGN/'check.jpg')
     save('side-by-side',np.hstack([old,new]))
     a,b=sprites(old,CHECK_ROWS),sprites(new,CHECK_ROWS)
@@ -866,6 +953,6 @@ def comparison():
 if STEP=='check':
     check()
     # the pack before this design is not in the repository
-    if all((Path(K.R)/'art/prototype/out'/(NAME+'_pass2'+end)).exists() for end in ('.hds','.jpg')):
+    if all((Path(K.R)/'art/prototype/out'/(NAME+'_pass3'+end)).exists() for end in ('.hds','.jpg')):
         ground_samples()
         comparison()

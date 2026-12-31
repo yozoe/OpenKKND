@@ -35,3 +35,16 @@ Muzzle, bore, soot, rust of the barrel and the gun mount are approved: leave the
 2. Reach the numbers in `art/queue/WASTELAND.md` (measured now: rgb 55 100 174, brightness 65 116 145, grain 6.5).
 3. The recesses next to the turret are black holes: show dark steel with rivets.
 4. Visible at once on all five grounds, roof and deck lighter than the sides.
+
+### Fourth pass: running gear only
+
+The user misses wheels. The approved drawing shows FIVE on each side; the sprites show about three and a half, too large, half hidden by the skirts. Turret, barrel, mantlet, deck, colours, plates and cargo are approved: leave them pixel for pixel as far as possible.
+
+1. FIVE separate, evenly spaced, round road wheels on each side between front and rear of the track, all on the ground run, smaller than now, of two kinds in turn (spoked and solid disc as in the drawing), dark dusty steel with a lighter rim and a dark gap between them.
+   Count them in E, SE, SW and W at game size enlarged 4 times: five must be seen.
+2. The lower edge of the side plates higher and ragged, so that wheels and the lower run of the track are free; keep the torn skirt at the front as in the drawing, it may hide part of the first wheel at most.
+3. Track: brown-grey steel pads with visible gaps, clearly a closed belt around the wheels at front and rear. In `original.png` the grey tracks stick out sideways and are seen from above in every direction: show a strip of the pads outside the plates, about 2 original pixels wide.
+   The place on the ground and the width of the whole vehicle stay within 1 original pixel.
+4. Moving frames: the pads move on, the wheels turn.
+
+Only the hull sprites change; the turret sprites are taken over byte for byte from the present pack.

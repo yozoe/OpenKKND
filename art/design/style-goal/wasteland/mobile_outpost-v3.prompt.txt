@@ -1,0 +1,12 @@
+Use the built-in image generation tool (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. Matte realistic concept painting for 3D modelling, plain light grey background, no text.
+
+draft.png shows the mobile command base of the Survivors in a post-apocalyptic strategy game, original.png the same unit in the game of 1997, style.png the approved heavy tank of the same army (quality, weight and wear to be matched). draft.png has the right parts and colours but is still UGLY: the body looks like a tin can and the tracks like two thin loose belts standing beside it. Redesign the body and the tracks clearly, visibly different from the draft, while the arrangement stays.
+
+Stays exactly: many-sided drum body between two tracks; grey steel roof with the five-sided steel cap in the middle and FIVE equal blue boxes around it like a star, evenly spaced; blue gate in the middle of the front; grey, rusty steel and worn matte cobalt blue; unarmed; camera, layout with the two small views from front and back on sand at the right.
+
+Must change:
+1. Body: a heavy armoured bunker instead of a tin. Three levels: at the bottom a wide armour ring of thick plates sloping outwards, above it the upright wall, set back, with vision slits and rivets, then a thick overhanging roof edge. On the roof a low raised round step carries the star of boxes. The front has a slightly projecting armoured gate house around the blue gate, with a thick frame and a short ramp folded up in front.
+2. Tracks: two massive tank track units, each about twice as wide as in the draft and lower, their top not higher than half of the body. Long and flat on the ground, rounded sloped ends, five big road wheels, drive wheel, visible steel links in dark rusty brown with a few copper-brown pads. A solid worn blue armoured mudguard covers the top of each track and is bolted to the body, so that body and tracks are ONE vehicle: only a hand-wide gap, thick axle housings with suspension arms bridge it.
+3. Boxes: like strong ventilation housings with a bevelled top and grille at the outer end, slightly lower at the outside, bolted down with flanges, connected to the cap by short thick pipes. One is patched.
+4. Total: broad, low, heavy, well balanced, nearly as wide as long. Impressive: the most important vehicle of the army.
+Only small extras: tarpaulin roll, short antenna, tow chain. No weapons, no spikes, no glowing lamps, no bright toy colours.

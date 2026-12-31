@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the unit in the strategy game of 1997, enlarged.
+
+draft.png is right except for one thing: the pickup lies far too low, like a lowrider. It is a 4x4 for rough ground. Change it in all three views in the same way:
+- Lift the body: the lower edge of doors and bed walls is at the height of the wheel hubs or a little above; between body and ground there is clear air, about a quarter of the total height of the vehicle.
+- All wheels are clearly seen: rough, worn off-road tyres, bigger than in the draft, diameter about 45 percent of the total height, in open wheel arches with torn edges, hubs of steel, one different; a bit of axle, springs and frame shows below the body.
+- Do not overdo it: no monster truck. Body long, wide and flat as before, tyres hardly stick out at the sides.
+Everything else stays exactly as it is: body shape, patched plates, rust and white door, mesh, two slanted side exhausts, engine box, front prongs, bed with gun, tarpaulin and jerry can, colours, wear, camera, background.

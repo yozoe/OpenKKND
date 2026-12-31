@@ -27,7 +27,7 @@ UNITS = {   # pack name: MOBD number, kind
     "atv": (0x01, "vehicle"), "atv_flamethrower": (0x18, "vehicle"), "autocannon_tank": (0x0B, "vehicle"),
     "anaconda_tank": (0x4D, "vehicle"), "barrage_craft": (0x02, "vehicle"), "oil_tanker": (0x49, "vehicle"),
     "mobile_derrick": (0x41, "vehicle"), "drillrig": (0x4B, "vehicle"), "mobile_outpost": (0x35, "vehicle"),
-    "bomber": (0x53, "aircraft"),
+    "pickup": (0x36, "vehicle"), "dirtbike": (0x07, "vehicle"), "bomber": (0x53, "aircraft"),
 }
 EVOLVED = {
     "berserker": (0x05, "infantry"), "pyromaniac": (0x37, "infantry"), "shotgunner": (0x44, "infantry"),

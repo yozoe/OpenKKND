@@ -1,0 +1,10 @@
+MOBD 75, slot 8 only. Screen pixels relative to the sprite origin.
+460 folded 77 x 95 including shadow, tip -51, split skids to +43.
+460 pair 2: 63 x 74, tip -41, shield to +32. Pair 3: 78 x 84,
+tip -47, shield seen edge on, to +36.
+396/492/460 pair 4: 97 x 116 incl. earth. Steel mast 19-21 across,
+foot centre (0,16), hinge span 46, left and right leaves x -38 to 36,
+cap 14 across, collar 21 across centred at y -28, rod 6 down to 2,
+tip -59. Front shield to (-26,+49), about 20 across x 32 long in plan.
+332: 97 x 114, tip -57. No wheels or weapon in any state.
+268: 21 x 17 at (-11,-36). Four distinct phases, then two in reverse.

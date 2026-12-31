@@ -1,0 +1,8 @@
+SPRITES.LVL 0x41 move frame 0, excluding black ground shadow. Inclusive relative bounds.
+N x -25..25 y -34..24 (51x59)
+E/W x -26..25 y -33..22 (52x56)
+S x -26..25 y -32..23 (52x56)
+SE x -25..24 y -32..26 (50x59)
+Six tyres ~14 diameter, ~15 wide on 15 centres. Wheel base envelope 32 wide x 44 long.
+Folded panels span 52 across and 52 along. Hub ~61 high at 50 degree elevation.
+Shield 24 across, neck 13, projected height 32. Collar 21 across. No gun.
