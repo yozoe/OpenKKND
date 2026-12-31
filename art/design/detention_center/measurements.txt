@@ -1,0 +1,9 @@
+Screen coordinates in the 128 x 102 source tile. Origin (66,32).
+Solid palette bounds [8,121) [0,76). Target 100 x 67 about the unchanged origin.
+Post cap centres FL (18,31), FR (81,53), BL (46,4), BR (110,25).
+Feet 18 x 11, cap 14 x 9. Wall runs from cap to cap, 6-8 pixels across.
+Five back wire groups from x54 to 106 at y6 to 25, four per side.
+Roof x36..83 y15..45, hatch x49..64 y16..24. Front braces x28..40 and 55..69.
+Porch x39..55 y43..66, grille x41..48 y55..62. Open front.
+248 breaks BL cap, left and rear wire, rear wall near x94, roof near
+(65,24), (51,29), (67,33), front lip (49,39) and FR post (78,63).

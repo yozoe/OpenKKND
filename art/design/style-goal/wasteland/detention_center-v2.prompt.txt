@@ -1,0 +1,6 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the prison in the strategy game of 1997, enlarged; it decides the proportions.
+
+draft.png is right in style, wear, colours, parts, camera and background. Change only the following, in all views of the picture in the same way:
+- The barbed wire on the walls is much too thin and would not be seen in the game. In original.png it is a row of thick blue coils. Replace it on all three walls by big, dense, tangled coils of many turns of thick wire, about half as high as the wall is thick and as wide as the wall top, painted worn cobalt blue with rust, five bundles on each wall, held by steel brackets.
+- The four pillars and the walls are a little thicker and heavier, with rounded, chipped edges. Bolts on the pillar tops only at one of them.
+Everything else stays exactly as it is.

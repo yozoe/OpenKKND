@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT a picture (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png.
+
+a.png and b.png are two drafts of the same thing, right in style, wear, colours and camera. original1.png shows it in the strategy game of 1997, enlarged; it decides shape and proportions.
+Take b.png and change only the three tanks at the right, in all views in the same way:
+- in a.png they are too fat, in b.png they are far too thin and look like missiles. In the original they are smooth steel tanks shaped like bullets or eggs, close beside each other and almost touching, each about 1.8 times as long as thick; each is about 10 thick when the whole building is 100 wide. Thickness in the middle between a.png and b.png. No supports, no fins, no sharp needle points: a rounded blunt point, shiny worn steel with rust.
+- Everything else, also the repair arm, stays exactly as in b.png.
+Everything must fit into the picture, no text.

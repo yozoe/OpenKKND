@@ -109,11 +109,27 @@ extern "C" EMSCRIPTEN_KEEPALIVE void test_add_oil(int x, int y, int amount) {
 
 // Destroys a unit or building, to see how it explodes
 extern "C" EMSCRIPTEN_KEEPALIVE void test_kill(int id) {
-    changes.push_back({ Change::KILL, id });
+    changes.push_back({ Change::KILL, id, 0, 32000 });
+}
+
+// Hits it once, to see the damaged picture of a building
+extern "C" EMSCRIPTEN_KEEPALIVE void test_hurt(int id, int damage) {
+    changes.push_back({ Change::KILL, id, 0, damage });
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void test_add_cash(int amount) {
     if (is_mission_running) game_globals_per_player.cash[player_side] += amount;
+}
+
+// Shows it in the colour of another side. Only the player can finish a building that test_spawn() has placed
+extern "C" EMSCRIPTEN_KEEPALIVE void test_colour(int id, int side) {
+    if (!is_mission_running || !entityRepo || side < 0 || side > 6) return;
+    auto *palette = per_player_sprite_palettes[player_sprite_color_by_player_side[side]];
+    for (Entity *e : entityRepo->FindAll()) {
+        if (e->entity_id != id || !e->sprite || !e->sprite->drawjob) continue;
+        e->sprite->drawjob->job_details.palette = palette;
+        if (e->turret && e->turret->turret_sprite) e->turret->turret_sprite->drawjob->job_details.palette = palette;
+    }
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void test_show_original(int original) {
@@ -147,7 +163,7 @@ static void make_changes() {
             oilspot_sentinel.next = o;
         } else {
             static Sprite shot;
-            shot.field_8C_infantry_damage = shot.field_8E_vehicle_damage = shot.field_90_building_damage = 32000;
+            shot.field_8C_infantry_damage = shot.field_8E_vehicle_damage = shot.field_90_building_damage = c.amount;
             for (Entity *e : entityRepo->FindAll()) {
                 if (e->entity_id != c.x || e->destroyed || !e->script || !e->script->event_handler) continue;
                 e->script->event_handler(e->script, nullptr, CMD_APPLY_DAMAGE, &shot);

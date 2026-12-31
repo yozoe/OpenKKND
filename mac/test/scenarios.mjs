@@ -53,6 +53,42 @@ async function casings(g, guns) {
     g.note(`${await g.fps()} fps`);
 }
 
+// The buildings of the Survivors, below them in the colour of an enemy: made, finished, damaged, in ruins
+async function survivorBuildings(g, kinds) {
+    const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+    check(other, 'no enemy');
+    const x0 = start.units[0].mapX - start.units[0].x + 230, y0 = start.units[0].mapY - start.units[0].y;
+    await g.js(`Module._test_look(${x0}, ${y0})`);
+    for (const u of start.units) if (u.mapX < x0 + 1000 && u.mapY < y0 + 900 && (u.enemy || u.mapX > x0 - 60)) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(240);
+    await g.js('Module._test_add_cash(30000)');
+    for (const [i, unit] of kinds.entries()) for (const y of [120, 330]) {
+        await g.js(`Module._test_spawn(${unit}, ${start.side}, ${x0 + 80 + i * 150}, ${y0 + y})`);
+    }
+    const mine = async () => (await g.state()).units.filter(u => kinds.includes(u.unit) && u.x > -50 && u.x < 640 && u.y > 0 && u.y < 480);
+    await g.until('all of them', s => s.units.filter(u => kinds.includes(u.unit)).length >= kinds.length * 2);
+    await g.js('Module._test_set_speed(400)');
+    for (let i = 0; i < 6; ++i) { await g.frames(i ? 60 : 20); await g.picture(`made-${i}`); }
+    await g.js('Module._test_set_speed(800)');
+    for (let before = 0, cash = -1, i = 0; (before !== cash || (await mine()).some(u => u.building)) && i < 25; ++i) {    // a tower does not say that it is being made, but it costs money
+        await g.frames(120);
+        before = cash;
+        cash = (await g.state()).cash;
+    }
+    check(!(await mine()).some(u => u.building), 'not finished');
+    for (const u of await mine()) if (u.y > 240) await g.js(`Module._test_colour(${u.id}, ${other})`);
+    await g.js('Module._test_set_speed(100)');
+    for (let i = 0; i < 4; ++i) { await g.frames(9); await g.picture(`finished-${i}`); }
+    g.note((await mine()).map(u => `${u.unit} ${u.building ? 'being made' : u.hp}`).join(', '));
+    for (const u of await mine()) await g.js(`Module._test_hurt(${u.id}, ${Math.round(u.hp * .7)})`);
+    await g.frames(60);
+    g.note((await mine()).map(u => `${u.unit} ${u.hp}`).join(', '));
+    await g.picture('damaged');
+    for (const u of await mine()) await g.js(`Module._test_kill(${u.id})`);
+    for (const n of [6, 20, 60]) { await g.frames(n); await g.picture(`gone-${n}`); }
+    g.note(`${await g.fps()} fps`);
+}
+
 export function check(condition, text) {
     if (!condition) throw new Error(text);
 }
@@ -866,6 +902,24 @@ export default {
             await g.picture('open-again');
         },
     },
+    gallery: {
+        about: 'pictures of the gallery: the titles and four drawings, two of them the last ones of a column', slow: true,
+        async run(g) {
+            await g.mainMenu();
+            await g.menu(320, 345);
+            await g.until('the gallery opens', s => s.page !== PAGE.main);
+            await g.frames(60);
+            await g.picture('titles');
+            for (const [name, x, y] of [['outpost', 175, 307], ['missile-battery', 100, 349], ['bomber', 92, 273], ['mute-drillrig', 355, 327]]) {
+                await g.menu(x, y);
+                await g.frames(60);
+                await g.picture(name);
+                await g.menu(500, 418);    // back to the titles
+                await g.frames(60);
+            }
+            await g.picture('back');
+        },
+    },
     screens: {
         about: 'pictures of the full screens: start, briefing of a level, picture before a new mission', width: 1600, height: 900, slow: true,
         async run(g) {
@@ -1398,6 +1452,51 @@ export default {
             for (let i = 0; i < 24; ++i) { await g.frames(4); await g.picture(`firing${String(i).padStart(2, '0')}`); }
             await g.js('Module._test_set_speed(100)');
             g.note(`${count} moved, ${await g.fps()} fps`);
+        },
+    },
+    survivorbuildings1: { about: 'outpost, machine shop and power station of two sides: made, finished, damaged, destroyed', slow: true, run: g => survivorBuildings(g, [58, 60, 48]) },
+    survivorbuildings2: { about: 'the same for research lab, repair bay and detention center', slow: true, run: g => survivorBuildings(g, [65, 63, 50]) },
+    survivorbuildings3: { about: 'the same for guard tower, missile battery and cannon tower', slow: true, run: g => survivorBuildings(g, [52, 56, 54]) },
+    bomber: {
+        about: 'bombers of two sides', slow: true,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            const x0 = start.units[0].mapX - start.units[0].x, y0 = start.units[0].mapY - start.units[0].y;
+            await g.js(`Module._test_look(${x0}, ${y0})`);
+            for (const [i, side] of [start.side, other].entries()) await g.js(`Module._test_spawn(44, ${side}, ${x0 + 200 + i * 150}, ${y0 + 200})`);
+            for (let i = 0; i < 12; ++i) {
+                await g.frames(12);
+                g.note((await g.state()).units.filter(u => u.unit === 44).map(u => `${u.x},${u.y}`).join(' '));
+                await g.picture(`${i}`);
+            }
+        },
+    },
+    repair: {
+        about: 'a damaged tank drives into the repair bay and is repaired', slow: true,
+        async run(g) {
+            const bay = 63;
+            const start = await startKaos(g), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            await g.js('Module._test_add_cash(20000)');
+            await g.js(`Module._test_spawn(${bay}, ${start.side}, ${left + 280}, ${top + 400})`);
+            await g.js('Module._test_set_speed(800)');
+            await g.until('repair bay', s => own(s, bay).some(b => !b.building), 60);
+            await g.js('Module._test_set_speed(100)');
+            const known = new Set((await g.state()).units.map(u => u.id));
+            await g.js(`Module._test_spawn(${UNIT.anacondaTank}, ${start.side}, ${left + 440}, ${top + 420})`);
+            await g.until('a tank', s => s.units.some(u => !known.has(u.id) && u.side === s.side));
+            let car = (await g.state()).units.find(u => !known.has(u.id) && u.side === start.side);
+            await g.js(`Module._test_hurt(${car.id}, ${Math.round(car.hp * .6)})`);
+            await g.frames(60);
+            const now = async () => (await g.state()).units.find(u => u.id === car.id);
+            car = await now();
+            const hurt = car.hp, b = own(await g.state(), bay)[0];
+            await g.click(car.x, car.y);
+            await g.frames(20);
+            await g.click(b.x, b.y);
+            for (let i = 0; i < 24; ++i) { await g.frames(20); await g.picture(String(i).padStart(2, '0')); }
+            car = await now();
+            g.note(`${hurt} before, ${car?.hp} after`);
+            check(car?.hp > hurt, 'the tank is not repaired');
         },
     },
     casings: {

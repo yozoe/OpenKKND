@@ -1,0 +1,5 @@
+Use the built-in image generation tool to EDIT a picture (the newest image model available). Make exactly one picture, landscape 3:2, with the layout of a.png, and save it here as goal.png.
+
+a.png and b.png are two drafts of the same thing: style, wear, colours and parts are right in both, but the proportions of both are wrong, in opposite directions: a.png is too narrow, b.png is too wide. The right proportions lie in the MIDDLE between them. original.png shows the thing in the strategy game of 1997, enlarged; it decides.
+Measured in original.png: the tower is 55 wide and 100 high, including the beams that stick out at the top; the cross beams are at 40 to 45 above the ground at the front corner; sandbag wall 15 high; the dark box below the platform is only about half as wide as the tower.
+Take the drawing of a.png and change only its proportions accordingly, in all views in the same way. From b.png take the open I-beams without shoes and the gunner with the clear blue vest, unchanged. Style, wear, colours, camera, background and layout stay as they are. Everything must fit into the picture.

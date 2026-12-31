@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. The other pictures show the same thing in the strategy game of 1997, enlarged; they decide shape and proportions.
+
+draft.png is right in style, wear, colours, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The flag is wrong. In the original the cloth is white near the pole and dark blue over the outer third, and in the middle there is a large emblem: a thick dark blue outlined ring with corners, like a rounded diamond, with a smaller curved shape inside. Draw the flag like that, a little larger, still torn and dirty, in all views.
+- The red lines on the ramp are two long, nearly unbroken lines, only worn away in places.
+- The castle itself stays exactly as it is.
+Everything must fit into the picture, no text.

@@ -1,0 +1,9 @@
+Projected pixels from the game origin (right, down), reference 384:0.
+Plate x -51..54 y -2..57. Left shoulder (-41,24), tip (-51,37),
+front (4..11,56), notch (19,47), right (54,26..29).
+Drum x -37..5 y -4..30. Band lower edge y 14. Dome summit y -20,
+ball centre (-27,-6), opening runs NE. Slit (-29,14)..(-22,17).
+Capsule x -2..24 y -46..2. Cap meets wall y -31. Pipes x 7,11,15 at y -14.
+Gate x -9..6 y 19..36. Vent x 4..18 y 2..10. Three ribs x 12..34 y 14..38.
+Paint (-26,43) and (-3,51) to (+10,-10) relative. Oil centred (-25,36).
+Weather station x 27..43 y 1..24. Spindle (35,-9), base (35,2).

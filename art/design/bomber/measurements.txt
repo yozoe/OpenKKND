@@ -1,0 +1,9 @@
+Original pixel coordinates relative to frame origin, positive y down. No gear or turret.
+N 69x31 (-36,-20), S 70x34 (-35,-9). Span 68-70, fuselage 8-9 wide,
+canards 23-24 across. N wingtip upper extremity y=0, aft extremity y=10.
+E 45x51 (-15,-27), W 45x51 (-30,-27). E nose x=30, nozzle x=-2,
+glass x=9..21; root x=1..16, tip x=-15..-6. Body height about 7,
+upright fins 4 high. Canards x=15..27. SE 59x43 (-36,-21),
+NE 60x39 (-35,-15). SE nose (21,18), wing ends (-36,7) and (15,-21).
+Use a 68 span, ~31 body, cut the depth of the broad swept root towards
+10 at the first panel, 8 near the ends. Heights estimated with 50 degree camera.

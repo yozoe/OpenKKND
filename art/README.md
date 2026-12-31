@@ -336,7 +336,7 @@ Do not work from the older HD drawing: several of them misread the sprite. Waste
 amount of patched plates, torn edges, rust and cargo, or it looks like another army.
 
 Rules and target numbers: `art/queue/WASTELAND.md`; approved drawings: `art/design/style-goal/wasteland/`. Per unit: write `art/queue/REVISE_<unit>.md`, run `python3 art/queue/run.py --revise <unit>`, look at every sprite
-enlarged, add a "Second pass" to the note where needed. For infantry point the note to `art/queue/WASTELAND_INFANTRY.md` as well. Two passes are normal; the word OK in the report of Codex is no proof. Then check with
+enlarged, add a "Second pass" to the note where needed. For infantry point the note to `art/queue/WASTELAND_INFANTRY.md` as well. For buildings to `art/queue/WASTELAND_BUILDINGS.md`. Two passes are normal; the word OK in the report of Codex is no proof. Then check with
 
 - `<Blender's python> art/prototype/ground_check.py out.png old.hds:0,2 new.hds:0,2`: sprites at game size on five real grounds (`4+36` puts a turret on a hull),
 - `<Blender's python> art/queue/blue.py bin/HD/<unit>.hds`: colour, brightness and grain of the team colour,

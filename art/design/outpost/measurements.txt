@@ -1,0 +1,7 @@
+Original screen coordinates relative to placement, x right, y down
+Finished solid bounds [-48,-58 .. 45,63), no soil. Castle without ramp about 90 x 106 in SPRITES.LVL.
+Crown centre (0,-44), outer width 32, ring bottom -32. Grooved shaft about 21 wide, foot y=8.
+Parapet centres (-21,-20), (15,-22), (32,-4), (4,10), widths 20-23.
+Flat dish seat (-27,13), width 19. Buttress feet x=-42,-34,0,15,41.
+Gate centre (-14,30), lintel y=20..25. Ramp end (-48,53) to (-18,63).
+Flag foot (0,-49), tip (0,-87). Dish joint (-27,12).

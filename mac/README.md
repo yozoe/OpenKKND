@@ -42,6 +42,7 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 - `screens`, `screensfixed` (with a resolution in `config.txt`) and `briefing` save pictures of the picture before a new mission and of a briefing. Only when named.
 - `infantry`: six reworked Survivors standing, walking and firing. Only when named, look at the pictures.
 - `vehicles`: the Survivors' vehicles standing, moving and firing. `casings`, `towercasings`: guns that throw out cartridges, vehicles and towers. Only when named, look at the pictures.
+- `survivorbuildings1` to `survivorbuildings3`: the Survivors' buildings being made, finished, damaged and destroyed, in two colours. `bomber`: bombers of two sides. `repair`: a tank in the repair bay. `gallery`: titles and drawings of the gallery. Only when named, look at the pictures.
 - `deaths`, `deaths2` and `deathsoriginal` (without `HD/`): soldiers fall in two team colours and are taken away. Only when named, look at the pictures.
 - `crowd` runs only when named: it fills the screen with up to 200 units and shows how long each part of the game takes.
 - `buildings` runs only when named too: five buildings while they are made. Look at its pictures.

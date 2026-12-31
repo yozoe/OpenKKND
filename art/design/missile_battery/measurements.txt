@@ -1,0 +1,7 @@
+Screen pixels from sprite origin, right/down. 596 and 532: foot x -12..9,
+y 3..17, top socket reaches y -1 in 628. Column x -3..6 y -11..5,
+upper sleeve x -4..7 y -27..-11. Shared axis x 1.25 y -24.
+Launch body diameter 13, axial length 22, copper on either side of a
+narrow steel band. Sight on right flank 9 off axis, forward rod.
+436 extends y -40..-22, 468 y -35..-15. 404 sleeve ends y -14,
+sight rises to -48. 632 top -4, 636 top -18 leaning left.

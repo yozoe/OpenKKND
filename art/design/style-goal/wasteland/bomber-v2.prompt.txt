@@ -1,0 +1,8 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the aircraft in the strategy game of 1997, enlarged; it decides the proportions.
+
+draft.png is right in style, wear, colours, parts, camera and background. Change only the following, in all views of the picture in the same way:
+- The body is far too big and long compared with the wings. In original.png the whole length from nose to engine is only about 40 percent of the wing span. Make body, cockpit, nose and engine much smaller and slimmer: cockpit short and narrow.
+- The wings are long, slim and straight: nearly the same depth from the root to the end, NOT wide triangles at the root; depth about one eighth of the span. They sweep back in a clear V and meet at the body. The blue band runs along the middle of the whole wing, about half of its depth, clearly blue, with a grey-brown metal strip along the front and rear edge.
+- The two little canard wings close behind the nose stay small and thin, clearly apart from the big wings.
+- The upright fins at the wing ends are lower, half as high.
+Everything else stays exactly as it is.

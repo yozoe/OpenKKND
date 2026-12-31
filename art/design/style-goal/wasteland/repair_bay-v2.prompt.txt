@@ -1,0 +1,6 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the repair bay in the strategy game of 1997, enlarged; it decides the proportions.
+
+draft.png is right in style, wear, colours, parts, camera and background. Change only the following, in all views of the picture in the same way:
+- The left wall is wrong: in original.png it has no gas cylinders or pipes. It consists of TWO thick, long, rounded blue steel bodies like big fenders or padded rolls, lying side by side in steps, the outer one higher, each made of two sections with a dark joint between them, both running from the house to the front end. Replace cylinders and thin wall by them, with the same patched and chipped blue plates as the rest.
+- At its front end sit two small pale egg-shaped tanks like the three big ones on the right, instead of the small bottle.
+Everything else stays exactly as it is.

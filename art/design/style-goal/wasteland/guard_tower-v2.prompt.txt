@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the guard tower in the strategy game of 1997, enlarged; it decides the proportions.
+
+draft.png is right in style, wear, colours, parts, camera and background. Change only the following, in all views of the picture in the same way:
+- The tower is a little too narrow: make platform and frame about a fifth wider, height unchanged (in original.png the width is more than half of the height).
+- The blue beams are open I-beams as in original.png, with two flanges and a dark groove, without shoes at the foot: they simply stand in the ground.
+- The gunner's sleeveless vest is clearly blue, a faded cobalt blue like the beams; trousers dull blue. In the side view the same.
+Everything else stays exactly as it is.

@@ -1,0 +1,8 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout, and save it here as goal.png. original.png shows the headquarters building in the strategy game of 1997, enlarged; it decides the proportions.
+
+draft.png is right in style, wear, colours, parts, camera and background. Change only the following, in all views of the picture in the same way:
+- It is too low and too wide. In original.png the building is much TALLER than wide (without the ramp and soil about 1.3 times as high as wide). Make the castle narrower and the towers higher and slimmer.
+- The eight-sided shaft in the middle is much longer and slimmer: from the blue roof to the blue ring it is about 1.5 times as high as the corner towers stand above the roof, only a third as wide as the castle, with deep vertical grooves in light and dark. The dome with its ribs is a little wider than the shaft; the ribs are broad and curved outwards like a tulip and stand a little apart at the top.
+- The blue buttresses at the feet of the front towers are steeper and thicker.
+- Leave enough room above: flag and pole are complete in the picture.
+Everything else stays exactly as it is.

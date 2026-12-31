@@ -1,0 +1,10 @@
+MOBD 0x43, original pixels from the common sprite origin, y down.
+Bare structure x [-19,18), y [-41,26), aspect 37:67 (55:100 in the brief).
+Post centres and feet (left, front, right, rear): (-17,17), (3.5,24), (16,11), (-5,4).
+Caps y -27,-21,-33,-40. Exposed height 44, beam faces 4-5 wide.
+Deck diamond from rear y -31 to front -12, 2 px concrete lip.
+Three courses of bags to y -37 at rear and -18 at front.
+Braces y -2 to 6 along front; sheet enclosure x -9 to 8, y -18 to 2.
+Ladder x 10..14 from right edge of slab down to y 13.
+Overlay ends at y -19 exclusive. Post x -0.5, foot y -22, receiver y -34.
+Muzzles from type 0 of each head. No dedicated damage or flash image.

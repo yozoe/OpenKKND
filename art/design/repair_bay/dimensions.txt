@@ -1,0 +1,9 @@
+Screen pixels relative to origin, x right, y down. MOBD 56.
+Intake roof (-14,-42) (-1,-56) (36,-44) (22,-30), fascia 7 high.
+Cab x -14..36, bottom y 10. Glazing from (-14,-17) to (22,-6), height 10.
+Left armour x -50..-14, y -21..24, longitudinal split at x -43 at front.
+Crossmember (-20,-11) to (48,4), right wall down-left to (22,44).
+Deck (-18,1)..(35,18) to (-47,33)..(6,50). Rails centres (-4,6) to (-33,37)
+and (18,13) to (-11,44), 6 wide. Three pipe bends x 25..46 y -13..10.
+Tank bank x 21..59 y 11..44; 19 x 11 each, stepped by (7,-7).
+Tool pivot (-40,-8), stowed top -46, extended top -35. Tips to (+8,+7).

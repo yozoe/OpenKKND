@@ -16,13 +16,15 @@ SIDES = [("幸存者", [
     ("步兵", "rifleman swat flamer sapper rpg_launcher sniper saboteur technician general"),
     ("车辆", "pickup dirtbike atv atv_flamethrower autocannon_tank anaconda_tank barrage_craft oil_tanker mobile_derrick "
              "mobile_outpost"),
-    ("飞行", "bomber"), ("建筑", "drillrig")]),
+    ("飞行", "bomber"),
+    ("建筑", "drillrig outpost machine_shop power_station research_lab repair_bay detention_center guard_tower cannon_tower "
+             "missile_battery")]),
     ("进化者", [
     ("步兵", "berserker shotgunner pyromaniac rioter bazooka crazy_harry vandal mekanik chieftan"),
     ("车辆", "bike_sidecar monster_truck mute_oil_tanker mute_mobile_derrick clanhall_wagon"),
     ("巨兽", "dire_wolf giant_scorpion war_mastodon giant_beetle missile_crab"),
     ("飞行", "wasp"), ("建筑", "mute_drillrig")])]
-TITLE_W, TITLE_H, COLUMNS = 80, 16, 3       # a title on the first page, original pixels
+TITLE_W, TITLE_H, COLUMNS = 80, 14, 3       # a title on the first page, original pixels
 NAMES = {"pickup": "四驱皮卡", "rifleman": "步枪兵", "swat": "特警", "flamer": "喷火兵", "sapper": "爆破兵",
          "rpg_launcher": "火箭筒兵", "sniper": "狙击手", "saboteur": "破坏者", "technician": "技师", "general": "将军",
          "dirtbike": "越野摩托", "atv": "全地形车", "atv_flamethrower": "喷火全地形车", "autocannon_tank": "机炮坦克",
@@ -32,7 +34,9 @@ NAMES = {"pickup": "四驱皮卡", "rifleman": "步枪兵", "swat": "特警", "f
          "crazy_harry": "疯狂哈里", "vandal": "捣乱者", "mekanik": "机械师", "chieftan": "军阀", "dire_wolf": "恐狼",
          "bike_sidecar": "边三轮摩托", "monster_truck": "怪兽卡车", "giant_scorpion": "巨蝎", "war_mastodon": "战争乳齿象",
          "giant_beetle": "巨型甲虫", "missile_crab": "导弹蟹", "mute_oil_tanker": "油罐车",
-         "mute_mobile_derrick": "移动钻井车", "mute_drillrig": "钻井台", "clanhall_wagon": "氏族大厅马车", "wasp": "雷霆黄蜂"}
+         "mute_mobile_derrick": "移动钻井车", "mute_drillrig": "钻井台", "clanhall_wagon": "氏族大厅马车", "wasp": "雷霆黄蜂",
+         "outpost": "前哨站", "machine_shop": "机械车间", "power_station": "发电站", "research_lab": "研究所", "repair_bay": "修理站",
+         "detention_center": "拘留中心", "guard_tower": "警戒塔", "cannon_tower": "加农炮塔", "missile_battery": "导弹塔"}
 
 
 def trimmed(a):
@@ -86,8 +90,12 @@ def page(unit, faction):
     a = np.empty((H * S, W * S, 3), np.float32)
     a[:] = 26, 22, 19
     folder = m.K.R + f"art/design/{unit}/"
-    pictures = [m.read_image(folder + n)[..., :3] for n in ("gameview.png", "turnaround.png") if os.path.exists(folder + n)]
-    pictures[1:] = map(trimmed, pictures[1:])
+    wasteland = m.K.R + f"art/design/style-goal/wasteland/{unit}.png"
+    if os.path.exists(wasteland):       # the later look of the Survivors, all views on one sheet
+        pictures = [m.read_image(wasteland)[..., :3]]
+    else:
+        pictures = [m.read_image(folder + n)[..., :3] for n in ("gameview.png", "turnaround.png") if os.path.exists(folder + n)]
+        pictures[1:] = map(trimmed, pictures[1:])
     gap, top, room = 10 * S, 6 * S, (H - CAPTION - 10) * S
     width = W * S - gap * (len(pictures) + 1)
     # all as high as possible, side by side

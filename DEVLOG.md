@@ -59,6 +59,22 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2026-12-30
 
+### Wasteland look for the bomber and eight Survivors buildings
+
+- New models after drawings approved by the user: bomber, outpost, machine shop, power station, guard tower, missile battery, research lab, repair bay, detention center. Rules: `art/queue/WASTELAND_BUILDINGS.md`, own notes
+  in `REVISE_<unit>.md`. Original, drawing and model side by side: `art/design/style-goal/wasteland/models-1.png` to `models-3.png`.
+- New test scenes, only when named: `survivorbuildings1` to `survivorbuildings3` (made, finished, damaged, destroyed, in two colours) and `bomber`. Only the player can finish a building placed with `_test_spawn()`,
+  so `_test_colour()` shows the lower row in an enemy colour; the fans of the machine shop are a sprite of their own and keep the player's. `_test_hurt()` damages without destroying.
+- Towers and the detention center do not change their picture when damaged: only buildings that run `entity_mode_403650_building()` do. The original behaves the same, so this stays. Their packs contain the damaged picture.
+- Browser build: construction, finished, damaged, destroyed, soldier leaving the outpost, tanker at the power station, guard tower firing, missile battery firing, bomber in flight; 62 to 63 fps, also in `battle` with 160 units.
+  All default tests pass.
+- Found in the review: the first picture of the unfolding outpost was the parked vehicle; it now has its tracks half way out like the original. Sprite count, hashes and places of all nine packs agree with the packs before.
+- Test `repair`: a damaged tank drives into the repair bay, the arm moves and the tank gains hit points.
+- Gallery: shows the wasteland drawings where a unit has one, and nine more Survivors buildings; 51 pictures, titles 14 instead of 16 pixels high. The Evolved buildings are not in it yet. `gallery.hdg` has 75 MB; GitHub refuses
+  files above 100 MB, so 15 more pictures at most without compressing it. Test `gallery`. Windows check, pending: open 画廊, click titles in the first and the last row, turn pages, go back.
+- Windows checks, pending: Kaos Mode, build each of the eight and let them be damaged and destroyed, own and enemy colour; send a tanker to the power station, repair a vehicle in the repair bay, order an air strike.
+  Expected: no jump between the stages, flag, radar, fans, light rings and repair arm move, shadow under the bomber. Repeat without `HD/`: original pictures.
+
 ### Cartridges
 
 - Machine guns throw out empty cartridges: autocannon tank, ATV, pickup, guard tower, monster truck, sidecar bike, machine gun nest, rotary cannon. The table `breeches` in `src/HdEffects.cpp` says where

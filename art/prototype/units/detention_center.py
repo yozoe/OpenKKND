@@ -1,5 +1,6 @@
-"""Evolved stationary oil rig. Run reference with Python, preview/render/pack with queued Blender."""
+"""Survivor detention center. Run reference with Python, preview/render/pack with queued Blender."""
 import os, sys, struct
+sys.dont_write_bytecode=True
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kknd_assets as K
@@ -36,6 +37,67 @@ if STEP=='reference':
     K.png(DESIGN+'original.png',1584,660,pic.repeat(6,0).repeat(6,1).tobytes())
     sys.exit()
 
+def comparison(step):
+    import subprocess
+    prefix=K.R+'art/prototype/out/'+NAME+'_'
+    def read(file):
+        assert os.path.isfile(file),file
+        bmp=prefix+'ref.bmp'
+        subprocess.run(['sips','-s','format','bmp',file,'--out',bmp],check=True,stdout=subprocess.DEVNULL)
+        d=open(bmp,'rb').read()
+        w,h=struct.unpack_from('<ii',d,18)
+        stride=(3*w+3)//4*4
+        a=np.frombuffer(d,np.uint8,abs(h)*stride,struct.unpack_from('<I',d,10)[0]).reshape(abs(h),stride)[:,:3*w].reshape(abs(h),w,3)[...,::-1]
+        return a[::-1] if h>0 else a
+    def save(name,a):
+        file=prefix+'board_'+name+'.png'
+        K.png(file,a.shape[1],len(a),a.astype(np.uint8).tobytes())
+        subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','96',file,'--out',DESIGN+name+'.jpg'],check=True,stdout=subprocess.DEVNULL)
+    def half(a):
+        return a.reshape(len(a)//2,2,a.shape[1]//2,2,3).mean((1,3))
+    ref=half(read(DESIGN+'gameview.png')[154:922,70:934])
+    if step=='compare':
+        result=read(prefix+'check.png')
+        save('states',result[:,:1056])
+        pair=result[:,528:1056]
+        top=np.hstack([half(read(DESIGN+'gameview.png')[96:1024,0:1000]),*np.vsplit(pair,2)])
+        bottom=read(prefix+'grounds.png')
+        board=np.full((464+len(bottom),bottom.shape[1],3),[207,169,114])
+        left=(bottom.shape[1]-top.shape[1])//2
+        board[:464,left:left+top.shape[1]]=top
+        board[464:]=bottom
+        save('wasteland',board)
+    else:
+        model=read(prefix+step+'_view.png')
+        pair=np.hstack([row[32:416,104:536] for row in np.hsplit(model,2)])
+        a=frame(312,0)[2]
+        y,x=np.mgrid[:384,:432]/4
+        orig=PAL[a[np.clip(((y-36)/.884+32).astype(int),0,101),np.clip(((x-56)/.884+66).astype(int),0,127)]].copy()
+        orig[(orig.max(2)==0)|(y<7.7)]=(207,169,114)
+        board=np.full((864,1728,3),[207,169,114])
+        board[:384]=np.hstack([ref,orig,pair])
+        for n,i,cx in [('cannon_tower',3,170),('drillrig',3,575),('mobile_outpost',0,1000)]:
+            b=open(K.R+'bin/HD/'+n+'.hds','rb').read()
+            w,h,o=struct.unpack_from('<2iI',b,44+i*36)
+            px=np.frombuffer(b,np.uint8,w*h*4,o).reshape(h,w,4)
+            dst=board[624-h//2:624-h//2+h,cx-w//2:cx-w//2+w]
+            dst[:]=px[...,2::-1]+dst*(1-px[...,3:]/255)
+        board[432:816,1220:1652]=pair[:,:432]
+        save(step,board)
+if STEP=='grounds':
+    # Reuse ground_check with one building per row and enough space for the soil.
+    tool=K.R+'art/prototype/ground_check.py'
+    code=open(tool).read().replace('150 * len(rows)','240 * len(rows)').replace('r * 150 + 80','r * 240 + 123')
+    old=K.R+'art/prototype/out/queue/'+NAME+'-v1.hds'
+    new=K.R+'bin/HD/'+NAME+'.hds'
+    sys.argv=[tool,K.R+'art/prototype/out/'+NAME+'_grounds.png',old+':0',new+':0',old+':1',new+':1']
+    exec(compile(code,tool,'exec'),{'__file__':tool,'__name__':'__main__'})
+    comparison('compare')
+    sys.exit()
+if STEP in ('compare','review'):
+    comparison('preview' if STEP=='review' else STEP)
+    sys.exit()
+
 from common import *
 from hdpack import Pack,load
 from math import sin,cos,pi
@@ -51,26 +113,38 @@ def build(col):
     pieces={}
     # Fit the slightly oblique original projection to the four pier centres.
     def project(x,y,z):
-        return ground(col*CW+16+18.2+.925*x+.586*y,12+48.4+.32*x-.539*y)+V((0,0,z*PX))
+        return ground(col*CW+AX+.897*(18.45+.925*x+.576*y-66),
+                      AY+.89*(48.4+.32*x-.539*y-32))+V((0,0,z*PX*.884))
     def mat(n,c,metal=.15):
-        return material(n,c,.64,metal,.46,12,.22)
-    stone=mat('aggregate',(.136,.128,.124))
-    rim=mat('cap',(.234,.22,.211),.3)
-    plate=mat('armor',(.181,.169,.165),.42)
+        m=material(n,c,.68,metal,.24 if n in ("aggregate","cap","armor","brushed") else .45,5.4,.16)
+        if not col:
+            nt=m.node_tree
+            noise=next(a for a in nt.nodes if a.type=='TEX_NOISE')
+            tex=nt.nodes.new('ShaderNodeTexCoord')
+            nt.links.new(tex.outputs['Object'],noise.inputs['Vector'])
+            ramp=next(a for a in nt.nodes if a.type=='VALTORGB').color_ramp
+            ramp.elements[0].position=.35
+            ramp.elements[1].position=.65
+        return m
+    stone=mat('aggregate',(.214,.202,.188))
+    rim=mat('cap',(.29,.267,.238),.3)
+    plate=mat('armor',(.171,.162,.155),.42)
     steel=mat('brushed',(.14,.132,.126),.52)
     iron=mat('iron',(.068,.062,.06),.5)
-    black=mat('recess',(.013,.011,.012))
+    black=mat('recess',(.005,.004,.004))
     dust=mat('silt',(.171,.119,.078))
     rust=mat('rust',(.17,.061,.022))
-    blue=mat('cobalt',(.013,.117,.54),.28)
-    trim=mat('blue rails',(.022,.195,.68),.3)
-    neon=mat('coil',(.015,.32,.81))
-    bs=neon.node_tree.nodes['Principled BSDF']
-    bs.inputs['Emission Color'].default_value=(.01,.28,.85,1)
-    bs.inputs['Emission Strength'].default_value=.8
+    blue=mat('cobalt',(.022,.067,.258),.28)
+    trim=mat('blue rails',(.014,.124,.351),.3)
+    faded=mat('patched blue',(.048,.11,.31),.32)
+    light=mat('worn steel',(.25,.229,.202),.36)
+    sack=mat('canvas',(.235,.15,.079))
+    bs=trim.node_tree.nodes['Principled BSDF']
+    bs.inputs['Emission Color'].default_value=(.018,.18,.56,1)
+    bs.inputs['Emission Strength'].default_value=.29
     group=Matrix.Identity(4)
     def mesh(v,f,m,b=.13):
-        verts,faces = pieces.setdefault((m,b),([],[]))
+        verts,faces = pieces.setdefault((stone if STEP=='block' else m,b),([],[]))
         start = len(verts)
         verts.extend(project(*(group @ V(p))) for p in v)
         faces.extend(tuple(start+i for i in face) for face in f)
@@ -105,6 +179,16 @@ def build(col):
         a=np.arange(12)*pi/6
         s=rng.uniform(.57,1.2,12)
         prism(list(zip(x+s*w*np.cos(a),y+s*d*np.sin(a))),z,.066,m,0)
+    def flake(x,y,z,w,h,m,side=False):
+        # Chipped paint, including long drips down exposed concrete.
+        loop=[]
+        for i in range(11):
+            a=i*2*pi/11
+            k=rng.uniform(.46,1.15)
+            u,v=w*cos(a)*k,h*sin(a)*k
+            loop.append((x,y+u,z+v) if side else (x+u,y,z+v))
+        mesh(loop,[tuple(range(len(loop)))],m,0)
+
     def grate(x,y,z,w,h):
         box(x,y,z,w,h,.43,steel)
         box(x,y,z+.4,w-1,h-1,.19,black)
@@ -117,8 +201,8 @@ def build(col):
             tube(a,b,r,black,7,0)
             r*=.91
     def impact(x,y,z,r):
-        scar(x,y,z,r*1.52,r*1.36,iron)
-        scar(x,y,z+.07,r*1.17,r*1.03,black)
+        scar(x,y,z,r*1.54,r*1.42,iron)
+        scar(x,y,z+.07,r*1.32,r*1.18,black)
         for i in range(13):
             a=i*pi*2/13
             u,v=x+cos(a)*r*.91,y+sin(a)*r*.91
@@ -131,24 +215,46 @@ def build(col):
         for y in (0,50):
             loft([rect(x,y,z,w,w,1.1) for z,w in [(0,14),(2,14),(7,10.6)]],stone,.22)
             box(x,y,6.6,10,10,16.7,stone,.45)
-            box(x,y,22.8,10.3,10.3,.85,iron)
-            loft([rect(x,y,z,w,w,1) for z,w in [(23.5,11),(25.8,11),(26.8,9.6)]],rim)
+            smashed=broken and x==0 and y
+            if smashed:
+                prism([(-5,45),(5,45),(5,50),(2,49),(1,47),(-2,49),(-4,53),(-5,53)],23,3.4,rim)
+                scar(x,y+1,23.32,4,3,black)
+                for i in (-3,0,2):
+                    tube((i,49,23),(i-1,52,26.7),.26,rust)
+            else:
+                box(x,y,22.8,10.3,10.3,.85,iron)
+                loft([rect(x,y,z,w,w,1) for z,w in [(23.5,11),(25.8,11),(26.8,9.6)]],rim)
             for s in (-1,1):
                 for q in (-1,1):
-                    bolt(x+s*3.55,y+q*3.55,26.8)
-                box(x+s*3.75,y-5,7,.42,.24,16,steel,.06)
-                box(x+s*3.38,y-5.06,19,.32,.15,4,rust,.02)
-                for k in range(4):
-                    scar(x+rng.uniform(-4,4),y+s*4.4,26.8,.88,.35,steel)
-            box(x,y-5.15,8,5,.55,4,steel)
-            for j in range(3):
-                box(x,y-5.47,8.6+j,4,.22,.42,black,.04)
-            if broken and x==0 and y:
-                impact(x,y,26.8,3.25)
+                    if not smashed:
+                        scar(x+s*3.55,y+q*3.55,26.82,1,.82,rust)
+                        bolt(x+s*3.55,y+q*3.55,26.87,.62)
+                for j in range(4):
+                    u=x+s*rng.uniform(2,4.5)
+                    tube((u,y-5,23),(u+.2,y-5,rng.uniform(10,21)),(.42,.06),rust if j==0 else dust,6,0)
+                    if not smashed:
+                        scar(x+rng.uniform(-4,4),y+s*4.4,26.8,1.4,.45,stone)
+            for k in range(8):
+                flake(x+rng.uniform(-4,4),y-5.03,8.5,.93,rng.uniform(.7,2.5),dust if k%2 else steel)
+                flake(x+5.03,y+rng.uniform(-4,4),9,.87,rng.uniform(.85,3.3),dust if k%3 else plate,True)
+            for level in (13,19):
+                tube((x+5,y-4.6,level),(x+5,y+4.6,level),.12,steel,6,0)
+            for k in range(3):
+                flake(x+3,y-5.05,22-k*2,.8-k*.18,2,rust)
+
+            if not x and not y:
+                crack([(x+1,-5.12,23),(x+2,-5.12,19),(x,-5.12,18),(x+.6,-5.12,13),(x-2,-5.12,10)],.26)
+                for j in range(3):
+                    tube((-1,-5.2,15+j*1.4),(2,-5.2,15+j*1.4),.19,rust)
             if broken and x and not y:
-                for j in range(10):
-                    box(x+rng.uniform(-.6,.6),-5.18,12+j*.84,rng.uniform(3,6),.52,1.1,black,.12)
+                for j,w in enumerate((2,5,4,7,6,6,7,5,4,4,2)):
+                    box(x+.65*sin(j*2),-5.18,10+j*.97,w,.52,1.12,black,.08)
+                    for sign in (-1,1):
+                        tube((x+.65*sin(j*2)+w*.5*sign,-5.2,10+j*.97),
+                             (x+w*.58*sign,-5.87,11+j*.97),.64,iron if j%2 else stone,5)
                 crack([(x,-5.4,16),(x+3,-5.4,19),(x+2,-5.4,22),(x+4,-5.4,23)])
+                for i in (-1,1):
+                    tube((x+i,-5.6,10),(x+i*1.6,-5.9,18),.22,rust)
     # Three wall runs, modelled in wall-local coordinates.
     for side in range(3):
         group=Matrix.Translation((0 if side!=1 else 68,50 if side==2 else 0,0)) @ Matrix.Rotation(pi/2 if side<2 else 0,4,'Z')
@@ -157,52 +263,78 @@ def build(col):
         box(length/2,0,0,length-9,8,22,steel)
         for j in range(n):
             u=5+pitch*(j+.5)
-            box(u,0,1,pitch-.1,8.5,17.5,iron,.24)
-            box(u,0,18.6,pitch-.08,9,3.5,plate,.23)
-            if side<2:
-                v=4.32 if side else -4.32
-                box(u,v,7,8,.48,7,iron)
-                box(u,v*1.065,7.5,7,.26,6,black)
-                for i in range(-2,3):
-                    box(u+i*1.34,v*1.12,7.4,.44,.48,6.3,steel,.06)
-                box(u,v*1.12,10.3,7.6,.48,.46,plate,.05)
-            for s in (-1,1):
-                box(u+s*(pitch/2-.94),0,22,1.62,3,2.1,iron)
-                bolt(u+s*(pitch/2-.94),0,24.1)
+            for k in range(3):
+                box(u,0,k*6.2,pitch-.14,8.65,6.08,stone if (k+j)%3 else plate,.15)
+            box(u,0,18.6,pitch-.18,9,3.5,rim,.23)
+            for r in (-1,1):
+                scar(u-3,r*4,22.1,1.55,.51,dust)
+                tube((u-3,r*4.54,22),(u-2.8,r*4.54,18.7),(.4,.12),dust,6)
             if broken and ((side==2 and j==2) or (side==0 and j==2)):
                 for s in (-1,1):
-                    tube((u+s*4,0,23),(u+s*2,-4,31+s),.65,trim)
+                    tube((u+s*4,0,22),(u+s*3,-1,26),.67,trim)
+                    tube((u+s*3,-1,26),(u+s*1.9,-3,27+s),(.67,.36),trim)
                 continue
-            tube((u-4,0,23),(u+4,0,23),.75,blue)
-            arc=[(u+pitch*.35*cos(a),0,23+3*sin(a)) for a in np.linspace(0,pi,9)]
-            for a,b in zip(arc,arc[1:]):
-                tube(a,b,.73,trim,10,0)
-            tube((u-3,0,24.2),(u+3,0,24.2),.68,neon)
+            for k in (-1,0,1):
+                t=u+k*2.35
+                for v in (-2.7,2.7):
+                    box(t,v,22.1,1.95,1.9,.84,iron)
+                arc=[(t+.35*cos(a),2.7*cos(a),22.75+4.6*sin(a)) for a in np.linspace(0,pi,13)]
+                for a,b in zip(arc,arc[1:]):
+                    tube(a,b,.66,trim,10,0)
+                    if a[2]>25:
+                        tube((a[0]-.19,a[1]-.35,a[2]+.45),(b[0]-.19,b[1]-.35,b[2]+.45),.17,faded,6,0)
+                for sign in (-1,1):
+                    tube((t,0,27.6),(t+sign*1.05,.15,29.1),(.35,.12),iron,6,0)
         if broken and side==2:
             crack([(49,4,22.2),(47,-1,22.2),(48,-4.6,22.2),(48,-4.6,18),(46,-4.6,15),(47,-4.6,12)],.63)
     group=Matrix.Identity(4)
     rng=np.random.default_rng(181)
+    # Dark foundation between the cell block and perimeter.
+    box(34,23,.02,60,43,.23,black)
     # Central block and stepped armour skirt.
     loft([rect(34,19,0,40,40,4),rect(34,19,24,40,40,4)],stone,.36)
     loft([rect(34,19,z,w,d,c) for z,w,d,c in [(23,41,41,5),(27,41,41,5),(32,34,34,3)]],rim,.22)
     for i in range(3):
         x=23+i*11
-        box(x,11,32,10.94,16,.34,plate,.11)
+        box(x,11,32,10.65,15.7,.45,(plate,steel,plate)[i],.11)
+        if i==2:
+            for j in range(8):
+                box(40+j*1.28,10,32.45,.89,13+.5*sin(j),.52,light,.22)
         for s in (-1,1):
             for y in (4.4,17.7):
-                bolt(x+4.35*s,y,32.34,.33)
+                bolt(x+4.35*s,y,32.47,.33)
             for j in range(6):
-                scar(x+rng.uniform(-5,5),11+s*7.6,32.34,rng.uniform(.35,1.4),.36,steel if j else rust)
+                scar(x+rng.uniform(-5,5),11+s*7.6,32.47,rng.uniform(.35,1.4),.36,steel if j else rust)
         if i:
             crack([(x-5.5,3,32.2),(x-5.5,-1.5,27),(x-5.5,-1.5,23.3)],.12)
+    for x in (21,28.5,39.5,47):
+        tube((x,2,32.12),(x,-1.57,27),.16,iron,6,0)
+        tube((x,-1.57,27),(x,-1.57,23.1),.16,iron,6,0)
+        tube((x+1,-.29,29),(x+1,-.6,29.34),.45,steel,6)
+        flake(x,-1.57,25,.6,2,rust)
+    for y in (6,16,27,33):
+        tube((51,y,32),(54.57,y,27),.19,iron,6,0)
+        tube((54.57,y,27),(54.57,y,23),.19,iron,6,0)
     box(34,26.8,32,32.7,15.3,.31,plate)
     box(23,27,32.3,9,14,2.3,stone,.55)
-    for x in (20,26):
-        for y in (21.6,32.4):
-            bolt(x,y,34.6)
-    grate(34,22.5,32.32,10,5)
-    grate(44,29,32.32,8,6)
-    grate(45,19,32.33,5,4)
+    box(23,27,34.6,8.2,13.2,.16,plate)
+    for x in (20.5,25.5):
+        for y in (22,32):
+            scar(x,y,34.76,1.1,.93,rust)
+            bolt(x,y,34.85,.66)
+    for j in range(2):
+        for i in range(2):
+            box(34+i*11,22.9+7.6*j,32.31,10.76,7.42,.17,plate if i!=j else steel,.07)
+    if not broken:
+        grate(34,22.5,32.5,10,5)
+    grate(44,29,32.5,8,6)
+    grate(45,19,32.5,5,4)
+    for x in (18.8,27,29.8,38.1,40.8,49.1):
+        for y in (4.5,17.4,20,33.1):
+            z=32.5 if x>28 or y<19 else 34.65
+            if y>19 and x<28: continue
+            scar(x,y,z,1.16,.86,rust)
+            bolt(x,y,z+.08,.51)
     for y in (11,27):
         box(54,y,9,.8,14,9,iron)
         box(54.35,y,10,.6,13,7,black)
@@ -221,50 +353,107 @@ def build(col):
         box(34+s*6.45,-13,1,.56,.5,17,trim,.09)
         for j in range(9):
             box(34+s*5.6+rng.uniform(-1,1),-13.05,rng.uniform(.1,4),1,.1,.65,dust if j%2 else iron,.03)
-    box(34,-7,16,14.3,12.4,5.1,blue,.62)
-    box(34,-7,21,10,11.7,.52,blue)
-    for i in range(12):
-        scar(rng.uniform(29.4,38.6),rng.uniform(-12.7,-12.1),21.52,.72,.3,steel if i%3 else rust)
+    box(34,-7,16,14.3,12.4,7.1,blue,.45)
+    for u in (28.35,39.65):
+        box(u,-13.25,3,.48,.34,18,faded,.05)
+
+    for i,m in enumerate((faded,blue,trim)):
+        box(29.45+i*4.55,-7,23,4.39,11.85,.52,m)
+    for i in range(3):
+        for j in range(2):
+            x=22+j*3.7+.48*sin(i)
+            y=-7+i
+            loft([rect(x,y,z+i*2.5,w,d,1) for z,w,d in [(0,3.7,5),(1,4.4,5.6),(2.6,3.7,4.8)]],sack,.43)
+    for i in range(3):
+        path=[(43+cos(a)*(1.8+.38*i),-5.65-.22*i,14+sin(a)*(3+.4*i)) for a in np.linspace(0,2*pi,18)]
+        for a,b in zip(path,path[1:]):
+            tube(a,b,.26,iron,7,0)
+    tube((47,-7,0),(47,-7,8),2.37,steel)
+    for z in (.5,3,6,8):
+        tube((47,-7,z),(47,-7,z+.36),2.5,rust)
+
+    for i in range(21):
+        u=rng.uniform(27.7,40.3)
+        v=rng.uniform(-12.5,-11.7) if i<13 else rng.uniform(-11.7,-3)
+        scar(u,v,23.54,1.23,.71,light if i%3 else rust)
+        if i<13:
+            flake(u,-13.24,21.98,.93,1.18,light if i%3 else rust)
+    for sign in (-1,1):
+        for j in range(12):
+            v=rng.uniform(.95,18)
+            flake(34+sign*rng.uniform(5.25,6.3),-13.31,v,.85,1.43,
+                  dust if v<4 else (steel if j%3 else rust))
+            flake(41.17,rng.uniform(-12.2,-2),v,.86,1.43,steel if j%2 else rust,True)
+        for v in (5,14,20):
+            tube((34+sign*5.6,-13.35,v),(34+sign*5.6,-13.56,v),.4,light,6)
+    tube((32,-13.39,16.2),(32,-13.39,21.95),.1,iron)
     for x in (28.3,39.7):
         for y in (-12,-2):
-            bolt(x,y,21.1)
-            scar(x,y,21.1,1.2,.66,iron)
+            bolt(x,y,23.1)
+            scar(x,y,23.1,1.2,.66,iron)
     box(34,-7,0,9,4,16,black)
-    for i in range(6):
-        box(34,-9.1,4+i*2,8.6,.55,.6,steel)
-    for x in (31,34,37):
-        box(x,-9.4,3,.58,.56,13,iron)
+    for i in range(2):
+        box(34,-9.1,6+i*7,8.6,.55,.6,steel)
+    for x in (30.8,32.4,34,35.6,37.2):
+        box(x,-9.4,3,.58,.56,13,light)
     for i in range(3):
         box(34,-12.6+i*1.4,0,8.8,1.45,1.2+i*1.25,steel)
     group=Matrix.Identity(4)
     if broken:
-        impact(33,26,33.25,4)
-        impact(21,10,32.35,3.1)
-        impact(42,13,32.35,1.55)
+        impact(34,26,32.55,6.3)
+        for j in range(7):
+            angle=j*pi*2/7
+            u,v=34+6*cos(angle),26+6*sin(angle)
+            a,b=2*cos(angle),2*sin(angle)
+            mesh([(u-b,v+a,32.7),(u+a-b,v+b+a,32.6),(u+a+b,v+b-a,32.6),
+                  (u+b,v-a,33.1),(u-a,v-b,34+j%3)],[(0,1,2,3,4)],plate if j%2 else steel)
+
+        for j in (-2,1):
+            tube((30,26+j,32.91),(38,26+j,33.3),.24,rust)
+            tube((34+j,22,33.3),(34+j,30,33.4),.21,steel)
+        impact(21,10,32.56,3.1)
+        impact(42,13,33.05,1.55)
         crack([(32,12,32.5),(30,8,32.5),(33,6,32.5),(32,3,32.5),(32,1.95,32),(31,-1.58,27),(32,-1.65,23)],.55)
     for (m,b),(v,f) in pieces.items():
-        obj=mesh_object(m.name,v,f,m,False)
+        offset=V((col*CW*PX,0,0))
+        obj=mesh_object(m.name,[point-offset for point in v],f,m,False)
+        obj.location=offset
         if b:
             mod=obj.modifiers.new('edge','BEVEL')
             mod.width,mod.segments,mod.harden_normals=b*PX,2,True
 
-if STEP in ('preview','render'):
+if STEP in ('block','preview','render','finish'):
     sc=reset()
     short_shadows()
     build(0)
     build(1)
     mesh_object('ground',[(-10,-30,0),(50,-30,0),(50,10,0),(-10,10,0)],[(0,1,2,3)]).is_shadow_catcher=True
-    preview=STEP=='preview'
-    camera(sc,2*CW,CH,2 if preview else 4)
-    render(sc,NAME+'_'+STEP+'.png',4 if preview else 22,transparent=True)
-    sys.exit()
+    preview=STEP in ('block','preview')
+    camera(sc,2*CW,CH,4)
+    render(sc,NAME+'_'+(STEP if preview else 'render')+'.png',4 if preview else 22,transparent=True)
+    if preview:
+        c=load(PATH+STEP+'.png',1.1,1.12,1.4)
+        bg=np.full(c.shape[:2]+(3,),(207,169,114))
+        img=np.clip(c[...,2::-1]+bg*(1-c[...,3:4]/255),0,255).astype(np.uint8)
+        if STEP=='block':
+            a=frame(312,0)[2]
+            y,x=np.mgrid[:CH*4,:CW*4]/4
+            src=a[np.clip(((y-AY)/.884+32).astype(int),0,101),np.clip(((x-AX)/.884+66).astype(int),0,127)]
+            mask=(y>=AY-32*.884)&(( (src>0)&(src<14))|((src>=159)&(src<=168)))
+            ref=np.where(mask[...,None],PAL[src],bg[:,:CW*4])
+            model=img[:,:CW*4]
+            img=np.hstack([ref,(ref+model)//2,model]).astype(np.uint8)
+        K.png(PATH+STEP+'_view.png',img.shape[1],len(img),img.tobytes())
+        if STEP=='block':
+            subprocess.run(['sips','-Z','1450','-s','format','jpeg',PATH+'block_view.png','--out',DESIGN+'outline.jpg'],check=True)
+    if STEP!='finish': sys.exit()
 
 def bounds(mask,scale):
     y,x=np.where(mask)
     return np.array([x.min(),y.min(),x.max()+1,y.max()+1])/scale
 
 def pack():
-    sheet=load(PATH+'render.png',vivid=1.18,contrast=1.16,blue=1.4)
+    sheet=load(PATH+'render.png',vivid=1.1,contrast=1.12,blue=1.4)
     p=Pack()
     y,x=np.mgrid[:CH*4,:CW*4]/4
     x-=16
@@ -292,6 +481,8 @@ def pack():
         old=bounds(((a>0)&(a<14))|((a>=159)&(a<=168)),1)
         new=bounds(c[...,3]>239,4)-[16,12,16,12]
         print(t,'bounds',old,new,'delta',new-old,'WARNING' if np.max(abs(new-old))>2 else '')
+        target=(old-[66,32,66,32])*.884+[66,32,66,32]
+        print('requested scale bounds',target,'delta',new-target,'size',new[2:]-new[:2])
         f=np.where(c[...,3]>220,1,np.clip((c[...,3].astype(float)-10)/32,0,1))
         c[...,:4]=np.rint(c[...,:4]*(fade*f)[...,None])
         alpha=earth*fade*(1-c[...,3]/255)
@@ -305,9 +496,15 @@ def check():
     data=open(K.R+'bin/HD/'+NAME+'.hds','rb').read()
     magic,version,scale,count,team=struct.unpack_from('<4s4I',data)
     assert (magic,version,scale,count)==(b'KHDS',1,4,2)
+    prior=open(OUT+'/queue/'+NAME+'-v1.hds','rb').read()
+    assert data[:20]==prior[:20] and len(data)<=1.3*len(prior)
     records={}
     for j in range(count):
         v,w,h,m,x,y,cw,ch,o=struct.unpack_from('<4I4iI',data,20+j*36)
+        header=20+j*36
+        assert data[header:header+16]==prior[header:header+16]
+        before=struct.unpack_from('<4i',prior,header+16)
+        print('tile crop old vs new',before,(x,y,cw,ch))
         px=np.frombuffer(data,np.uint8,cw*ch*5,o)
         records[v,w,h,m]=x,y,px[:cw*ch*4].reshape(ch,cw,4),px[cw*ch*4:].reshape(ch,cw,1)
     rows=[]
@@ -342,6 +539,6 @@ def check():
     K.png(PATH+'check.png',img.shape[1],len(img),img.tobytes())
     subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','97',PATH+'check.png','--out',DESIGN+'check.jpg'],check=True)
 
-if STEP=='pack':
+if STEP in ('pack','finish'):
     pack()
     check()
