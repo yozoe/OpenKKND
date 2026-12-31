@@ -1,3 +1,5 @@
+> Superseded on 2026-12-30 by `WASTELAND_EVOLVED.md`: the user wants believable people, not monsters. Kept for the record, no longer given to Codex.
+
 ### Reason for this revision
 
 The unit looks like a tanned, muscular human in torn clothes. The user wants the Evolved to look like Evolved, as in the

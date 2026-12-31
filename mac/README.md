@@ -40,10 +40,10 @@ Needs Node 22 and Google Chrome. It starts Chrome without a window and with an e
 - `resolution` and `resolution54` play with a large resolution in `config.txt`: the menus still have to fill the window.
 - `shots`, `wolves`: every kind of shot with the pointers, and dying dire wolves. Only when named.
 - `screens`, `screensfixed` (with a resolution in `config.txt`) and `briefing` save pictures of the picture before a new mission and of a briefing. Only when named.
-- `infantry`: six reworked Survivors standing, walking and firing. Only when named, look at the pictures.
+- `infantry`, `infantry2`: six reworked Survivors, the nine Evolved soldiers standing, walking and firing. Only when named, look at the pictures.
 - `vehicles`: the Survivors' vehicles standing, moving and firing. `casings`, `towercasings`: guns that throw out cartridges, vehicles and towers. Only when named, look at the pictures.
 - `survivorbuildings1` to `survivorbuildings3`: the Survivors' buildings being made, finished, damaged and destroyed, in two colours. `bomber`: bombers of two sides. `repair`: a tank in the repair bay. `gallery`: titles and drawings of the gallery. `icons`, `icons2`: all production menus of the Survivors, in blue and in another colour. Only when named, look at the pictures.
-- `deaths`, `deaths2` and `deathsoriginal` (without `HD/`): soldiers fall in two team colours and are taken away. Only when named, look at the pictures.
+- `deaths`, `deaths2`, `deaths3` (the Evolved) and `deathsoriginal` (without `HD/`): soldiers fall in two team colours and are taken away. Only when named, look at the pictures.
 - `crowd` runs only when named: it fills the screen with up to 200 units and shows how long each part of the game takes.
 - `buildings` runs only when named too: five buildings while they are made. Look at its pictures.
 - `tanker` and `mutetanker` run only when named too: a tanker at the drill rig and at the power station. Look at their pictures.

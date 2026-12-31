@@ -58,27 +58,15 @@ Other units are being made at the same time. Do not touch their files, do not us
 
 ### Evolved (also called Mutants)
 
-They are mutated humans and tamed giant animals of the wasteland, the opposite of the military Survivors: scarred
-greenish or tanned skin, bone, leather, fur, chitin, scrap metal and rope, crude home-made weapons and vehicles. Take
-the real colours of skin, fur and shells from the original sprites. The team colour of the engine is still blue in the
-files: blue where the original has the blue team colour (cloth, war paint, saddles, armour plates), natural colours
-elsewhere. Do not paint a natural body blue to make it dominate; follow the share of blue in the original.
+They are people whose families stayed on the surface after the nuclear war, burnt and changed by sun and radiation for 60 years, and the giant animals they
+tamed: the opposite of the military Survivors. Hide, bone, coarse cloth, rope, scrap metal, crude home-made weapons and vehicles. Take the real colours of fur and
+shells from the original sprites. The team colour of the engine is blue in the files: blue where the original has the blue team colour (cloth, war paint, saddles,
+armour plates), natural colours elsewhere. Do not paint a natural body blue to make it dominate; follow the share of blue in the original.
 
-People of this side must be recognised as mutants at first sight, in the drawing and at game size. Look at
-`art/design/characters/leader.jpg` and `priestess.jpg`, frames of the original videos: one half of the face melted and
-swollen, one eye sunken or closed, thin wild hair or a bald lumpy skull, black leather armour with fur, bone and metal
-ornaments. Take over the kind of deformity and dress, NOT the face of the actor: invent every face. A tanned muscular
-man in torn clothes is wrong. Every person needs, besides the equipment of the original:
-
-- a body that is not a normal human's: hunched back, one arm clearly larger and longer than the other, uneven
-  shoulders, a big misshapen head, bony growths or spikes on shoulders, back or forearms; vary this from unit to unit;
-- skin that is not a Survivor's: sickly grey-green to ochre, blotched, with swellings, scars and sores; no gore;
-- fur, hide, bone, chitin and scrap instead of sewn clothes; feet wrapped or bare with claws;
-- the share of blue of the original (war paint, rags, cloth), or the team cannot be told.
-
-At game size a person is about 100 HD pixels high: put the difference into the silhouette (hunch, large arm, spikes, fur
-collar) and into the colour of the skin, not only into the face. Height, ground contact, weapon and pose stay as in the original.
-Riders and crews of vehicles and beasts are mutants too, and vehicles carry hides, bones, horns and scrap.
+People of this side are NOT monsters (decision of the user, 2026-12-30): human anatomy, skin burnt red-brown, leathery and blotchy, thin hair. What marks them is that
+they are not symmetrical: one half of the face sagged and grown over as in `art/design/characters/leader.jpg` and `priestess.jpg` (take over the kind of deformity,
+invent every face), one shoulder higher, one arm stronger. No tumours, claws, humps, bones growing out of the body, goblin faces or green skin. Riders and crews of
+vehicles and beasts are such people too. Soldiers: `art/queue/WASTELAND_EVOLVED.md`.
 
 - Read `art/design/evolved/README.md`: what the official manual says about each unit (the bazooka man has extra eyes, the
   pyromaniac skin that does not burn). Show it where the original sprite does not contradict it.

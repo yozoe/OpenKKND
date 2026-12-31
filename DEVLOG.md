@@ -57,6 +57,21 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
+## 2026-12-31
+
+### Wasteland look and deaths for the Evolved infantry
+
+- New models after drawings approved by the user for all nine: berserker, shotgunner, pyromaniac, rioter, bazooka, Crazy Harry, vandal, mekanik, chieftan (King Zog uses the same). They are people deformed by radiation, uneven left and
+  right, not the green monsters of before. Rules: `art/queue/WASTELAND_EVOLVED.md`, own notes in `REVISE_<unit>.md`, drawings in `art/design/style-goal/wasteland/`.
+- The half sun of the drawings is not on the models: at game size it was read as a crescent or a rising sun.
+- Each has a death of its own, `bin/HD/<unit>_death.hds`; `hd_begin_death()` gives King Zog the one of the chieftan.
+- New test scenes, only when named: `infantry2` (standing, walking, firing) and `deaths3` (falling, in two colours).
+- Browser build: both scenes, `deaths`, `deathsoriginal`, `battle` with 160 units at 63 fps and all default tests pass. Sprite count and hashes agree with the packs before; the outlines differ by 30 HD pixels at most. Drawing, old model, new model and fall side by side:
+  `art/design/style-goal/wasteland/models-evolved.jpg`. The sidebar icons and the vehicles, beasts and
+  buildings of the Evolved still have the older look.
+- Windows checks, pending: Kaos Mode as the Evolved, build all nine soldiers, move and fire with them, let them die in own and enemy colour. Expected: weapon falls beside the body, the body lies still and is then taken away.
+  Repeat without `HD/`: original pictures and the original death.
+
 ## 2026-12-30
 
 ### Wasteland look for the bomber and eight Survivors buildings

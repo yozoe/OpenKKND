@@ -23,7 +23,7 @@ def originals():
     return l, pal
 
 
-if STEP == "reference":
+if __name__ == "__main__" and STEP == "reference":
     l, pal = originals()
     out = np.full((12*36,8*44,3), pal[0], np.uint8)
     for d in range(8):
@@ -46,6 +46,47 @@ DIRECTIONS = dict(idle=[0,2,4,6], aim=list(range(8)), run=list(range(8)))
 TIMES = dict(idle=[0], aim=[0,1,.55,.18], run=[i/6 for i in range(6)])
 
 
+def review(frames,entries):
+    prefix=K.R+"art/prototype/out/shotgunner_"
+    sand = (191,161,119)
+    def tile(rgba):
+        return np.clip(rgba[:,:,2::-1]+np.array(sand)*(1-rgba[:,:,3:]/255),0,255).astype(np.uint8)
+
+    # All distinct packed images, grouped by action and bearing.
+    for j in range(0,len(entries),12):
+        board=np.full((3*132,4*132,3),sand,np.uint8)
+        for i,(_,_,rgba,_) in enumerate(list(entries.values())[j:j+12]):
+            h,w=rgba.shape[:2]
+            x,y=i%4*132+(132-w)//2,i//4*132+(132-h)//2
+            board[y:y+h,x:x+w]=tile(rgba)
+        K.png(prefix+"detail%d.png"%(j//12),2112,1584,board.repeat(4,0).repeat(4,1).tobytes())
+
+    if not os.path.isfile(prefix+"pass2.hds"):
+        return
+    old=open(prefix+"pass2.hds","rb").read()
+    board=np.full((1168,2032,3),sand,np.uint8)
+    subprocess.run(["sips","-s","format","bmp",DESIGN+"gameview.png","--out",prefix+"goal.bmp"],check=True)
+    ref=np.fromfile(prefix+"goal.bmp",np.uint8,offset=54).reshape(1024,1536,3)[:,:,::-1]
+    board[:1024,:1008]=ref[:,:1008]
+    for i,d in enumerate((0,4,8,12)):
+        ox,oy,_,entry=frames["idle",d,0]
+        num=next(k for k,e in enumerate(entries.values()) if e is entry)
+        x,y,w,h,o=struct.unpack_from("<4iI",old,36+36*num)
+        prev=np.frombuffer(old,np.uint8,w*h*4,o).reshape(h,w,4)
+        for k,(dx,dy,rgba,_) in enumerate(((x,y,prev,0),entry)):
+            canvas=np.full((128,128,3),sand,np.uint8)
+            a,b=62-ox*4+dx,81-oy*4+dy
+            h,w=rgba.shape[:2]
+            canvas[b:b+h,a:a+w]=tile(rgba)
+            x0=110+508*i+k*148
+            board[1032:1160,x0:x0+128]=canvas
+        y,x=i//2*512,1008+i%2*512
+        board[y:y+512,x:x+512]=canvas.repeat(4,0).repeat(4,1)
+    K.png(prefix+"comparison.png",2032,1168,board.tobytes())
+    subprocess.run(["sips","-s","format","jpeg","-s","formatOptions","97",prefix+"comparison.png",
+                    "--out",DESIGN+"wasteland.jpg"],check=True)
+
+
 def compare():
     l,pal = originals()
     data = open(K.R+"bin/HD/shotgunner.hds","rb").read()
@@ -55,6 +96,8 @@ def compare():
     for i in range(n):
         v,w,h,m,x,y,cw,ch,o = struct.unpack_from("<4I4iI",data,20+36*i)
         lookup[v,w,h,m] = x,y,cw,ch,o
+    entries={}
+    frames={}
     used = set()
     def pair(kind,d,f):
         image,x,y = source(l,kind,d,f)
@@ -64,6 +107,8 @@ def compare():
         dx,dy,a,b,o = lookup[key]
         rgba = np.frombuffer(data,np.uint8,a*b*4,o).reshape(b,a,4)
         mask = np.frombuffer(data,np.uint8,a*b,o+4*a*b)
+        entries.setdefault(key,(dx,dy,rgba,mask))
+        frames[kind,d,f]=(x,y,key,entries[key])
         assert (mask>127).sum()>100
         left = np.full((176,192,3),pal[0],np.uint8)
         right = left.copy()
@@ -94,9 +139,10 @@ def compare():
     K.png(path,canvas.shape[1],canvas.shape[0],canvas.tobytes())
     subprocess.run(["sips","-s","format","jpeg","-s","formatOptions","96",path,"--out",DESIGN+"check.jpg"],check=True)
     print(n,"verified")
+    review(frames,entries)
 
 
-if STEP == "check":
+if __name__ == "__main__" and STEP == "check":
     compare()
     sys.exit()
 
@@ -109,25 +155,19 @@ import importlib.util
 spec = importlib.util.spec_from_file_location("shotgunner_rig", HERE+"/rifleman.py")
 rig = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rig)
-rig.FRONT,rig.SIDE,rig.BACK,rig.FOOT,rig.PPM = 268,786,1276,988,550.
 V = Vector
-rig.REST["neck"] = V((0,-.119,1.49))
-for i,s in enumerate((-1,1)):
-    for name,x,y,z in (("sh",112,190 if i else 235,.008),("el",166,344,.02),("wr",223,515,-.01),
-                       ("hip",50,495,0),("kn",78,685,-.018),("an",98,924,.012)):
-        rig.REST[name,i] = rig.J(268+s*x,y,z)
-rig.L_ARM,rig.L_FORE = .32,.30
-rig.GLOVE = rig.SKIN = (.272,.215,.093)
+rig.FOOT,rig.PPM = 856,456.
+for i in range(2):
+    rig.REST["sh",i].x *= 1.25
+    rig.REST["sh",i].z += .044+.038*i
+rig.REST["neck"] = V((0,-.033,1.594))
+rig.GLOVE,rig.SKIN = (.175,.121,.089),(.218,.158,.11)
 
 
 def reach(a,c,l1,l2,pole):
     if l1 == rig.L_ARM:
-        # Local elbow poles point outwards even at maximum torso twist.
-        length = .735 if pole.x>0 else .595
-        length = max(length,(c-a).length*1.002)
-        elbow,wrist = soldier.ik(a,c,length*.51,length*.49,pole)
-        assert (wrist-c).length < .001
-        return elbow,wrist
+        length=max(.60,(c-a).length*1.003)
+        return soldier.ik(a,c,length*.515,length*.485,pole)
     return soldier.ik(a,c,l1,l2,pole)
 
 
@@ -135,152 +175,248 @@ rig.ik = reach
 
 
 def texture():
-    im = bpy.data.images.load(DESIGN+"turnaround.png")
-    w,h = im.size
-    assert (w,h)==(1536,1024)
-    a = np.empty(w*h*4,np.float32)
-    im.pixels.foreach_get(a)
-    rgb = a.reshape(h,w,4)[::-1,:,:3].copy()
-    solid = np.ptp(rgb,axis=-1)>.066
-    # Extend the nearest interior colours under the sampled edges.
-    for _ in range(2):
-        solid &= np.roll(solid,1,1)&np.roll(solid,-1,1)
-    for _ in range(32):
-        for axis,sign in ((1,1),(1,-1),(0,1),(0,-1)):
-            new = ~solid & np.roll(solid,sign,axis)
-            rgb[new] = np.roll(rgb,sign,axis)[new]
-            solid |= new
-    blue = rgb[:,:,2]>rgb[:,:,0]*1.2
-    rgb[blue] *= (.55,1.14,1.60)
-    rgb[~blue] = np.minimum(rgb[~blue] * (.731,.882,.78), (.57,.56,.46))
-    rig._S.update(rgb=np.clip(rgb,0,1),mask=solid)
+    im=bpy.data.images.load(DESIGN+"turnaround.png")
+    w,h=im.size
+    a=np.empty((h,w,4),np.float32)
+    im.pixels.foreach_get(a.ravel())
+    rig._S.update(rgb=a[::-1,:,:3],mask=None)
+    for name in ("drawn","hands","gunmetal"):
+        mat=rig.cloth_material(name,.86,.17 if name=="gunmetal" else 0)
+        mat.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value=.126
 
 
-def profile(points,sign=1):
-    rows = np.arange(points[0][0],points[-1][0]+1,3)
-    r,x0,x1,y0,y1 = np.array(points).T
-    if sign<0: x0,x1=-x1,-x0
-    return rig.loft(rows,*[np.interp(rows,r,q)/550 for q in (x0,x1,y0-786,y1-786)],m=44,power=2.2)
+def hide(v):
+    x,y,z=v.T
+    # Pattern locked to rest coordinates, including the thin pale scars.
+    c=rig.sample(941+np.sin(21*x+16*y)*26,211+np.sin(11*z+8*y)*39)
+    light=np.clip(1+1.25*(c.mean(1)-.48),.82,1.16)
+    light+=.092*np.sin(63*x+38*z)*np.sin(47*y-52*z)
+    light+=.151*(np.cos(51*x+25*z+13*y+np.sin(38*y))>.97)
+    return light[:,None]*(.514,.448,.391)
+
+
+shirt=(.272,.389,.535)
+pants=(.209,.293,.409)
+patch=(.461,.429,.384)
+rubber=(.344,.319,.299)
 
 
 class Raider(rig.Body):
-    def bulb(self,bone,p,r,col):
-        v,f = soldier._unit()
-        self.add(np.array(v)*r+p,f,[(bone,1)],color=np.tile(col,(len(v),1)),relief=0)
+    def piece(self,bone,v,f,col):
+        v=np.asarray(v,float)
+        self.add(v,f,[(bone,1)],color=np.broadcast_to(col,v.shape).copy(),relief=0)
 
-    def point(self,bone,p,delta,r,col,bend=(0,0,0)):
-        axis = V(delta).normalized()
-        x = axis.orthogonal().normalized()
-        y = axis.cross(x)
-        rings = []
-        for t in (0,.24,.55,.83,1):
-            center = V(p)+V(delta)*t+V(bend)*(t*t)
-            rings.extend(center+r*(1-.97*t)*(math.cos(q)*x+math.sin(q)*y)
-                         for q in np.arange(10)*math.pi/5)
-        colors = np.repeat(np.outer([.57,.83,.98,1,.87],col),10,axis=0)
-        self.add(np.array(rings),rig.grid_faces(5,10),[(bone,1)],color=colors,relief=0)
+    def rod(self,bone,a,b,radius,col,power=2,n=12):
+        axis=(Vector(b)-Vector(a)).normalized()
+        u=axis.orthogonal().normalized()
+        v=axis.cross(u)
+        x,y=rig.superellipse(n,power)
+        self.piece(bone,[Vector(p)+radius*(u*i+v*j) for p in (a,b) for i,j in zip(x,y)],
+                   rig.grid_faces(2,n),col)
+
+    def block(self,bone,p,size,col):
+        x,y,z=p
+        a,b,c=size
+        rows=z+c*np.array([1,.82,-.82,-1])
+        k=np.array([.82,1,1,.82])
+        v,f=rig.loft(rig.FOOT-rows*rig.PPM,x-a*k,x+a*k,y-b*k,y+b*k,16,4)
+        self.piece(bone,v,f,col)
+
+    def slab(self,bone,surface,inside,colors):
+        # Sew both skins around the entire boundary, including the bent corners.
+        m,n,_=surface.shape
+        l=m*n
+        front=[(i,i+1,i+n+1,i+n) for i in range(l-n) if i%n!=n-1]
+        edge=[*range(n),*range(2*n-1,l,n),*range(l-2,l-n-1,-1),*range(l-2*n,0,-n)]
+        faces=front+[tuple(l+i for i in reversed(q)) for q in front]
+        faces.extend((b,a,a+l,b+l) for a,b in zip(edge,edge[1:]+edge[:1]))
+        c=np.broadcast_to(colors,surface.shape).reshape(-1,3)
+        self.piece(bone,np.vstack((surface,inside)).reshape(-1,3),faces,np.vstack((c,c*.61)))
+
+
+
+    def profile(self,bone,points,base=None,power=2.35):
+        row,*cols=np.array(points).T
+        rows=np.linspace(row[0],row[-1],max(9,int(np.ptp(row)/4)))
+        x,w,f,b=[np.interp(rows,row,q)/456 for q in cols]
+        v,faces=rig.loft(rows,x-w,x+w,f,b,144 if base==shirt else 40,power)
+        x,y,z=v.T
+        if base is None:
+            col=hide(v)*np.clip(.91+z[:,None]*.24,.966,1.02)
+        elif base in (shirt,pants):
+            tex=rig.sample(np.where(y<0,394+414*x,1522-414*x),790-419*z)
+            light=np.where(tex[:,2]>tex[:,0]*1.1,np.clip(1.032+1.48*(tex[:,2]-.35),.64,1.23),.94)
+            fold=np.sin(59*z+2*np.cos(34*x)+19*y)+.47*np.cos(90*x+25*z)
+            v[:,1]*=1+.052*fold
+            col=base*(light+.184*fold)[:,None]
+            if base==pants:
+                if bone[0]=="shin":
+                    end=np.clip(1-(z-z.min())/.12,0,1)
+                    z-=end**3*(.034+.038*np.sin(62*x+38*y)+.019*np.cos(108*y))
+                    col[end>.81]*=.55
+                elif bone[0]=="thigh":
+                    col[z>.79]*=.72
+                v[:,2]+=.012*np.sin(87*x+21*y)
+        else:
+            col=base
+        self.piece(bone,v,faces,col)
 
     def torso(self):
-        v,f = profile([(73,-12,46,784,835),(103,-53,90,714,891),(163,-85,114,695,939),
-                       (224,-94,114,682,951),(301,-88,105,682,933),(357,-96,94,684,899),
-                       (416,-84,87,691,853),(455,-92,95,686,847),(501,-90,94,690,843),
-                       (529,-65,72,698,830)])
-        c = rig.paint(v,rig.normals(v,f),0)
-        v[:,1] *= .78
-        v[:,0] *= .94
-        w = rig.smooth(.91,1.15,v[:,2])
-        self.add(v,f,[("pel",1-w),("chest",w)],color=c,relief=.018)
+        self.profile("pel",[(347,0,95,-67,65),(414,0,105,-77,75),(468,0,86,-53,62)],pants)
+        self.profile("chest",[(114,0,54,-48,45),(136,0,150,-78,75),(164,0,165,-89,85),
+                    (221,0,141,-90,80),(310,0,121,-101,79),(408,0,116,-85,74)],shirt)
+        v=self.v[-1]
+        v[:,2]+=.145*v[:,0]*np.clip((v[:,2]-1.31)*4,0,1)
+        self.profile("chest",[(78,0,48,-58,36),(155,0,66,-63,51)])
+        for k in range(3):
+            self.profile("chest",[(108+12*k,0,63,-78,49),(117+12*k,0,73,-86,58),
+                         (132+12*k,0,60,-76,49)],(.58,.543,.472))
+            x,y,z=self.v[-1].T
+            z+=.29*y+(-1)**k*.24*x+.015*np.sin(42*x+2*k+9*y)-.047*np.exp(-((x+.055)/.067)**2)*(y<0)
+            self.c[-1]*=(.97+.15*np.sin(z*99+14*x))[:,None]
+        # Ragged sleeveless edges over the deltoids.
+        for side in (-1,1):
+            t,u=np.mgrid[0:1:11j,-1:1:25j]
+            a=u*1.53
+            x=side*(.214+t*(.104+.014*np.sin(11*u)+.009*np.cos(24*u)))
+            y=.01+.159*np.sin(a)
+            z=1.488+.019*side+.126*np.cos(a)-.026*t
+            v=np.stack([x,y,z],-1)
+            col=shirt*(1.023+.14*np.cos(12*u+2*t)-.19*t**8)[...,None]
+            self.slab("chest",v,v-[0,0,.06],col)
+        # Five split panels, each following the nearest thigh at its tip.
+        # Cuts run diagonally through the weave, with a deep notch on one edge.
+        seams=np.array([0,.95,2.28,3.19,4.94,math.tau]) - 1.39
+        for j,length in enumerate((.31,.166,.341,.196,.363)):
+            t,u=np.mgrid[0:1:21j,0:1:29j]
+            tear=np.maximum(0,1-abs(u-(.23 if j%2 else .74))/.095)
+            if j==2:
+                tear+=1.25*np.maximum(0,1-abs(u-.28)/.18)
+            cut=length+.122*(-1)**j*(u-.5)-.135*tear+.018*np.sin(21*u+j)
+            a=seams[j]+(seams[j+1]-seams[j])*(u+(.46-u)*.165*t**3)+.105*t
+            z=1.116-t*cut
+            x=(.246+.103*t)*np.cos(a)
+            y=(.207+.078*t+.008*np.sin(9*u+j))*np.sin(a)
+            v=np.stack((x,y,z),-1)
+            col=(1.05+.105*np.sin(9*u+j+2*t)+.058*np.cos(23*u-6*t)-.19*t**6)[...,None]*shirt
+            col[t>.88]=(.372,.317,.268)
+            if j in (1,4):
+                col[(abs(u-.55)<.22)&(abs(t-.58)<.26)]=patch
+            self.slab("chest",v,v*[.88,.86,1],col)
+            _,idx,_=self.w.pop()
+            wt=np.tile((.72*t**2).ravel(),2)
+            self.w.extend([("chest",idx,1-wt),(("thigh",int(x.mean()>0)),idx,wt)])
 
     def head(self):
-        v,f = profile([(75,-12,8,640,670),(87,-44,34,615,708),(120,-63,56,594,728),
-                       (151,-64,54,582,728),(181,-54,40,591,704),(207,-39,30,577,683),
-                       (224,-13,14,582,627)])
-        c = rig.sample(268+550*v[:,0],988-550*v[:,2])
-        v[:,1] += .062
-        v[:,0] += .025
-        self.add(v,f,[("head",1)],color=c,relief=.018)
-        self.bulb("chest",(0,-.117,1.47),(.113,.135,.126),(.47,.39,.21))
-        self.bulb("head",(.073,-.29,1.53),(.06,.046,.068),(.568,.434,.29))
-        self.bulb("head",(-.032,-.295,1.534),(.034,.016,.014),(.13,.09,.06))
-        for x,y,z,r in [(-.061,-.22,1.627,.032),(.051,-.16,1.61,.037),(.086,-.24,1.56,.026)]:
-            self.bulb("head",(x+.025,y,z),(r,r,r),(.53,.454,.21))
+        first=len(self.v)
+        self.profile("head",[(14,0,9,-27,0),(20,0,28,-50,21),(39,0,42,-63,31),
+                    (69,0,47,-69,35),(95,2,45,-72,29),(122,3,37,-70,12),
+                    (139,4,22,-66,-17),(143,3,13,-58,-30)],None,2.1)
+        x,y,z=self.v[-1].T
+        # A sunlit crown and a short healed scar at the right temple.
+        shade=1+.035*np.sin(23*x+19*z)-.055*np.exp(-((z-1.68)/.025)**2)*(y<-.09)
+        shade+=.089*(abs(z-1.766-.47*x)<.009)*(x<-.024)*(y<-.048)
+        shade+=.13*np.clip((-y-.065)/.08,0,1)
+        self.c[-1]=shade[:,None]*(.539,.471,.421)
+        z-=(x>0)*x*.18*np.exp(-((z-1.68)/.063)**2)
+        for s in (-1,1):
+            self.rod("head",(s*.09,-.035,1.708),(s*.095,-.034,1.656),.018,(.4,.268,.212))
+            self.rod("head",(s*.008,-.15,1.705),(s*.071,-.134,1.693-s*.011),.021,(.316,.23,.18))
+            self.rod("head",(s*.017,-.152,1.681),(s*.061,-.139,1.676-s*.012),.008,(.065,.042,.028))
+        self.rod("head",(.026,-.14,1.66),(.065,-.125,1.626),.026,(.395,.247,.194))
+        self.rod("head",(0,-.146,1.69),(0,-.172,1.645),.021,(.466,.315,.257))
+        self.rod("head",(-.033,-.149,1.612),(.033,-.149,1.603),.008,(.208,.117,.093))
+
+        for part in self.v[first:]:
+            part[:]*=(.922,.948,.93)
+            part[:,2]+=.117
 
     def leg(self,i):
-        v,f = profile([(452,4,83,702,841),(510,3,100,693,855),(595,18,106,685,838),
-                       (671,37,116,698,807),(700,47,108,736,817),(758,52,119,744,826),
-                       (818,69,118,760,818),(889,77,122,754,810),(928,76,119,757,815),
-                       (956,67,134,693,837),(982,63,143,672,834)],2*i-1)
-        for j in (-1,0,1):
-            self.point(("foot",i),((2*i-1)*.18+.044*j,-.142,.047),
-                       (.021*j,-.102,.009),.031,(.62,.48,.31),(0,0,-.043))
-        z = v[:,2]
-        hip = rig.smooth(.82,.97,z)
-        shin = 1-rig.smooth(.49,.59,z)
-        foot = 1-rig.smooth(.09,.17,z)
-        self.add(v,f,[("pel",hip),(("thigh",i),(1-hip)*(1-shin)),(("shin",i),shin*(1-foot)),
-                      (("foot",i),foot)],side=1-rig.smooth(.75,.86,z))
+        s=2*i-1
+        def part(name,points,col=None):
+            self.profile((name,i),[(y,s*x,w,a,b) for y,x,w,a,b in points],col)
+        part("thigh",[(384,46,45,-61,51),(455,52,60,-64,64),(537,65,56,-60,55),
+                       (595,73,49,-59,49),(634,76,40,-47,39)],pants)
+        part("shin",[(571,72,41,-52,45),(606,74,51,-61,50),(650,79,46,-51,53),
+                     (692+16*i,84,48,-48,52)],pants)
+        part("shin",[(657,80,35,-35,41),(708,85,34,-29,40),(783,96,20,-17,30),(820,98,23,-16,31)])
+        part("foot",[(778,98,18,-16,26),(812,98,24,-36,32),(835,98,31,-78,34),(855,98,31,-83,31)])
+        for k in range(5):
+            x=s*(.165+.025*k)
+            self.rod(("foot",i),(x,-.147,.032),(x,-.208+.009*k,.022),.019-k*.0015,(.441,.334,.272))
+        self.mend(("shin",i) if i else ("thigh",i),s*(.193 if i else .138),-.136,.426 if i else .739)
 
     def arm(self,i):
-        s = 2*i-1
-        a,b,c = [rig.REST[k,i] for k in ("sh","el","wr")]
-        rings = []
-        ts = np.linspace(-.48,2.12,48)
-        for t in ts:
-            u = (b-a if t<1 else c-b).normalized()
-            x = u.cross(V((0,1,0))).normalized()
-            y = u.cross(x)
-            p = a.lerp(b,t) if t<1 else b.lerp(c,t-1)
-            r = np.interp(t,[-.48,-.32,0,.45,.78,1,1.31,1.83,1.9,2.12],
-                          [.015,.057,.076,.064,.059,.046,.055,.035,.046,.041])
-            if i:
-                r *= np.interp(t,[-.48,0,1,1.4,1.9,2.12],[1,1.41,1.5,1.88,1.49,1.27])
-            rings.extend(p+float(r)*(x*math.cos(q)+y*math.sin(q)) for q in np.arange(24)*math.pi/12)
-        v,f = np.array(rings),rig.grid_faces(len(ts),24)
-        t = np.repeat(ts,24)
-        col = rig.sample(268+s*np.maximum(.21,abs(v[:,0]))*550,988-v[:,2]*550)
-        col[col[:,0]<col[:,2]] = (.56,.51,.29)
-        if i:
-            for u,r in ((1.24,.038),(1.4,.03),(1.51,.022)):
-                p = b.lerp(c,u-1)+V((.085,-.026,0))
-                self.bulb(("fore",i),p,(r,r,r),(.55,.45,.23))
-        w = rig.smooth(.81,1.19,t)
-        self.add(v,f,[(("arm",i),1-w),(("fore",i),w)],color=col,relief=.006)
+        for bone,start,end,radii in [
+                ("arm","sh","el",[(-.076,.032),(-.042,.082),(.015,.091),(.094,.077),
+                                  (.145,.081),(.218,.058),(.266,.049)]),
+                ("fore","el","wr",[(-.043,.041),(0,.056),(.066,.067),(.123,.058),(.204,.038),(.241,.034)])]:
+            origin=rig.REST[start,i]
+            axis=(rig.REST[end,i]-origin).normalized()
+            cross=axis.cross(V((0,1,0))).normalized()
+            deep=axis.cross(cross)
+            t=np.linspace(radii[0][0],radii[-1][0],28)
+            width=np.interp(t,*zip(*radii))*(1+(.32 if bone=="arm" else .16)*i)
+            x,y=rig.superellipse(24,2.08)
+            v=np.array([origin+axis*u+(cross*a+deep*b)*float(rad)
+                        for u,rad in zip(t,width) for a,b in zip(x,y)])
+            self.piece((bone,i),v,rig.grid_faces(len(t),24),hide(v)*(.957 if bone=="fore" else 1.018))
+
+    def mend(self,bone,x,y,z):
+        self.block(bone,(x,y,z),(.069,.022,.082),patch)
+        for s in (-1,1):
+            for k in (-1,0,1):
+                self.rod(bone,(x+s*.032,y-.018,z+.042*k),(x+s*.055,y-.018,z+.042*k+.009),.005,(.56,.457,.324))
+
 
     def gear(self):
-        # The mantle and its three hooked spurs move with the high shoulder.
-        self.bulb("chest",(.17,.014,1.518),(.146,.16,.144),(.169,.143,.135))
-        rng = np.random.default_rng(44)
-        for j in range(36):
-            angle = j*2.4
-            x,y = math.cos(angle),math.sin(angle)
-            z = rng.uniform(1.49,1.612)
-            self.point("chest",(.17+.083*x,.014+.096*y,z),
-                       (.094*x,.109*y,-rng.uniform(.12,.229)),.054,
-                       np.array((.26,.228,.217))*rng.uniform(.65,1.2))
-        for j in range(3):
-            self.point("chest",(.124+.075*j,.07-.063*j,1.607-.035*j),
-                       (.028,.035,.29-.047*j),.055-.005*j,(.607,.519,.381),
-                       (.108,.087,-.089))
-        for j in range(5):
-            for dz,col in ((0,(.45,.19,.103)),(.025,(.78,.56,.27))):
-                self.bulb("chest",(-.065+.033*j,-.14,1.136+.033*j+dz),
-                          (.014,.025,.033 if not dz else .012),col)
+        self.mend("chest",.151,-.196,1.155)
+        self.mend("chest",-.155,.163,1.217)
+        for side in (-1,1):
+            t,u=np.mgrid[0:1:28j,-1:1:9j]
+            x=.196-.43*t+u*.033-(.161*np.sin(t*math.pi) if side==1 else 0)
+            z=1.574-.563*t-u*.033
+            y=side*((.213 if side==1 else .232)-.06*(x/.246)**2-.028*(1-t)**7+.014*np.sin(t*3))
+            v=np.stack([x,y,z],-1)
+            self.slab("chest",v,v-[0,.067*side,0],rubber)
+        self.rod("chest",(.18,-.113,1.547),(.189,.114,1.548),.057,(.273,.2,.146),4)
+        for k in range(4):
+            x=.128-.044*k
+            z=1.45-.054*k
+            y=-.225-.011*k
+            def shell(t):
+                return (x+.046*t,y,z-.033*t)
+            for a,b,col in [(-1,-.55,(.557,.451,.3)),(-.55,.31,(.285,.171,.124)),(.31,1,(.43,.255,.188))]:
+                self.rod("chest",shell(a),shell(b),.022,col)
+        self.roll=self.n
 
 
 def shotgun():
-    wood,steel,wrap,dark = (.117,.041,.019),(.047,.044,.041),(.13,.084,.049),(.018,.014,.013)
-    yield "box",(0,-.15,.016),(.029,.155,.046),wood
-    yield "box",(0,-.29,.005),(.034,.035,.066),wood
-    yield "box",(0,-.327,.005),(.035,.009,.066),dark
-    for y in (-.24,-.126):
-        yield "box",(0,y,.016),(.034,.016,.051),wrap
-    yield "box",(0,.057,.038),(.047,.099,.049),steel
-    yield "box",(0,.272,.03),(.045,.12,.035),wood
-    for s in (-1,1):
-        yield "tube",(s*.026,.346,.069),(.026,.278),steel
-        yield "tube",(s*.026,.626,.069),(.021,.004),dark
-    for y in (.195,.373,.60):
-        yield "box",(0,y,.069),(.054,.014,.029),wrap if y<.4 else dark
+    wood,steel,dark=(.119,.075,.049),(.111,.109,.103),(.009,.008,.007)
+    yield "box",(0,-.152,.016),(.033,.157,.046),wood
+    yield "box",(0,-.284,.009),(.037,.042,.059),wood
+    for y in (-.305,-.282,-.221,-.195):
+        yield "box",(0,y,.011),(.039,.006,.061 if y<-.24 else .054),(.071,.068,.06)
+    yield "box",(0,.07,.039),(.046,.101,.049),steel
+    yield "box",(0,.074,.088),(.034,.081,.008),(.067,.062,.058)
+    yield "box",(0,.497,.012),(.026,.014,.055),steel
+    yield "tube",(0,.34,-.035),(.026,.183),steel
+    yield "tube",(0,.308,-.031),(.066,.141),(.074,.045,.029)
+    for k in range(8):
+        yield "tube",(0,.185+k*.035,-.031),(.07,.011),(.131,.082,.058)
+    yield "tube",(0,.344,.069),(.032,.247),(.064,.062,.06)
+    # Fingers and thumbs locked to the grip and sliding fore-end.
+    for y,side,z in ((-.038,1,-.016),(.281,-1,-.032)):
+        yield "box",(.045*side,y,z),(.027,.062,.054),(.162,.113,.081)
+        yield "tube",(0,y,z-.043),(.037,.061),(.168,.118,.086)
+        for j in range(4):
+            yield "box",(-.071*side,y-.045+.03*j,z-.018),(.025,.014,.065),(.204,.148,.114)
+        yield "tube",(.035*side,y+.018,z+.041),(.026,.05),(.174,.106,.064)
+    # Separate staves around a recessed black bore.
+    yield "tube",(0,.592,.069),(.031,.002),(.001,.001,.001)
+    for a in np.arange(14)*math.tau/14:
+        yield "tube",(.031*math.cos(a),.609,.069+.031*math.sin(a)),(.008,.021),steel
+
 
 
 def pose(kind,t):
@@ -292,6 +428,8 @@ def pose(kind,t):
         for foot in p["feet"]: foot.y *= 1.19
     if kind=="aim":
         p.update(gdir=V((0,-1,.12*t)),lean=.145-.12*t)
+    for i,foot in enumerate(p["feet"]):
+        foot.x+=(2*i-1)*(.04 if kind=="run" else .082)
     return p
 
 
@@ -320,7 +458,7 @@ def render_action(action):
     rig._B.append(Raider())
     rig.gun_parts,rig.base_pose = shotgun,pose
     if action=="preview":
-        rows = [("idle",0,[0,2,4]),("aim",0,[1,2,5]),("run",0,[2,3,6])]
+        rows = [("idle",0,[0,2,4,6]),("aim",0,[1,2,5,7]),("run",0,[2,3,6,7])]
     else:
         rows = [(action,t,DIRECTIONS[action]) for t in TIMES[action]]
     body = rig.body()
@@ -334,11 +472,22 @@ def render_action(action):
     camera(sc,len(rows[0][2])*CW,len(rows)*CH,4)
     render(sc,os.path.basename(sheet(action)),10 if action=="preview" else 28,transparent=True)
 
-if STEP=="all":
-    for action in TABLES:
-        render_action(action)
-    pack_frames()
-elif STEP=="pack":
-    pack_frames()
-else:
-    render_action(STEP)
+if __name__ == "__main__":
+    if STEP=="preview":
+        render_action(STEP)
+    if STEP in ("preview","inspect"):
+        img=load(sheet("preview"),blue=1.45)
+        v=img[img[:,:,3]>242]
+        print("blue",v[v[:,4]>128,2::-1].mean(0),"fraction",(v[:,4]>128).mean(),"tone",(v[:,2::-1]@[.299,.587,.114]).mean()/255)
+        a=np.clip(img[:,:,2::-1]+(1-img[:,:,3:4]/255)*[191,161,119],0,255).astype(np.uint8)
+        tiles=a.reshape(3,176,4,208,3)[:,22:150,:,40:168].reshape(3,128,512,3).reshape(384,512,3)
+        K.png(sheet("small"),512,384,tiles.tobytes())
+        K.png(sheet("inspect"),2048,1536,tiles.repeat(4,0).repeat(4,1).tobytes())
+    elif STEP=="all":
+        for action in TABLES:
+            render_action(action)
+        pack_frames()
+    elif STEP=="pack":
+        pack_frames()
+    else:
+        render_action(STEP)

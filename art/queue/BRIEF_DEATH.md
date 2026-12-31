@@ -68,3 +68,30 @@ Marks: red beret, wide ragged cloak, very long rifle, scarf.
 - Unit `general`, number 18. Shares his pictures with El Presidente. A proud, slow death: hit in the chest, he staggers back half a step, presses the left hand to his chest, holds himself upright for a moment with raised chin, the pistol arm drops; one knee gives way, he kneels on it, then falls over backwards and to the left at full length. End: on his back, chest up, left hand on the chest,
 pistol arm stretched out to the side with the pistol just beyond the open hand, one leg straight, one bent under the other, the greatcoat open and spread out on both sides like wings, with its torn strips. The cap falls when he hits the ground and lies above his head with the flat top up (grey hair and moustache visible).
 Marks: cap, grey hair, ochre sash, brass shoulder, spread coat.
+
+- Unit `berserker`, number 1. Hit in the side while he runs or draws the bow: he spins half round with a wild swing of both arms, the knees cross, he falls over his own legs on the hip and rolls on the front and half back again. End: on the left side, half on the front, upper leg pulled up, one arm stretched far
+above the head, the other bent before the chest, long torn garment thrown over the hips. The bow flies out of the hand and lies with the string up a step away; four or five arrows slide out of the quiver and lie like a fan at his shoulder. Marks: bald head with blue stripe, fur shoulder, quiver, pale bow.
+
+- Unit `shotgunner`, number 5. Heavy and stubborn: hit in the chest, he takes it, head pressed down, rocks back and forth once, then the knees give way together, he drops on them, sits back on his heels with the gun as a crutch for an instant, and topples to the right like a sack. End: on his back and right side, belly up,
+both knees bent to one side, left (strong) arm across the belly, right arm out. The gun falls along his legs. Marks: bald head, broad blue body, shell strap, long black gun, bare feet.
+
+- Unit `pyromaniac`, number 3. Hit from the front: the heavy bottle on his back pulls him over backwards, he runs back two small steps on the spot, lands on the bottle, rolls over it to one side. End: lying obliquely on his right side, propped by the bottle, which lies on the ground behind his back, one leg straight, one bent, tunic spread,
+one hand still at the hose. The lance falls across his shins, the hose stays joined at both ends and lies in a loop. Nothing explodes, no flame. Marks: grey bottle with brass wheel, hose loop, long lance, blue head band.
+
+- Unit `rioter`, number 7. Light and thin: hit high, the feet leave the ground for an instant, he is turned in the air by a quarter and lands flat on shoulder and back, legs last. End: on his back, one arm under the back, the other flung out sideways, both legs drawn up and tipped over to one side, head bent back. The burning bottle falls, goes out and
+lies beside the hand; the bottles at the belt lie on the ground at both hips. No fire. Marks: bare chest with light blue V braces, bottles, blue trousers.
+
+- Unit `bazooka`, number 15. Hit from the left: the tube on the right shoulder pulls him to the right, he bends under it, knee and elbow strike the ground, then he lies down under his own weapon. End: face down, turned to the right, the long tube lies obliquely ACROSS his back and shoulder and touches the ground with both ends in a credible way, one
+arm below it, the other stretched back along the body, one knee drawn up at the side; the scarf falls last over the head. Marks: long pale tube, scarf, blue back.
+
+- Unit `crazy_harry`, number 17. A giant falls like a tree cut in steps: hit several times, he shakes, lowers the gun, takes it in his arms like a child, sinks on one knee, then on both, and falls forward and to the left with his full weight; the body bounces a little. End: on his belly, head on one side, the broad dark armour up, one arm
+round the machine gun which lies beside him along the body, the other arm bent beside the head, legs apart by different amounts. Marks: broad dark shoulders with chains, blue back, long gun in the arm.
+
+- Unit `vandal`, number 11. Tries to get away: hit in the back while he turns to flee, he throws up both arms, runs into the ground, slides nowhere, folds over the front knee and falls on chest and cheek. End: like a runner lying down: front leg bent sharply under him, rear leg straight, one arm stretched ahead, the other back beside the body with the palm up,
+long white hair spread on the ground before him. Revolver lands ahead of the hand, the machete sticks nowhere but lies flat at his hip. The tins stay at the belt. Marks: white hair, grey vest, light blue trousers, pale blade.
+
+- Unit `mekanik`, number 13, unarmed. Too tired to fight it: hit in the belly, he holds it with both hands, the hammer drops first, he bends, sits down slowly on the ground, looks down, then the upper body sinks over backwards and to the side. End: on his back, legs stretched out in front, crossed at the shins, both hands loosely on the belly, one elbow on the ground, head turned
+away. The yellow helmet stays on his head and slips over the eyes. Hammer beside the knee, a wrench has fallen from the belt. Marks: yellow helmet, light blue waist cloth and knee rag, hammer.
+
+- Unit `chieftan`, number 19. Shares his pictures with King Zog. He refuses to fall: hit, he bends, straightens up again, lifts the pistol once more half way, then one knee breaks, he props himself on the fist, the horned head sinks, and he falls slowly forward over this arm and rolls on the back. End: on his back, arms spread by different amounts, one leg straight, one knee
+up and leaning outwards, hide spread under one shoulder. The helmet stays on; the horns lie on the ground, credible, head a little raised by them. Pistol one hand's breadth from the open hand. Marks: two pale horns, blue jerkin with round steel buckle, dark hide on one side, pistol.

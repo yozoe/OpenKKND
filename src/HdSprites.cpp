@@ -40,7 +40,9 @@ static const char *const pack_names[] = {
     "cursors", "projectiles", "dire_wolf_death", "sidebar_extra", "plasma_tank",
     "sentinel_droid", "mech", "gort",
     "swat_death", "flamer_death", "technician_death",
-    "rifleman_death", "sapper_death", "saboteur_death", "rpg_launcher_death", "sniper_death", "general_death"
+    "rifleman_death", "sapper_death", "saboteur_death", "rpg_launcher_death", "sniper_death", "general_death",
+    "berserker_death", "pyromaniac_death", "shotgunner_death", "rioter_death", "vandal_death", "mekanik_death",
+    "bazooka_death", "crazy_harry_death", "chieftan_death"
 };
 static const char *const map_names[] = {
     "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode",

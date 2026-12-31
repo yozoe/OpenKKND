@@ -27,235 +27,349 @@ def reference():
         print(t,f,[keys.index(k) for k in keys])
     K.png(DIR+'original.png',1152,1152,canvas.repeat(4,0).repeat(4,1).tobytes())
 
-
-if STEP == 'reference':
-    reference()
-    sys.exit()
-
-if STEP != 'check':
+if STEP not in ('reference','check'):
     from common import *
     from soldier import Part, pose, ik
-    from rifleman import grid_faces
-
-SKIN = (.165,.201,.115)
-BLUE = (.062,.292,.78)
-BONE = (.209,.183,.135)
-IRON = (.186,.18,.172)
-RUST = (.28,.102,.036)
-BELT = (.185,.098,.058)
-GUN = (.056,.052,.05)
-EDGE = (.267,.252,.23)
-HAIR = (.232,.222,.202)
-EAR = (.323,.163,.108)
-FUR = (.275,.158,.067)
-BLACK = (.007,.005,.004)
-
-
-def model(kind, f, heading, at):
+    from rifleman import grid_faces, coloured_mesh, cloth_material
     V = Vector
-    Z = V((0,0,1))
-    rot = lambda a, axis: Matrix.Rotation(a,3,axis)
-    pieces = {}
-    def part(color):
-        return pieces.setdefault(color, Part())
 
-    def ball(c, p, r, R=None):
-        part(c).ball(p,r,R)
+from math import sin, cos, tau
 
-    def tube(c, a, b, profile, n=14, torn=False):
-        # Profile radii measured perpendicular to each posed bone.
-        obj = part(c)
-        k = len(obj.v)
-        R = Z.rotation_difference(b-a).to_matrix()
-        for j,(t,r) in enumerate(profile):
-            x,y = r if isinstance(r,tuple) else (r,r)
-            for i in range(n):
-                u = math.tau*i/n
-                z = .023*math.cos(5*u) if torn and j == len(profile)-1 else 0
-                obj.v.append(a.lerp(b,t)+R@V((x*math.cos(u),y*math.sin(u),z)))
-        obj.f.extend(tuple(k+i for i in q) for q in grid_faces(len(profile),n))
+SKIN = (.191,.132,.096)
+HAND = (.172,.119,.088)
+PANTS = (.063,.098,.162)
+BLUE = (.032,.057,.124)
+SACK = (.102,.088,.071)
+PATCH = (.171,.145,.113)
+HAIR = (.147,.134,.111)
+BAND = (.043,.039,.036)
+HIDE = (.096,.065,.045)
+IRON = (.128,.119,.108)
+GUN = (.055,.053,.051)
+BLADE = (.131,.13,.124)
+EDGE = (.176,.171,.16)
+RUST = (.112,.071,.047)
+ART = None
 
-    def rod(c,a,b,r,end=None):
-        tube(c,a,b,[(0,r),(1,r if end is None else end)])
 
-    run = kind == 'run'
-    aim = kind == 'aim'
+def rot(axis,angle):
+    return Matrix.Rotation(angle,3,axis)
+
+
+def model(kind,f,heading,at):
+    global ART
+    if ART is None:
+        im = bpy.data.images.load(DIR+'turnaround.png')
+        w,h = im.size
+        ART = np.empty((h,w,4),np.float32)
+        im.pixels.foreach_get(ART.ravel())
+        ART = ART[::-1]
+
     p = pose(kind,f/6)
-    swing = math.cos(f*math.pi/3) if run else 0
-    pel = p['pel'].copy()
-    pel.z -= .035
+    run,aim = kind=='run',kind=='aim'
+    swing = cos(tau*f/6) if run else 0
+    pel = p['pel']-V((0,0,.035))
     if run:
         pel.z = [.81,.825,.82,.845,.83,.82][f]
-    C = rot(-.38 if aim else -.24*swing,'Z') @ rot(p['lean'],'X')
+    C = rot('Z',.38 if aim else .24*swing) @ rot('X',p['lean']+.105)
     def chest(x,y,z):
         return pel+C@V((x,y,z))
 
-    # The side drawing puts the skull almost a head length ahead of
-    # the breastplate. Fold the upper spine over the narrow waist.
-    ball(BLUE,pel,(.165,.13,.136))
-    tube(BELT,pel,chest(0,0,1),[(-.045,(.19,.15)),(.16,(.136,.12)),(.36,(.14,.13))])
-    tube(GUN,pel,chest(0,0,1),[(.07,(.178,.15)),(.13,(.173,.15))])
-    part(EDGE).box(chest(0,-.15,.10),(.042,.015,.03),C)
-    ball(IRON,chest(0,.032,.421),(.183,.186,.236),C)
+    parts = {}
+    def part(c,name='Body'):
+        return parts.setdefault((name,c),Part())
+
+    def profile(c,a,R,rings,name='Body',n=16):
+        obj = part(c,name)
+        k = len(obj.v)
+        for z,x,y in rings:
+            for i in range(n):
+                q = i*tau/n
+                obj.v.append(a+R@V((x*cos(q),y*sin(q),z)))
+        obj.f.extend(tuple(k+i for i in face) for face in grid_faces(len(rings),n))
+
+    def rod(c,a,b,r,end=None,name='Body'):
+        e = r if end is None else end
+        profile(c,a,(b-a).to_track_quat('Z','Y').to_matrix(),
+                [(0,r,r),((b-a).length,e,e)],name,9)
+
+    def chain(c,pts,r,name='Body'):
+        for a,b in zip(pts,pts[1:]):
+            rod(c,a,b,r,name=name)
+            part(c,name).ball(b,r)
+
+    cloth,colors = Part(),[]
+    def fabric(a,R,rings,style,s=0,n=32):
+        # Sample the front and rear panels in their flat, unposed coordinates.
+        start = len(cloth.v)
+        for t,rx,ry in rings:
+            for i in range(n):
+                q = tau*i/n
+                x,y = cos(q),sin(q)
+                fold = sin(7*q+5*t)+.45*sin(12*q-18*t)
+                z = t
+                if style=='vest':
+                    u = 291+86*x if y<0 else 1245-86*x
+                    v = 409-484*t
+                    c = SACK
+                    if y<0 and abs(x)<.22:
+                        c = BLUE
+                elif style=='sleeve':
+                    u,v = 291+s*(111+27*x),204+t*284
+                    c = BLUE
+                    z += (.012*sin(5*q)+.018*x)*max(0,t/.18)
+                else:
+                    below = style=='calf'
+                    a0 = t+(.46 if below else 0)
+                    u = 291+s*(60+48*a0)+44*x if y>0 else 1245-s*(60+48*a0)-44*x
+                    v = 435+520*a0
+                    c = PANTS
+                    z += .018*sin(3*q+10*t)
+                    if a0>.806+.036*fold:
+                        c = (.11,.084,.061)
+                    if abs(x)>.99:
+                        c = tuple(v*.49 for v in c)
+                r,g,b = ART[int(v),int(u),:3]
+                gain = min(1.66,max(.36,(float(b)/.355)**2)) if b>1.1*r else min(1.38,max(.47,float(g)/.32))
+                gain *= 1+.21*fold
+                if c==SACK:
+                    gain = .59+.41*gain
+                cloth.v.append(a+R@V((rx*x*(1+.06*fold),ry*y*(1+.06*fold),z)))
+                colors.append(tuple(k*gain for k in c))
+        cloth.f.extend(tuple(start+j for j in face) for face in grid_faces(len(rings),n))
+
+    part(PANTS).ball(pel,(.194,.141,.136),C)
+    fabric(pel,C,[(z,.177+.04*sin(z*3),.149+.019*sin(6*z))
+                  for z in np.linspace(.02,.47,16)]+[(.51,.18,.127),(.536,.093,.09)],'vest')
+    profile(HIDE,pel,C,[(.018,.206,.174),(.08,.202,.172)])
+    part(IRON).box(chest(0,-.174,.052),(.044,.014,.035),C)
+    part(HIDE).box(chest(0,-.19,.052),(.03,.006,.021),C)
+    # Tilt each repair along the local seam.
+    for x,y,z,c in [(.114,-.15,.212,(.161,.127,.094)),(.063,.159,.134,(.163,.139,.108)),
+                    (-.124,.137,.306,(.076,.053,.038))]:
+        part(c).box(chest(x,y,z),(.063,.012,.054),C@rot('Z',-x*y*28)@rot('Y',.17))
+
+    part(SKIN).ball(chest(0,0,.53),(.074,.08,.118),C)
     for j in range(3):
-        z = .114+.112*j
-        w = .156+.012*j
-        tube(IRON if j!=1 else (.16,.153,.145),chest(0,0,z),chest(0,0,z+.174),
-             [(0,(w+.015,w)),(.14,(w+.01,w)),(1,(w,w-.014))],20)
-    for sign in (-1,1):
-        for j in range(13):
-            t = j/12
-            a = chest(.136-.278*t,sign*(.105+.101*math.sin(math.pi*t))+.032*t,.12+.44*t)
-            part(BELT).box(a,(.026,.016,.032),C@rot(-.56,'Y'))
-            if j in (4,7,10):
-                b = a+C@V((0,sign*.02,0))
-                rod(BONE,b,b+C@V((-.027,sign*.022,-.049)),.017,.004)
-    bag = chest(-.165,-.078,.046)
-    ball(BELT,bag,(.074,.083,.095),C)
-    for j in range(9):
-        a = bag+C@V((.065*math.cos(j*2.4),.071*math.sin(j*2.4),.046))
-        rod(FUR,a,a+C@V((-.014,0,-.103-.025*math.sin(j))),.033,.003)
+        pts = [chest(.148*cos(q),.17*sin(q)-.035,.469+j*.034-.108*max(0,-sin(q))**3+.017*sin(3*q+j))
+               for q in np.linspace(0,tau,21)]
+        chain((.181+.023*j,.148+.022*j,.112+.017*j),pts,.029)
+    rod(PATCH,chest(0,-.187,.364),chest(-.018,-.195,.217),.012,.02)
+    H = rot('Z',.06*swing)@rot('X',-.41 if not run else -.22)@rot('Y',-.085)
+    head = chest(0,-.078,.66)
+    def face(x,y,z):
+        return head+H@V((x,y,z))
+    profile(SKIN,head,H,[(-.126,.061,.092),(-.069,.086,.115),(.01,.102,.125),(.104,.084,.094)])
+    part(SKIN).ball(face(0,-.122,-.026),(.023,.031,.035),H)
+    rod(HIDE,face(-.046,-.11,-.083),face(.045,-.11,-.074),.008)
+    for s in (-1,1):
+        z = -.012 if s<0 else .005
+        part(HIDE if s<0 else BAND).ball(face(s*.042,-.115,z),(.032,.017,.009 if s<0 else .015),H)
+        rod(SKIN,face(s*.013,-.122,z+.016),face(s*.073,-.099,z+.024),.021,.016)
+    stubble = (.057,.042,.03)
+    part(stubble).ball(face(0,-.084,-.101),(.067,.034,.039),H)
+    rod(SKIN,face(0,-.13,-.008),face(0,-.157,-.05),.015,.024)
+    for side in (-1,1):
+        part(HAND).ball(face(.105*side,-.009,-.029),(.022,.026,.041),H)
+    # The strip ends at the temples, tucked beneath the foremost locks.
+    band = (.033,.037,.045)
+    chain(band,[face(.099*sin(q),-.117*cos(q),.037+.008*sin(q))
+                for q in np.linspace(-1.21,1.21,15)],.021,'Headband')
+    part(HAND).ball(face(0,.006,.067),(.095,.108,.066),H)
+    # Eight locks on either side of an off-centre part. Sweep a taper along
+    # each bent centreline, leaving the ear exposed between locks 1 and 2.
+    for side in (-1,1):
+        for j,q in enumerate((-.84,-.49,.17,.42,.67,.94,1.21,1.45)):
+            phase = j*4.3+side
+            x,y = side*cos(q),sin(q)
+            u = -.092+.026*j
+            tint = tuple(k*(.92+.23*sin(phase)) for k in HAIR)
+            points = [
+                (face(-.009+side*.012,u,.137-3.7*u*u),.008),
+                (face(.065*x,.086*y,.128-.019*abs(y)),.018),
+                (face(.105*x,.121*y,.064+.009*sin(phase)),.019),
+                (face(.125*x,.14*y+.006,.007),.014),
+                (face(.139*x+.014*sin(phase),.157*y+.024,-.061),.018),
+                (chest(.166*x,.214*y-.023,.609+.016*cos(phase)),.016),
+                (chest(.185*x+.016*cos(phase),.223*y-.023,.536+.021*cos(phase)),.013),
+                (chest(.191*x+.027*sin(phase),.239*y-.028,.435+.079*sin(phase)),.003)]
+            obj = part(tint,'Hair')
+            start = len(obj.v)
+            tangent = H@V((-side*sin(q),cos(q),0))
+            for i,(centre,r) in enumerate(points):
+                axis = (points[min(i+1,len(points)-1)][0]-points[max(i-1,0)][0]).normalized()
+                normal = axis.cross(tangent).normalized()
+                across = normal.cross(axis)
+                for angle in np.arange(8)*tau/8:
+                    obj.v.append(centre+r*(across*cos(angle)+normal*sin(angle)))
+            obj.f.extend(tuple(start+k for k in f) for f in grid_faces(len(points),8))
 
-    hd = chest(0,-.262,.581)
-    rod(SKIN,chest(0,0,.49),hd,.13,.091)
-    H = rot(-.095 if run else -.16,'X')@rot(.105,'Y')
-    def head(x,y,z):
-        return hd+H@V((x,y,z))
-    ball(SKIN,hd,(.143,.153,.158),H)
-    ball(SKIN,head(0,-.083,-.09),(.087,.083,.092),H)
-    ball(GUN,head(0,-.16,-.097),(.061,.013,.013),H)
-    rod(SKIN,head(0,-.13,.012),head(.016,-.211,-.079),.035,.018)
-    for sign in (-1,1):
-        x = sign*.061
-        ball(GUN,head(x,-.137,-.024),(.053,.025,.031),H)
-        if sign>0:
-            ball((.63,.35,.054),head(x,-.16,-.024),.014)
-        else:
-            rod(EAR,head(-.1,-.119,.073),head(-.044,-.163,-.075),.016,.008)
-        rod(SKIN,head(sign*.013,-.154,.001),head(sign*.107,-.106,.04),.032,.02)
-        # Flared pinnae with a recessed russet fold and pale outer rim.
-        a,b = head(sign*.093,0,-.05),head(sign*.303,.043,.101)
-        tube(SKIN,a,b,[(0,.048),(.36,.084),(.68,.061),(1,.006)])
-        tube(EAR,a+H@V((0,-.048,0)),b+H@V((0,-.012,-.01)),
-             [(0,.024),(.36,.051),(.68,.034),(1,.002)])
-        rod(SKIN,head(sign*.13,-.045,.044),b,.026,.007)
-    ball(HAIR,head(0,.065,.063),(.145,.14,.116),H)
-    for j in range(17):
-        t = (j-8)/8
-        a = head(.119*t,.009+.039*math.sin(7*j),.108-.084*t*t)
-        b = head(.18*t,.229+.05*math.sin(3*j),.201-.123*t*t+.032*math.cos(5*j))
-        tube(HAIR if j%3 else BONE,a,b,[(0,.034),(.45,.042),(.81,.019),(1,.001)],8)
-
-    for i,s in enumerate([-1,1]):
-        hip = pel+V((s*.093,0,0))
+    # Two tied tins and a copper loop at the left hip.
+    for x in (.177,.276):
+        a = chest(x,-.184,.024)
+        profile(IRON,a,C,[(-.093,.05,.053),(.068,.05,.053)],'Tins')
+        for z in (-.08,.054,.003,.022):
+            profile(PATCH if z<0 or z>.04 else HIDE,a,C,[(z,.056,.057),(z+.014,.056,.057)],'Tins')
+    chain((.179,.07,.029),[chest(.214+.05*cos(q),-.184,.086+.073*sin(q))
+                           for q in np.linspace(0,3.14,9)],.011,'Wire')
+    for i,s in enumerate((-1,1)):
+        hip = pel+V((s*.097,0,0))
         ankle = p['feet'][i].copy()
         if run:
-            # Contact, passing, push-off, kick, recovery, reach.
-            j = (f+3*i)%6
             ankle.y,ankle.z = [(-.426,.085),(-.035,.085),(.37,.145),
-                               (.61,.48),(.265,.435),(-.27,.265)][j]
-        knee,ankle = ik(hip,ankle,.458,.458,V((s*.70,-1,.05)))
-        tube(BLUE,hip,knee,[(-.13,.078),(.19,.108),(.55,.095),(.8,.082),(.96,.091),(1.1,.069)])
-        ball(BLUE,knee,.084)
-        tube(SKIN,knee,ankle,[(0,.062),(.29,.065),(.46,.056),(.83,.033),(1,.047)])
-        tube(BLUE,knee,ankle,[(-.06,.082),(.04,.091),(.08,.081),(.23,.088)],torn=True)
-        tube(BELT,knee,ankle,[(.76,.046),(.82,.041),(.89,.048),(.94,.044)])
-        R = rot(-p['pitch'][i],'X')@rot(s*.12,'Z')
-        foot = lambda x,y,z: ankle+R@V((x,y,z))
-        ball(SKIN,foot(0,-.048,-.034),(.062,.125,.057),R)
-        for k in range(5):
-            ball(SKIN,foot(s*(.023*k-.045),-.158+.006*k,-.061),(.017,.041,.025),R)
+                               (.61,.48),(.265,.435),(-.27,.265)][(f+3*i)%6]
+        knee,ankle = ik(hip,ankle,.458,.458,V((s*.7,-1,.05)))
+        for a,b,style in [(hip,knee,'thigh'),(knee,ankle,'calf')]:
+            # Rotate from -Z to prevent twisting at a straight knee.
+            R = V((0,0,-1)).rotation_difference(b-a).to_matrix()@rot('X',math.pi)
+            rings = []
+            for j in range(22):
+                t = -.036+j*.0225
+                r = (.109+.012*cos(t*7) if style=='thigh' else .108+.009*sin(10*t))
+                r += .009*sin(59*t)+.005*sin(95*t)
+                if style=='calf' and j>=19:
+                    r -= .006*(j-18)
+                rings.append((t,r,r*1.06))
+            fabric(a,R,rings,style,s)
+        part(PANTS).ball(knee,.093)
+        F = rot('X',-p['pitch'][i])@rot('Z',s*.12)
+        def foot(x,y,z):
+            return ankle+F@V((x,y,z))
+        part(HAND).ball(foot(0,-.045,-.034),(.062,.13,.053),F)
+        for j in range(5):
+            part(HAND).ball(foot(s*(.022*j-.043),-.166+.006*j,-.059),(.016,.036,.024),F)
+        # Six sacking panels follow the thigh, flaring beyond its surface.
+        for j in range(3):
+            q = ( -.98,.05,1.13 )[j]
+            length = ((.123,.307,.177),(.211,.106,.285))[i][j]
+            def tail(t,u):
+                angle = q+u*.57+.13*t
+                offset = V((s*.147*cos(angle),.174*sin(angle),0))
+                a = chest(.198*s*cos(angle*.88),.166*sin(angle),.036)
+                b = hip.lerp(knee,length/.458*(1-.21*abs(u)+.09*u+.076*sin(8*u+j)))+offset
+                return a.lerp(b,t)+offset*(.18*sin(t*math.pi))
+            for k,col in enumerate((SACK,(.073,.057,.041),HIDE)):
+                a,b = [0,.69,.87,1][k:k+2]
+                for l in range(6):
+                    u,v = l/3-1,(l+1)/3-1
+                    obj = part(col)
+                    start = len(obj.v)
+                    for y in (a,b):
+                        for x in (u,v):
+                            obj.v.append(tail(y,x))
+                    obj.f.append(tuple(start+j for j in (0,1,3,2)))
 
-            rod(BONE,foot(s*(.023*k-.045),-.174+.006*k,-.06),
-                foot(s*(.023*k-.045),-.212+.006*k,-.079),.012,.002)
-
-        sh = chest(.197*s,-.049,.456+.036*s)
-        ball(BLUE,sh,(.091,.095,.092),C)
-        if s == 1:
+        sh = chest(s*.207,-.022,.452-.032*s)
+        if s<0:
             if aim:
                 angle = [.035,1.51,1.19,.525][f]
-                vec = V((0,-math.cos(angle),math.sin(angle)))
-                hand = sh+V((-.010,[-.665,-.284,-.39,-.58][f],[.114,.544,.46,.315][f]))
+                vec = V((0,-cos(angle),sin(angle)))
+                hand = sh+V((.01,[-.665,-.284,-.39,-.58][f],[.114,.544,.46,.315][f]))
             elif run:
-                hand = sh+V((.109,-.22-.388*swing,-.345+.162*swing))
-                vec = V((.31,-swing,-.65)).normalized()
+                hand = sh+V((-.109,-.22-.388*swing,-.345+.162*swing))
+                vec = V((-.31,-swing,-.65)).normalized()
             else:
-                hand = sh+V((.176,-.165,.02))
-                vec = V((.085,-.12,1)).normalized()
+                hand = sh+V((-.176,-.165,.02))
+                vec = V((-.085,-.12,1)).normalized()
         else:
             if run:
-                hand = sh+V((-.098,-.033+.421*swing,-.421+.143*swing))
-                vec = V((-.37,swing*1.2-.45,-.14-.83*swing)).normalized()
+                hand = sh+V((.157,-.033+.421*swing,-.421+.143*swing))
+                vec = V((.37,swing*1.2-.45,-.14-.83*swing)).normalized()
             else:
-                hand = sh+V((-.137,-.05 if not aim else .158,-.648))
-                vec = V((-.59 if not aim else -.57,-.82,-.36)).normalized()
-        el,hand = ik(sh,hand,.345-.021*s,.38-.027*s,V((s*.56,.42,-1)))
-        tube(SKIN,sh,el,[(0,.061),(.45,.056),(.78,.042),(1,.039)])
-        tube(BLUE,sh,el,[(0,.092),(.18,.097),(.39,.089)],torn=True)
-        ball(SKIN,el,.045)
-        ball(EAR,el+V((s*.034,0,0)),.017)
-        tube(SKIN,el,hand,[(0,.041),(.265,.055),(.7,.033),(1,.031)])
-        ball(SKIN,hand,.058)
-        side = V((1,0,0))
-        up = side.cross(vec).normalized()*-1
-        across = up.cross(vec).normalized()
-        G = Matrix((across,up,vec)).transposed()
-        def tool(x,y,z):
+                hand = sh+V((.191,-.05 if not aim else .158,-.648))
+                vec = V((.49,-.82,-.36)).normalized()
+        el,hand = ik(sh,hand,.345+.021*s,.38+.027*s,V((s*.56,.42,-1)))
+        mult = 1+.098*s
+        rod(SKIN,sh,el,.067*mult,.044*mult)
+        part(SKIN).ball(el,.046*mult)
+        part(BLUE).ball(sh,.094)
+        R = (el-sh).to_track_quat('Z','Y').to_matrix()
+        fabric(sh,R,[(t,r,r) for t,r in [(0,.091),(.046,.098),(.107,.09),(.15,.087),(.18,.094)]],'sleeve',s)
+        fore = el.lerp(hand,.29)
+        rod(SKIN,el,fore,.043*mult,.059*mult)
+        rod(HAND,fore,hand,.059*mult,.032)
+        rod(PATCH,fore+V((s*.051,0,0)),fore.lerp(hand,.35)+V((s*.041,-.015,0)),.007,.003)
+        G = vec.to_track_quat('Z','X').to_matrix()
+        if s<0:
+            G = rot('X',math.atan2(-vec.y,vec.z)) if not run else rot('X',math.atan2(-vec.y,vec.z))@rot('Y',math.asin(vec.x))
+        def grip(x,y,z):
             return hand+G@V((x,y,z))
-        for k in range(4):
-            y = -.045+k*.029
-            tip = tool(.05*s,y,.059-.006*k)
-            rod(SKIN,tool(.036*s,y,-.036),tip,.018,.014)
-            rod(SKIN,tip,tool(-.012*s,y,.047),.015,.009)
-        if s == 1:
-            part(GUN).box(tool(0,0,-.012),(.033,.114,.039),G)
-            part(GUN).box(tool(0,.081,.062),(.046,.057,.154),G)
-            rod(GUN,tool(0,.083,.184),tool(0,.083,.367),.043)
-            for z in [.168,.295,.35]:
-                rod(IRON,tool(0,.083,z),tool(0,.083,z+.019),.048)
-            rod(BLACK,tool(0,.083,.369),tool(0,.083,.37),.031)
-            part(IRON).box(tool(0,.136,.177),(.019,.02,.022),G)
+        part(HAND).ball(hand,(.061,.062,.072),G)
+        for j in range(4):
+            part(SKIN).ball(grip(s*.039,-.02,.043-j*.028),(.026,.041,.016),G)
+        rod(HAND,grip(-s*.042,-.04,-.021),grip(-s*.009,-.037,.056),.022)
+        if s<0:
+            part(HIDE,'Revolver').box(hand,(.027,.074,.035),G)
+            part(GUN,'Revolver').box(grip(0,.078,.078),(.034,.041,.1),G)
+            for c,z,t,r in [(GUN,.055,.151,.054),(GUN,.144,.364,.031),
+                            (IRON,.145,.165,.039),(IRON,.338,.358,.035),(BAND,.364,.366,.022)]:
+                rod(c,grip(0,.078,z),grip(0,.078,t),r,name='Revolver')
+            part(GUN,'Revolver').box(grip(0,.118,.333),(.012,.017,.022),G)
         else:
-            # Charge and its straps follow the blade grip through the swing.
-            part(IRON).box(tool(.064,0,-.028),(.048,.134,.077),G)
-            for y in (-.076,.076):
-                part(BELT).box(tool(.064,y,-.028),(.052,.015,.082),G)
-            def wire(t):
-                return tool(.069,.097+.043*math.cos(t),-.10-.072*math.sin(t))
-            for j in range(8):
-                rod(RUST,wire(j*math.pi/8),wire((j+1)*math.pi/8),.009)
-            rod(BELT,tool(0,0,-.15),tool(0,0,.12),.033)
-            rod(IRON,tool(0,0,.082),tool(0,0,.116),(.05,.093))
-            for col,offset,width in [(EDGE,0,.079),((.184,.178,.166),.013,.064)]:
-                obj = part(col)
-                k = len(obj.v)
-                for z,r,dy in [(.11,.75,0),(.43,1,0),(.55,.72,.018),(.66,.03,.069)]:
-                    for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]:
-                        obj.v.append(tool(x*(.016+offset*.4),offset+y*width*r+dy,z))
-                obj.f.extend(tuple(k+i for i in q) for q in grid_faces(4,4))
-    W = Matrix.Translation(at)@Matrix.Rotation(heading,4,'Z')@Matrix.Scale(METER,4)@Matrix.Diagonal((-.91,.88,.91,1))
-    # Coordinates from the neutral pose follow corresponding vertices.
-    for color,obj in pieces.items():
-        metal = color in (GUN,IRON,EDGE,RUST)
-        mat = material('finish'+str(color),color,.78,.18 if metal else 0,
-                       .17 if color in (SKIN,HAIR) else .30,5,.09)
+            rod(HIDE,grip(0,0,-.145),grip(0,0,.13),.033,name='Machete')
+            rod(IRON,grip(0,0,.092),grip(0,0,.123),.062,name='Machete')
+            # Broad bevel with a chipped cutting edge.
+            G = vec.to_track_quat('Z','Y').to_matrix()@rot('Z',-.79)
+            obj = part(BLADE,'Machete')
+            for j in range(25):
+                z = .113+.022*j
+                w = .069*min(1,(24-j)/5)
+                edge = w*(.63 if j in (6,10,17,19) else 1)
+                for x,y in [(-.018,-w),(.018,-w),(.019,.46*w),(0,edge),(-.019,.46*w)]:
+                    obj.v.append(grip(x,y+.069-w,z))
+            for poly in grid_faces(25,5):
+                row = min(poly)//5
+                facet = poly[0]%5
+                if (row,facet) in ((1,1),(2,1),(3,1),(7,0),(8,0),(9,0),(10,0),(16,4),(17,4),(18,4),(19,0)):
+                    finish = RUST
+                elif facet in (2,3):
+                    finish = EDGE
+                else:
+                    finish = BLADE
+                if finish != BLADE:
+                    spot = part(finish,'Machete')
+                    k = len(spot.v)
+                    spot.v.extend(obj.v[i] for i in poly)
+                    spot.f.append(tuple(range(k,k+len(poly))))
+                else:
+                    obj.f.append(poly)
+
+    W = Matrix.Translation(at)@Matrix.Rotation(heading,4,'Z')@Matrix.Scale(METER,4)@Matrix.Diagonal((.91,.88,.91,1))
+    mat = cloth_material('Worn twill',.91)
+    mat.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .12
+    bs = mat.node_tree.nodes['Principled BSDF']
+    color = next(n for n in mat.node_tree.nodes if n.type=='ATTRIBUTE')
+    mat.node_tree.links.new(color.outputs['Color'],bs.inputs['Emission Color'])
+    # Diffuse bounce on the sackcloth, leaving deep folds in the blue.
+    separate = mat.node_tree.nodes.new('ShaderNodeSeparateXYZ')
+    mat.node_tree.links.new(color.outputs['Color'],separate.inputs[0])
+    gain = mat.node_tree.nodes.new('ShaderNodeMath')
+    gain.operation = 'MULTIPLY_ADD'
+    mat.node_tree.links.new(separate.outputs[0],gain.inputs[0])
+    gain.inputs[1].default_value = 4.05
+    gain.inputs[2].default_value = .355
+    mat.node_tree.links.new(gain.outputs[0],bs.inputs['Emission Strength'])
+    coloured_mesh('Cloth',cloth.v,cloth.f,np.array(colors),mat,W)
+    for (group,c),obj in parts.items():
+        mat = material('Vandal'+str(c),c,.88,var=.25,scale=9,bump=.09)
         nt = mat.node_tree
-        nt.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .23
-        noise = next(n for n in nt.nodes if n.type == 'TEX_NOISE')
+        bs = nt.nodes['Principled BSDF']
+        bs.inputs['Specular IOR Level'].default_value = .14
+        bs.inputs['Emission Color'].default_value = (*c,1)
+        bs.inputs['Emission Strength'].default_value = (
+            1.06 if group=='Hair' else .91 if c in (HAND,IRON,SACK,PATCH)
+            else .76 if c==SKIN
+            else .79 if c==BLADE else .52 if c in (BLUE,PANTS) else .32)
+        nt.nodes['Gamma'].inputs['Gamma'].default_value = .82
+        noise = next(n for n in nt.nodes if n.type=='TEX_NOISE')
         if not noise.inputs[0].is_linked:
             coord = nt.nodes.new('ShaderNodeAttribute')
             coord.attribute_name = 'rest'
             nt.links.new(coord.outputs['Vector'],noise.inputs[0])
-            noise.inputs['Scale'].default_value = 6.5
-        # Lift deep shade with soft reflected colour from the sand.
-        bs = nt.nodes["Principled BSDF"]
-        bs.inputs['Emission Color'].default_value = (*color,1)
-        bs.inputs['Emission Strength'].default_value = (
-            .34 if color in (HAIR,SKIN) else .23 if color in (IRON,BONE,BELT,GUN) else .145)
-        ob = mesh_object('vandal',obj.v,obj.f,mat,color != GUN)
+        ob = mesh_object(group,obj.v,obj.f,mat,group not in ('Machete','Revolver'))
         ob.matrix_world = W
         attr = ob.data.attributes.new('rest','FLOAT_VECTOR','POINT')
-        attr.data.foreach_set('vector',REST.setdefault(color,np.array(obj.v,np.float32).ravel()))
+        attr.data.foreach_set('vector',REST.setdefault((group,c),np.array(obj.v,np.float32).ravel()))
 
 
 REST = {}
@@ -276,11 +390,21 @@ def draw(preview):
                 [(0,1,2,3)]).is_shadow_catcher = True
     camera(sc,w,h,4)
     name = 'vandal_preview.png' if preview else 'vandal_full.png'
-    render(sc,name,8 if preview else 15,transparent=True)
+    render(sc,name,7 if preview else 15,transparent=True)
+    if preview:
+        from hdpack import load
+        sheet = load(OUT+'/'+name)
+        rgb = sheet[...,2::-1]
+        solid = sheet[...,3]>242
+        light = rgb[solid] @ np.array([.299,.587,.114])/255
+        print('tone',light.mean(),(light>.75).mean(),'blue',rgb[solid & (sheet[...,4]>128)].mean(0))
+        board = np.minimum(255,rgb+(1-sheet[...,3:4]/255)*[195,160,112]).astype(np.uint8)
+        tiles = np.vstack([np.hstack([board[240*y+16:240*y+160,240*x+32:240*x+176]
+                                       for x in range(4)]) for y in range(len(rows))])
+        K.png(OUT+'/vandal_test.png',576,len(tiles),tiles.tobytes())
+        K.png(OUT+'/vandal_close.png',2304,576,tiles[:144].repeat(4,0).repeat(4,1).tobytes())
 
 
-if STEP in ('preview','full','finish'):
-    draw(STEP=='preview')
 
 
 def pack():
@@ -296,6 +420,57 @@ def pack():
     p.save('vandal')
 
 
+def review(data,keys,origins):
+    import subprocess
+    out = K.R+"art/prototype/out/vandal_"
+    base = K.R+"art/design/vandal/"
+    sand = [195,160,112]
+
+    def tile(blob,j):
+        key = keys[j]
+        ox,oy = origins[key]
+        record = struct.unpack_from("<4I4iI",blob,20+j*36)
+        assert key==record[:4]
+        x,y,w,h,pos = record[4:]
+        pixels = np.frombuffer(blob,np.uint8,4*w*h,pos).reshape(h,w,4)
+        buf = np.full((240,240,3),sand,np.uint8)
+        x,y = 104+x-4*ox,124+y-4*oy
+        dst = buf[y:y+h,x:x+w]
+        dst[:] = np.minimum(255,pixels[...,2::-1]+dst*(1-pixels[...,3:]/255))
+        # Keep the same crop throughout each animation.
+        left = 24
+        top = 8
+        return buf[top:top+176,left:left+160]
+
+    tiles = [tile(data,i) for i in range(len(keys))]
+    for i in range(0,len(keys),12):
+        strip = np.vstack([np.hstack(tiles[j:j+4]) for j in range(i,i+12,4)])
+        K.png(out+"detail%d.png"%(i//12),2560,2112,strip.repeat(4,0).repeat(4,1).tobytes())
+    old = out+"first.hds"
+    if not os.path.exists(old):
+        return
+    previous = open(old,"rb").read()
+    bmp = out+"goal.bmp"
+    subprocess.run(["sips","-s","format","bmp",base+"gameview.png","--out",bmp],check=True)
+    b = open(bmp,"rb").read()
+    offset = struct.unpack_from("<I",b,10)[0]
+    w,h,_,bits = struct.unpack_from("<iiHH",b,18)
+    goal = np.frombuffer(b,np.uint8,w*abs(h)*(bits//8),offset).reshape(abs(h),w,-1)[:,:,2::-1]
+    if h>0:
+        goal = goal[::-1]
+    board = np.full((1584,w+1280,3),sand,np.uint8)
+    board[192:1216,:w] = goal
+    for k,j in enumerate((2,0,1,46)):
+        x,y = w+k%2*640,k//2*704
+        board[y:y+704,x:x+640] = tiles[j].repeat(4,0).repeat(4,1)
+        x = (2*k+1)*board.shape[1]//8-160
+        board[1408:,x:x+160] = tile(previous,j)
+        board[1408:,x+160:x+320] = tiles[j]
+    K.png(out+"board.png",board.shape[1],1584,board.tobytes())
+    subprocess.run(["sips","-s","format","jpeg","-s","formatOptions","96",
+                    out+"board.png","--out",base+"wasteland.jpg"],check=True)
+
+
 def check():
     import subprocess
     L = K.L(K.R+'bin/LEVELS/640/SPRITES.LVL')
@@ -307,6 +482,15 @@ def check():
     for i in range(count):
         entry = struct.unpack_from('<4I4iI',data,20+36*i)
         entries[entry[:4]] = entry[4:]
+    fractions = []
+    for x,y,w,h,o in entries.values():
+        pixels = np.frombuffer(data,np.uint8,w*h*4,o).reshape(h,w,4)
+        mask = np.frombuffer(data,np.uint8,w*h,o+w*h*4).reshape(h,w)
+        solid = pixels[...,3]>242
+        fractions.append(np.mean(mask[solid]>128))
+        assert o+w*h*5<=len(data) and fractions[-1]>.08
+    print('Team mask min/mean/max',np.round([min(fractions),np.mean(fractions),max(fractions)],3))
+    origins = {}
     used = set()
     def lookup(kind,d,f):
         t,n = TABLES[kind]
@@ -317,6 +501,7 @@ def check():
         image = L.u(fr+12)
         w,h,v = K.raw_hash(L,image)
         key = (v,w,h,L.u(image+4)&1)
+        origins[key] = ox,oy
         used.add(key)
         return ox,oy,image,entries[key]
     for kind,f in ROWS:
@@ -324,11 +509,12 @@ def check():
             lookup(kind,d,f)
     assert len(used)==count
     print('Verified',len(ROWS)*16,'slots,',count,'keys')
+    review(data,list(entries),origins)
     # Seven pairs per row. First 48 pairs include all 16 lookup directions.
     chart = np.full((10*160,1600,3),[202,170,121],np.uint8)
     def pair(row,col,kind,d,f):
         ox,oy,image,(x,y,w,h,o) = lookup(kind,d,f)
-        u = row*160+92-oy*4
+        u = row*160+(85 if row==9 else 92)-oy*4
         # Centre each pair including its directional shadow.
         spacing = min(102,222-x-w)
         origin = col*228+max(ox*4+2, min(48,226-spacing-x-w+ox*4))
@@ -355,7 +541,12 @@ def check():
     subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','95',tmp,'--out',DIR+'check.jpg'],check=True)
 
 
-if STEP in ('pack','finish'):
-    pack()
-if STEP == 'check':
-    check()
+if __name__ == '__main__':
+    if STEP == 'reference':
+        reference()
+    if STEP in ('preview','full','finish'):
+        draw(STEP=='preview')
+    if STEP in ('pack','finish'):
+        pack()
+    if STEP == 'check':
+        check()

@@ -344,9 +344,10 @@ struct Death {
 static std::map<const Sprite *, Death> deaths;
 
 void hd_begin_death(const Sprite *sprite, int unit, int direction) {
-    // two units that look like another one
+    // units that look like another one
     if (unit == UNIT_STATS_SURV_EL_PRESIDENTE) unit = UNIT_STATS_SURV_GENERAL;
     if (unit == UNIT_STATS_SURV_SCOUT) unit = UNIT_STATS_SURV_RIFLEMAN;
+    if (unit == UNIT_STATS_MUTE_KING_ZOG) unit = UNIT_STATS_MUTE_WARLORD;
     if (hd_is_enabled() && sprite->_inside_mobd_item) deaths[sprite] = { unit, direction, sprite->_inside_mobd_item };
 }
 

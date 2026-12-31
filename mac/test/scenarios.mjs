@@ -547,7 +547,7 @@ const duel = (unit, name) => ({
     },
 });
 
-async function dying(g, kinds = [2, 4, 12, 1]) {       // flamer, SWAT, technician; one without art of its own
+async function dying(g, kinds = [2, 4, 12, 1]) {       // flamer, SWAT, technician, berserker
     const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
     const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
     const known = new Set(start.units.map(u => u.id));
@@ -573,6 +573,27 @@ async function dying(g, kinds = [2, 4, 12, 1]) {       // flamer, SWAT, technici
     await g.picture('after');
     const rest = (await g.state()).units.filter(u => mine.some(m => m.id === u.id));
     check(!rest.length, `${rest.length} of the dead are still there`);
+}
+
+// Soldiers of these kinds standing, walking and firing at the same soldiers of another colour
+async function soldiers(g, kinds) {
+    const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+    const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
+    const n = kinds.length, step = 480 / n;
+    for (let i = 0; i < 2 * n; ++i) await put(kinds[i % n], start.side, 60 + i % n * step, 70 + (i / n | 0) * 90);
+    await g.frames(60);
+    await g.picture('standing');
+    const row = (await g.state()).units.filter(u => u.side === start.side && kinds.includes(u.unit)).slice(-2 * n);
+    for (const [i, u] of row.entries()) {
+        await g.click(u.x, u.y);
+        await g.click(u.x + Math.round(90 * Math.sin(i * Math.PI / 4)), u.y - Math.round(90 * Math.cos(i * Math.PI / 4)));
+    }
+    for (let i = 0; i < 4; ++i) { await g.frames(9); await g.picture(`walking${i}`); }
+    for (let i = 0; i < n; ++i) await put(kinds[i], other, 60 + i * step, 330);      // the same soldiers of another colour as targets
+    for (const x of [140, 380]) await put(35, other, x, 250);
+    await g.js('Module._test_set_speed(25)');
+    for (let i = 0; i < 40; ++i) { await g.frames(3); await g.picture(`firing${String(i).padStart(2, '0')}`); }
 }
 
 export default {
@@ -1394,6 +1415,7 @@ export default {
         about: 'the same for rifleman, sapper, saboteur, rocket launcher, sniper, general and El Presidente', slow: true,
         run: g => dying(g, [0, 6, 10, 14, 16, 18, 8]),
     },
+    deaths3: { about: 'the same for the nine soldiers of the Evolved and King Zog', slow: true, run: g => dying(g, [1, 3, 5, 7, 11, 13, 15, 17, 19, 9]) },
     deathsoriginal: { about: 'the same without HD art', withoutHd: true, slow: true, run: g => dying(g) },
     wasteland: {
         about: 'the reworked Survivors: standing, walking and firing in all directions, in two team colours, to look at the pictures', slow: true,
@@ -1428,25 +1450,9 @@ export default {
     },
     infantry: {
         about: 'rifleman, sapper, saboteur, rocket launcher, sniper and general: standing, walking and firing, to look at the pictures', slow: true,
-        async run(g) {
-            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side, kinds = [0, 6, 10, 14, 16, 18];
-            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
-            const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
-            for (let i = 0; i < 12; ++i) await put(kinds[i % 6], start.side, 60 + i % 6 * 80, 70 + (i / 6 | 0) * 90);
-            await g.frames(60);
-            await g.picture('standing');
-            const row = (await g.state()).units.filter(u => u.side === start.side && kinds.includes(u.unit)).slice(-12);
-            for (const [i, u] of row.entries()) {
-                await g.click(u.x, u.y);
-                await g.click(u.x + Math.round(90 * Math.sin(i * Math.PI / 4)), u.y - Math.round(90 * Math.cos(i * Math.PI / 4)));
-            }
-            for (let i = 0; i < 4; ++i) { await g.frames(9); await g.picture(`walking${i}`); }
-            for (let i = 0; i < 6; ++i) await put(kinds[i], other, 60 + i * 80, 330);      // the same soldiers of another colour as targets
-            for (const x of [140, 380]) await put(35, other, x, 250);
-            await g.js('Module._test_set_speed(25)');
-            for (let i = 0; i < 40; ++i) { await g.frames(3); await g.picture(`firing${String(i).padStart(2, '0')}`); }
-        },
+        run: g => soldiers(g, [0, 6, 10, 14, 16, 18]),
     },
+    infantry2: { about: 'the same for the nine soldiers of the Evolved', slow: true, run: g => soldiers(g, [1, 5, 3, 7, 15, 17, 11, 13, 19]) },
     vehicles: {
         about: 'the vehicles of the Survivors and the monster truck: standing, on their way, firing at another colour, to look at the pictures', slow: true,
         async run(g) {

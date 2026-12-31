@@ -103,7 +103,7 @@ def make(unit, attempt):
     if revise:
         prompt += "\n" + open(ROOT + "/art/queue/REVISE%s.md" % ("_BUILDING" if unit in BUILDINGS else "")).read()
         if unit in EVOLVED and kind == "infantry":
-            prompt += "\n" + open(ROOT + "/art/queue/REVISE_MUTANTS.md").read()
+            prompt += "\n" + open(ROOT + "/art/queue/WASTELAND_EVOLVED.md").read()
         own = ROOT + "/art/queue/REVISE_%s.md" % unit
         if os.path.exists(own):
             prompt += "\n" + open(own).read()

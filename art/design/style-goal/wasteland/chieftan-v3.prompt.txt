@@ -1,0 +1,9 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture of the same size and layout (large view left, two small views right), and save it here as goal.png. original.png shows the soldier in the strategy game of 1997, enlarged; leader.jpg is a leader of his people from the videos of the game.
+
+Everything not named here stays exactly as it is in draft.png: person, pose, weapon, clothes, camera, background, and above all the matte, gritty, dirty surface: coarse faded cobalt cloth with brown stains and dust, weathered skin, rust. Do not make anything cleaner, smoother, more colourful or shinier.
+
+Change in all three views in the same way:
+- The sun sign on the cloth is a white disc with regular pointed rays on blue; that looks like a real national emblem and must go completely. Instead a crude sign painted by hand with the fingers in dull rust-red ochre: only HALF a sun, a rough open arc like a horseshoe lying on its side, with four uneven strokes of different length on ONE side only, crooked, half worn off. No closed disc, no regular star, no white. Same place and size as before.
+- The trousers are ballooned like those of a genie. Make them straight, wide, heavy trousers of coarse blue cloth and hide that hang down loosely and end torn at the MIDDLE OF THE SHIN, not tied at the knee, as in original.png.
+- The healthy and the sagged half of the face differ more clearly, as in leader.jpg.
+- Skin less like plastic: no cracked glaze pattern, but dirt, dust and fine scars.

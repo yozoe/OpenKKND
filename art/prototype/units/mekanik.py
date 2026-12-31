@@ -25,7 +25,7 @@ def old(frame):
     w,h,pixels,_,_ = L.sprite(image)
     return palette[np.frombuffer(pixels,np.uint8).reshape(h,w)]
 
-if sys.argv[-1]=="reference":
+if __name__=="__main__" and sys.argv[-1]=="reference":
     canvas = np.full((7*36,8*32,3),palette[0],np.uint8)
     for off in (960,1088):
         print(off, [len(frames(off+4*i)) for i in range(16)])
@@ -71,182 +71,232 @@ def check():
             sy+=y
             assert sx>=0 and sy>=0 and sx+cw<=1582 and sy+ch<=1472, (sx,sy,cw,ch)
             canvas[sy:sy+ch,sx:sx+cw]=np.clip(rgb,0,255)
+    comparison(b,index,canvas)
     print("team coverage",min(coverage),max(coverage))
     tmp=K.R+"art/prototype/out/mekanik_check.png"
     K.png(tmp,1582,1472,canvas.tobytes())
     subprocess.run(["sips","-s","format","jpeg","-s","formatOptions","96",tmp,"--out",DESIGN+"check.jpg"],check=True)
 
-if sys.argv[-1]=="check":
-    check()
-    sys.exit()
+OUT=K.R+"art/prototype/out/mekanik_"
+DES=DESIGN
+def comparison(b,index,sheet):
+    data={}
+    for key,(x,y,w,h,o) in index.items():
+        data[key]=x,y,np.frombuffer(b,np.uint8,w*h*4,o).reshape(h,w,4)
+    def original(kind,slot,f):
+        x,y,im=frames((960 if kind=='idle' else 1088)+4*slot)[f]
+        w,h,key=K.raw_hash(L,im)
+        return x,y,im,(key,w,h,L.u(im+4)&1)
 
-from common import *
-from rifleman import grid_faces, coloured_mesh, cloth_material
-from soldier import Part, ik
-from hdpack import Pack, load
+    import subprocess
+    def read_rgb(path,w,h):
+        subprocess.run(['sips','-s','format','bmp',path,'--out',OUT+'rgb.bmp'],
+                       check=True,stdout=subprocess.DEVNULL)
+        b=open(OUT+'rgb.bmp','rb').read()
+        offset=struct.unpack_from('<I',b,10)[0]
+        channels=struct.unpack_from("<H",b,28)[0]//8
+        a=np.frombuffer(b,np.uint8,offset=offset).reshape(h,-1)[:,:w*channels].reshape(h,w,channels)
+        return (a[::-1] if struct.unpack_from('<i',b,22)[0]>0 else a)[:,:,2::-1]
 
-V = Vector
-def rx(a): return Matrix.Rotation(a,3,"X")
-def ry(a): return Matrix.Rotation(a,3,"Y")
-def rz(a): return Matrix.Rotation(a,3,"Z")
-skin=(.225,.244,.081)
-bone=(.43,.337,.182)
-spot=(.245,.133,.048)
-blue=(.014,.089,.37)
-navy=(.015,.046,.139)
-aqua=(.082,.44,.48)
-pants=(.072,.059,.053)
-hide=(.092,.039,.015)
-rust=(.27,.093,.027)
-iron=(.103,.101,.099)
-dark=(.018,.014,.012)
-yellow=(.435,.201,.006)
+    def save(name,a):
+        K.png(OUT+name+'.png',a.shape[1],a.shape[0],a.tobytes())
 
-class Figure:
-    def __init__(self):
-        self.parts = {}
-        self.random = np.random.default_rng(41)
+    def tile(kind,d,f):
+        x,y,_,key=original(kind,2*d,f)
+        dx,dy,px=data[key]
+        a=np.full((240,240,3),(191,159,116),np.uint8)
+        X,Y=120-4*x+dx,146-4*y+dy
+        dst=a[Y:Y+len(px),X:X+px.shape[1]]
+        dst[:]=np.minimum(255,px[:,:,2::-1]+dst*(1-px[:,:,3:]/255))
+        return a[40:200,40:200]
 
-    def piece(self,c,box=False):
-        return self.parts.setdefault((c,box),Part())
+    def strip(kind,f,dirs):
+        return np.concatenate([tile(kind,d,f) for d in dirs],axis=1)
 
-    def ball(self,c,p,r,R=None):
-        self.piece(c).ball(p,r,R)
+    for kind,(_,n) in {'idle':(960,1),'run':(1088,6)}.items():
+        for f in range(n):
+            row=strip(kind,f,range(8)).reshape(160,2,640,3).transpose(1,0,2,3).reshape(320,640,3)
+            save('audit_'+kind+str(f),row.repeat(4,0).repeat(4,1))
+    board=np.full((1216,2560,3),(191,159,116),np.uint8)
+    board[:1024,:1536]=read_rgb(DES+'gameview.png',1536,1024)
+    for i,(kind,d,f) in enumerate([('idle',0,0),('idle',4,0),('idle',2,0),('run',3,0)]):
+        x,y=1536+512*(i%2),512*(i//2)
+        board[y:y+512,x:x+512]=tile(kind,d,f)[8:136,16:144].repeat(4,0).repeat(4,1)
+    board[1040:1200,1280:]=strip('idle',0,range(8))
+    if os.path.isfile(OUT+'before.hds'):
+        b=open(OUT+'before.hds','rb').read()
+        data={}
+        for i in range(struct.unpack_from('<I',b,12)[0]):
+            v,w,h,m,x,y,c,r,o=struct.unpack_from('<4I4iI',b,20+36*i)
+            data[v,w,h,m]=x,y,np.frombuffer(b,np.uint8,c*r*4,o).reshape(r,c,4)
+        board[1040:1200,:1280]=strip('idle',0,range(8))
+    else:
+        board[1040:1200,:1280]=strip('run',1,range(8))
+    save('wasteland',board)
+    subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','96',
+                    OUT+'wasteland.png','--out',DES+'wasteland.jpg'],check=True)
+    if os.path.isfile(DES+'check-v3.jpg'):
+        save('both',np.concatenate([read_rgb(DES+'check-v3.jpg',1582,1472),sheet],1))
 
-    def box(self,c,p,r,R):
-        self.piece(c,True).box(p,r,R)
 
-    def rings(self,c,p,R,rows,fray=0):
-        part=self.piece(c)
-        start=len(part.v)
-        for j,(z,w,h) in enumerate(rows):
-            for i in range(20):
-                a=i*math.pi/10
-                k=1+.027*math.sin(7*a+j*.6)
-                dz=fray*math.sin(9*a) if j==0 else 0
-                part.v.append(p+R@V((k*w*math.cos(a),k*h*math.sin(a),z+dz)))
-        part.f.extend(tuple(start+i for i in face) for face in grid_faces(len(rows),20))
+def model(kind,f):
+    from common import Vector, Matrix
+    from rifleman import linear, grid_faces, superellipse
+    from soldier import ik
+    V=Vector
+    Z=V((0,0,1))
+    vertices, faces, colors = [], [], []
+    parts=[]
+    def finish(name):
+        parts.append((name,np.asarray(vertices),faces.copy(),linear(np.clip(colors,0,1))))
+        vertices.clear()
+        faces.clear()
+        colors.clear()
+    skin,dirt=(.545,.457,.392),(.48,.40,.351)
+    blue,pants=(.245,.314,.478),(.323,.306,.284)
+    hide,dark=(.375,.31,.26),(.285,.247,.22)
+    wrap=(.518,.485,.425)
+    def tube(profile, at, rot, color, projection=None, power=2.3, rag=False):
+        p = np.array(profile)
+        n = 48 if projection or color==gold else 12
+        rows = np.unique(np.r_[np.arange(p[0,0],p[-1,0],4),p[:,0]]) if projection else p[:,0]
+        x,y,cy = [np.interp(rows,p[:,0],q)[:,None] for q in p.T[1:]]
+        c,s = superellipse(n,power)
+        X,Y = x*c,y*s+cy
+        R = np.broadcast_to(rows[:,None],X.shape).copy().astype(float)
+        rgb = np.broadcast_to(color,(*X.shape,3)).copy().astype(float)
+        angle = np.arange(n)*math.tau/n
+        if projection:
+            front,back,y0,y1 = projection
+            t = (R-rows[0])/(rows[-1]-rows[0])
+            col = np.where(s<0,front+X*1.14,back-X*1.14)
+            r,g,b = tex[(y0+t*(y1-y0)).astype(int),col.astype(int)].transpose(2,0,1)
+            folds = np.sin(8*angle+R*.076+1.6*np.sin(3*angle))
+            if color==blue:
+                ridges = .055*folds+.036*np.cos(.17*R+4*angle)
+                X *= 1+ridges
+                Y *= 1+ridges
+                gain = np.where(b>1.12*r,np.clip((b/.39)**1.4,.48,1.55),.86)
+                gain *= 1+.17*folds
+                gain = gain**.68
+                gain[:,[0,24]] *= .52
+                if front==311 and y0==170:
+                    R -= 19*np.maximum(-c,0)*(1-t)
+            else:
+                gain=np.clip(g/.28,.63,1.22)*(1+.16*folds)
+            rgb *= gain[...,None]
+            if rag and color==blue:
+                patch=(abs(X-12)<19)&(abs(R-77+.22*X)<17)
+                rgb[patch]=(.425,.367,.327)
+                rgb[-2:]=(.32,.26,.208)
+        elif color==gold:
+            if rows[0]==38:
+                for a in (.3,1.54,2.48,3.92,5.48):
+                    rgb[(abs(angle-a)<.118)&(R>=42)&(R<=51)]=steel
+            else:
+                dent=np.exp(-((angle-3.73)/.27)**2-((R-1)/15)**2)
+                X *= 1-.118*dent
+                Y *= 1-.118*dent
+        else:
+            rgb *= (1+.115*np.cos(angle*3+R*.17))[...,None]
+            if color in (skin,dirt):
+                rgb *= (.96+.105*np.sin(4*angle+R*.095)+.086*np.cos(3*angle-R*.24))[...,None]
+        if rag:
+            R[-1] += 10*np.sin(angle*5)+6*np.sin(angle*9)
+            rgb[-1] *= .42
+        points = np.stack((X,Y,p[0,0]-R),-1).reshape(-1,3)
+        offset = len(vertices)
+        vertices.extend(points/414 @ np.array(rot).T + np.array(at))
+        colors.extend(rgb.reshape(-1,3))
+        faces.extend(tuple(offset+i for i in reversed(q)) for q in grid_faces(len(rows),n))
 
-    def limb(self,c,a,b,profile,fray=0):
-        R=(b-a).to_track_quat("Z","Y").to_matrix()
-        self.rings(c,a,R,[(t*(b-a).length,r,r) for t,r in profile],fray)
+    def limb(a,b,profile,color,projection=None,rag=False):
+        z = (a-b).normalized()
+        x = V((1,0,0)) if abs(z.x)<.96 else V((0,1,0))
+        y = z.cross(x).normalized()
+        rot = Matrix((y.cross(z),y,z)).transposed()
+        scale = (b-a).length*414/(profile[-1][0]-profile[0][0])
+        tube(profile,a,rot @ Matrix.Diagonal((1,1,scale)),color,projection,rag=rag)
 
-    def emit(self,W):
-        for (color,box),part in self.parts.items():
-            v=np.asarray(part.v)
-            colors=np.array(color)*self.random.uniform(.69,1.26,(len(v),1))
-            obj=coloured_mesh("mekanik",v,part.f,colors,cloth_material("scrap" if box else "cloth",
-                               .54 if box else .83,.28 if box else 0),W,not box)
-            if box:
-                bevel=obj.modifiers.new("worn edges","BEVEL")
-                bevel.width=.009
-                bevel.segments=2
+    def bar(a,b,w,col,h=None):
+        h = h or w
+        rot = (a-b).to_track_quat('Z','Y').to_matrix()
+        length = (a-b).length*414
+        tube([(0,w*.82,h*.82,0),(.1*length,w,h,0),(.9*length,w,h,0),
+              (length,w*.82,h*.82,0)],a,rot,col,None,5 if w!=h else 2)
 
-def build(d,f,pos):
-    m=Figure()
-    run=f>=0
-    swing=math.cos(f*math.pi/3) if run else 0
-    pelvis=V((0,0,.86+.045*math.cos(f*2*math.pi/3) if run else .937))
-    C=rz(.24*swing)@rx(.29 if run else .055)
-    T=lambda x,y,z: pelvis+C@V((x,y,z))
-    m.ball(pants,pelvis,(.188,.146,.132))
-    # Shirt and hump from the side profile, narrowing at the turquoise sash.
-    m.rings(blue,pelvis,C,[(.11,.207,.157),(.24,.181,.15),(.42,.24,.197),
-                           (.54,.261,.222),(.66,.224,.172),(.71,.15,.136)],.029)
-    m.ball(blue,T(0,.106,.526),(.253,.225,.30),C@rx(.23))
-    # Torn fabric exposing the darker underlayer along the crest.
-    for x,y,z,r in [(-.098,.214,.762,.04),(-.132,.182,.758,.023),(.13,.267,.64,.033)]:
-        m.ball(navy,T(x,y,z),(r,.022,r*.7),C@rx(.6))
-    for j in range(3):
-        m.ball(aqua,T(0,0,.182+j*.031),(.209,.177,.035),C@ry(.09-j*.08))
-    m.ball(aqua,T(0,.175,.21),(.045,.034,.061))
-    for sign in (-1,1):
-        m.box(aqua,T(.04*sign,.175,.122),(.032,.012,.103),C@ry(-sign*.19))
-    m.rings(hide,pelvis,C,[(.055,.206,.168),(.16,.215,.177)])
-    for j in range(2):
-        x=.052+.059*j
-        m.box(iron,T(x,-.179,.08),(.013,.013,.097),C@ry(-.12))
-        m.ball(iron,T(x+.01,-.179,.166),(.029,.018,.029))
-        m.ball(dark,T(x+.01,-.19,.178),.016)
-        m.ball(bone,T(-x,-.174,.042),(.015,.018,.084))
-        m.ball(bone,T(-x,-.174,-.021),.024)
-    m.box(hide,T(-.204,0,.094),(.045,.078,.067),C)
-    m.ball(hide,T(.215,0,.045),(.079,.099,.103),C)
-    for j in range(11):
-        t=j*.52
-        root=T(.215+.067*math.cos(t),.087*math.sin(t),.088)
-        tip=root+C@V((.036*math.cos(t),.028*math.sin(t),-.139-.024*math.sin(7*t)))
-        m.limb(spot if j%2 else (.158,.09,.043),root,tip,[(0,.032),(.6,.029),(1,.004)])
-
-    # Project the face ahead of the shoulders and tilt it up under the brim.
-    neck=T(0,-.214,.608)
-    H=rx(-.41)
-    head=lambda x,y,z: neck+H@V((x,y,z))
-    m.ball(skin,T(0,-.157,.554),(.128,.19,.137),C)
-    m.ball(skin,head(0,0,.056),(.143,.141,.171),H)
-    m.ball(skin,head(-.01,-.083,-.025),(.112,.098,.101),H)
-    m.ball(spot,head(.103,-.096,-.02),(.065,.064,.102),H)
-    for x,y,z in [(.139,-.14,.004),(.118,-.139,-.063),(.157,-.109,-.034)]:
-        m.ball(skin,head(x,y,z),.021)
-    m.ball(dark,head(-.008,-.176,-.035),(.073,.012,.018),H@ry(.11))
-    for x in (-.026,.002):
-        m.box(bone,head(x,-.189,-.035),(.01,.009,.015),H)
-    m.ball(spot,head(0,-.187,.005),(.035,.046,.03),H)
-    m.ball(dark,head(0,0,.074),(.157,.15,.028),H)
-    m.ball(yellow,head(0,0,.146),(.167,.177,.148),H)
-    m.ball(yellow,head(0,-.018,.149),(.192,.213,.021),H)
-    m.ball(yellow,head(0,.004,.16),(.027,.183,.151),H)
+    run=kind=='run'
+    sw=math.cos(f*math.pi/3) if run else 0
+    pel=V((0,0,.86+.045*math.cos(f*2*math.pi/3) if run else .937))
+    chest=Matrix.Rotation(.24*sw,3,'Z') @ Matrix.Rotation(.35 if run else .20,3,'X')
+    def body(x,row,y=0):
+        return pel+chest@V((x/414,y/414,(378-row)/414))
+    sash=(.414,.515,.632)
+    steel=(.386,.371,.35)
+    gold=(.577,.478,.203)
+    soot=(.19,.165,.14)
+    tube([(105,42,42,0),(128,77,59,0),(156,86,65,0),(226,78,64,-2),
+          (276,89,62,0),(299,96,67,-4),(323,80,56,0),(377,82,56,0)],
+         body(0,105),chest,blue,(311,1226,170,449))
     for s in (-1,1):
-        m.ball(skin,head(.158*s,-.023,.009+s*.029),(.061,.032,.052),H@ry(-.56*s))
-        m.ball(spot,head(.174*s,-.045,.015+s*.029),(.034,.018,.029),H)
-        m.ball(dark,head(.075*s,-.155,.069),(.081,.041,.08),H)
-        m.ball((.114,.325,.304),head(.075*s,-.183,.069),(.061,.028,.06),H)
-        m.ball((.41,.55,.441),head(.075*s-.018,-.206,.091),.014)
-        m.ball(iron,head(.161*s,-.016,.181),.021)
-        m.ball(rust,head(.122*s,.098,.199),(.023,.019,.012),H)
-        shoulder=T(s*.236,0,.508-.052*s)
+        bar(body(s*37,128,-48),body(0,216,-70),9,(.18,.223,.35))
+    bar(body(0,204,-71),body(-4,245,-74),4,wrap)
+    bar(body(-13,215,-74),body(11,215,-74),4,wrap)
+    for j in range(3):
+        tube([(0,84,62,0),(8,96,72,0),(21,92,68,0),(27,83,59,0)],
+             body(0,296+15*j),chest@Matrix.Rotation(.09*(-1)**j,3,'Y'),sash)
+    tube([(0,90,66,0),(5,95,69,0),(28,97,70,0),(33,94,64,0)],body(0,350),chest,hide)
+    bar(body(-21,365,-71),body(6,365,-71),12,steel,6)
+    bar(body(-91,351,-14),body(-100,413,-21),27,hide,24)
+    bar(body(-91,354,-14),body(-96,369,-21),30,dark,26)
+    for x,end in ((32,442),(59,459)):
+        bar(body(x,369,-84),body(x,end,-114),8,steel)
+        for s in (-1,1):
+            bar(body(x,373,-84),body(x+s*10,355,-82),5,steel)
+            bar(body(x,end,-114),body(x+s*9,end+15,-119),5,steel)
+    finish('shirt and belt')
+    neck=body(0,116,-23)
+    head=Matrix.Rotation(.08*sw,3,'Z') @ Matrix.Rotation(-.36,3,'X')
+    def face(x,r,y):
+        return neck+head@V((x/414,(y-18)/414,(110-r)/414))
+    bar(body(0,159),neck+Z*.089,35,dirt)
+    tube([(5,12,14,0),(22,40,47,0),(57,44,51,0),(76,41,49,-3),
+          (100,33,38,-11),(117,20,26,-19)],face(0,5,0),head,skin)
+    for s in (-1,1):
+        bar(face(s*41,53,0),face(s*42,83,0),9,dirt)
+        bar(face(s*4,55,-51),face(s*32,59 if s>0 else 67,-41),10 if s>0 else 15,skin)
+        bar(face(s*6,64 if s>0 else 72,-53),face(s*29,63 if s>0 else 77,-46),5,soot)
+        bar(face(s*31,83,-38),face(s*12,110,-43),8,(.486,.45,.415))
+    bar(face(0,54,-50),face(0,84,-61),9,skin)
+    bar(face(-17,98,-50),face(15,94,-51),4,soot)
+    bar(face(-16,109,-44),face(15,108,-44),9,(.49,.46,.439))
+    # Folded kerchief tucked under the back of the brim.
+    for j in range(3):
+        tube([(0,43,46,0),(10,52+j*2,52,0),(23,46,46,0)],
+             face(0,93+j*11,10),head@Matrix.Rotation(.13*(-1)**j,3,'Y'),wrap)
+    for j,(x,end) in enumerate(((-25,147),(1,163),(24,143))):
+        limb(body(x,82,26),body(x-5,end,69),
+             [(0,20,17,0),(27,26,21,0),(60,23,18,0),(85,15,10,0)],
+             wrap if j!=1 else (.56,.52,.46),rag=True)
+    finish('head')
+    # Pressed shell, rolled brim, raised centre rib and webbing.
+    tube([(-25,7,9,0),(-22,24,28,0),(-13,39,45,0),(0,49,54,0),
+          (19,54,61,0),(39,56,64,0),(43,55,63,0)],face(0,-25,0),head,gold,power=2)
+    tube([(38,56,64,0),(42,69,80,-4),(46,71,82,-4),(51,70,81,-4),
+          (53,55,64,0)],face(0,38,0),head,gold,power=2)
+    rib=[(-55,6),(-44,-14),(-26,-26),(0,-30),(26,-26),(44,-14),(55,6)]
+    for (y,r),(yy,rr) in zip(rib,rib[1:]):
+        bar(face(0,r,y),face(0,rr,yy),8,(.65,.521,.185),6)
+    tube([(0,57,64,0),(15,59,67,0)],face(0,19,0),head,soot,power=2)
+    for s in (-1,1):
+        bar(face(s*22,15,-53),face(s*22,15,-67),14,soot)
+        bar(face(s*22,15,-66),face(s*22,15,-70),11,(.152,.146,.14))
+    bar(face(-9,17,-63),face(9,17,-63),4,hide)
+    finish('helmet')
+    for i,s in enumerate((-1,1)):
+        hip=pel+V((s*.099,s*.035*sw,0))
         if run:
-            hand=pelvis+V((s*.324,-.12-s*.43*swing,.113+.16*swing**2+.042*s*swing))
-        else:
-            hand=T(-.443,-.189,.694) if s<0 else T(.168,-.155,.204)
-        elbow,hand=ik(shoulder,hand,.321,.332 if s<0 else .353,C@V((s*.86,.39,-.87)))
-        if not run and s<0:
-            elbow=T(-.425,-.123,.327)
-            hand=T(-.449,-.134,.68)
-        m.ball(blue,shoulder,(.112,.127,.13),C)
-        m.limb(blue,elbow,shoulder,[(.39,.104),(.63,.111),(1,.116)],.031)
-        if s<0:
-            # The hammer is the end of the prosthesis. Its socket follows the elbow.
-            m.limb(iron,shoulder,elbow,[(0,.063),(.51,.073),(1,.06)])
-            m.limb(rust,shoulder,elbow,[(.65,.08),(.9,.08)])
-            m.ball(dark,elbow,.083)
-            m.ball(iron,elbow+V((-.06,0,0)),.047)
-            axis=(hand-elbow).normalized()
-            across=axis.cross(V((1,0,0))).normalized()
-            A=Matrix((across,axis.cross(across),axis)).transposed()
-            def tool(z): return hand+A@V((0,0,z))
-            m.limb(iron,elbow,tool(.094),[(0,.048),(.8,.051),(1,.043)])
-            for k in (-1,1):
-                offset=A@V((k*.054,0,0))
-                m.limb(dark,elbow+offset,hand+offset,[(0,.021),(1,.021)])
-            for z in (-.242,-.064,.018):
-                m.limb(rust,tool(z),tool(z+.044),[(0,.077),(1,.076)])
-            m.box(iron,tool(.131),(.084,.148,.081),A)
-            for k in (-1,1):
-                m.box((.155,.149,.142),tool(.131)+A@V((0,k*.139,0)),(.088,.022,.083),A)
-            m.ball(rust,tool(.131)+A@V((-.079,.062,.047)),(.01,.045,.022),A)
-        else:
-            m.limb(skin,shoulder,elbow,[(0,.064),(.66,.053),(1,.038)])
-            m.ball(skin,elbow,.046)
-            m.limb(skin,elbow,hand,[(0,.04),(.25,.051),(.9,.03),(1,.035)])
-            m.ball(spot,elbow.lerp(hand,.34)+V((.037,0,.008)),.019)
-            m.ball(skin,hand,(.051,.043,.055))
-            for j in range(4):
-                a=hand+V((.019*j-.035,-.021,-.015))
-                m.limb(skin,a,a+V((-.045,-.018,-.084+.009*j)),[(0,.015),(1,.009)])
-        hip=pelvis+V((s*.099,s*.035*swing,0))
-        if run:
-            ph=(f+(3 if s>0 else 0))%6
+            ph=(f+3*i)%6
             y,lift,pitch=[(-.48,.13,.14),(-.184,0,0),(.186,.025,.19),
                           (.49,.204,.98),(.32,.385,1.19),(-.135,.208,.61)][ph]
             ankle=V((s*.09,y,.092+lift))
@@ -254,45 +304,152 @@ def build(d,f,pos):
             pitch=0
             ankle=V((s*.166,-s*.041,.091))
         knee,ankle=ik(hip,ankle,.437,.438,V((s*.14,-1,.06)))
-        m.limb(pants,knee,hip,[(-.027,.091),(.12,.084),(.48,.093),(.85,.102),(1.1,.09)],.019)
+        thigh=(knee-hip).normalized()
+        calf=(ankle-knee).normalized()
+        limb(hip-thigh*.09,knee+thigh*.05,[(0,40,44,0),(42,46,49,0),(112,40,44,0),
+             (179,36,38,0),(211,38,39,0)],pants,(311+s*67,1226-s*67,582,704),True)
+        limb(knee-calf*.057,ankle,[(0,22,24,0),(41,24,25,3),(74,26,27,5),
+             (126,17,19,3),(166,14,15,0),(191,17,18,0)],dirt)
         if s<0:
-            m.limb(aqua,knee,hip,[(.28,.098),(.32,.10),(.45,.098)])
-        m.ball(skin,knee,.067)
-        m.limb(skin,knee,ankle,[(0,.063),(.21,.069),(.33,.071),(.72,.039),(1.05,.043)])
-        F=rz(s*.12)@rx(pitch)
-        foot=lambda y,z: ankle+F@V((0,y,z))
-        m.ball(hide,foot(-.061,-.077),(.071,.158,.018),F)
-        m.ball(skin,foot(-.065,-.041),(.065,.15,.05),F)
-        for j in (-1,0,1):
-            m.ball(bone,foot(-.201,-.061)+F@V((.036*j,0,0)),(.018,.046,.021),F)
-        for y in (-.036,-.135):
-            m.ball((.145,.074,.034),foot(y,-.036),(.069,.021,.051),F)
-    W=Matrix.Translation(pos)@Matrix.Rotation(math.pi-d*math.pi/4,4,"Z")@Matrix.Scale(METER*.87,4)
-    m.emit(W)
-
-CW,CH,AX,AY=48,48,18,27
-def draw(kind,dirs,times,samples):
+            for j in range(3):
+                a=knee-thigh*(.061-j*.036)
+                bar(a,a+thigh*.046,44-j,sash)
+        foot=Matrix.Rotation(s*.18,3,'Z')@Matrix.Rotation(pitch,3,'X')
+        tube([(0,17,20,0),(20,22,34,-9),(36,26,51,-28),(48,26,53,-29)],
+             ankle+foot@V((0,0,.045)),foot,dirt,None,2.7)
+        tube([(0,29,57,-28),(10,29,57,-28)],ankle-foot@Z*.066,foot,soot,None,3)
+        for y in (-.134,-.032):
+            bar(ankle+foot@V((-.061,y,-.008)),ankle+foot@V((.061,y,-.008)),10,hide)
+        # Three separate overlapping panels per leg. Ends follow the knee.
+        for j,(dx,dy,length) in enumerate([(-9,-66,74 if i==0 else 55),
+              (s*59,0,49 if i==0 else 98),(0,68,54 if i==0 else 104)]):
+            a=body(s*49+dx,369,dy)
+            radial=V((dx/414,dy/414,0))
+            if run:
+                # Follow the thigh normal even when the knee is raised horizontally.
+                radial=(-Z).rotation_difference(thigh)@radial
+                a=a.lerp(hip+radial-thigh*.055,.84)
+            b=hip.lerp(knee,length/190)+radial
+            w,h=(16,54) if j==1 else (43,15)
+            profile=[(0,w,h,0),(43,w,h,0),(86,w*.8,h*.8,0),(110,w*.29,h*.42,0)]
+            projection=(311+s*42,1226-s*53,463,624)
+            if run:
+                orient=(-Z).rotation_difference(b-a).to_matrix()
+                tube(profile,a,orient@Matrix.Diagonal((1,1,(b-a).length*414/110)),
+                     blue,projection,rag=True)
+            else:
+                limb(a,b,profile,blue,projection,True)
+        finish('leg')
+    for s in (-1,1):
+        shoulder=body(s*76,145 if s<0 else 169)
+        if s<0:
+            target=body(-147,136+25*sw,-92)
+            pole=V((-.14,-.13,-1))
+        else:
+            target=pel+V((.29,-.20-.26*sw,.055+.11*sw)) if run else body(99,333,-55)
+            pole=V((1,.62,-.31))
+        el,_=ik(shoulder,target,.311,.316,pole)
+        u=(el-shoulder).normalized()
+        v=(target-el).normalized()
+        k=.96 if s<0 else .83
+        limb(shoulder-u*.055,el+u*.034,[(0,13,14,0),(27,26*k,26*k,0),(68,21*k,22*k,0),
+             (100,22*k,23*k,0),(145,16,17,0),(169,12,14,0)],skin)
+        limb(el-v*.035,target,[(0,12,13,0),(23,18*k,18*k,0),(53,21*k,20*k,0),
+                              (97,15,17,0),(141,13,14,0)],dirt)
+        limb(target-v*.045,target+v*.056,
+             [(0,14,14,0),(21,22,22,0),(35,23,21,0),(47,15,16,0)],skin)
+        if s>0:
+            limb(shoulder-u*.067,shoulder+u*.117,[(0,22,29,0),(28,33,44,0),(76,31,42,0)],
+                 blue,(405,1134,183,250),True)
+            for j in range(3):
+                a=target+V((.012*j,-.035,.02-.021*j))
+                bar(a,a+V((-.053,-.022,-.025)),6,dirt)
+        else:
+            offset=V((-.039,-.021,0))
+            bar(el+offset,el.lerp(target,.81)+offset,10,steel)
+            for t in (.13,.64):
+                bar(el.lerp(target,t),el.lerp(target,t+.12),25,hide)
+            for j in range(3):
+                a=target+V((-.037,-.031,.024-.023*j))
+                bar(a,a+V((.074,-.004,0)),7,skin)
+        finish('arm')
+        if s<0:
+            axis=(chest@V((-.09,.75+.19*sw,1))).normalized()
+            def handle(z):
+                return target+axis*z
+            bar(handle(-.231),handle(.19),12,hide)
+            bar(handle(-.231),handle(-.198),16,steel)
+            bar(handle(.097),handle(.155),19,soot)
+            lateral=chest@V((.885,-.46,.2))
+            def hammer(t):
+                return handle(.196)+lateral*t
+            bar(hammer(-.144),hammer(.144),32,steel,36)
+            for j in (-1,1):
+                bar(hammer(j*.108),hammer(j*.147),34,(.419,.394,.361),37)
+            bar(hammer(-.08)+Z*.074,hammer(-.028)+Z*.074,8,hide)
+            finish('hammer')
+    return parts
+def draw(step):
+    from common import reset, short_shadows, bpy, Matrix, METER, ground, camera, render, mesh_object
+    from rifleman import cloth_material,coloured_mesh
+    global tex
     sc=reset()
     short_shadows()
-    w,h=CW*len(dirs),CH*len(times)
-    for row,f in enumerate(times):
+    im=bpy.data.images.load(DES+'turnaround.png')
+    tex=np.empty(im.size[0]*im.size[1]*4,np.float32)
+    im.pixels.foreach_get(tex)
+    tex=tex.reshape(im.size[1],im.size[0],4)[::-1,:,:3]
+    mat=cloth_material('linen',.86)
+    mat.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.06
+    # Diffuse return of light from weathered cloth and hide in the folds.
+    nt=mat.node_tree
+    bsdf=nt.nodes['Principled BSDF']
+    pigment=next(n for n in nt.nodes if n.type=='ATTRIBUTE')
+    nt.links.new(pigment.outputs['Color'],bsdf.inputs['Emission Color'])
+    bsdf.inputs['Emission Strength'].default_value=.55
+    # Reduce hard direct reflections on the powdery surfaces.
+    mix=next(n for n in nt.nodes if n.type=='VECT_MATH')
+    attenuate=nt.nodes.new('ShaderNodeVectorMath')
+    attenuate.operation='SCALE'
+    attenuate.inputs['Scale'].default_value=.67
+    nt.links.new(mix.outputs[0],attenuate.inputs[0])
+    nt.links.new(attenuate.outputs[0],bsdf.inputs['Base Color'])
+    preview=step=='preview'
+
+    rows=[-1,0,2] if preview else range(-1,6)
+    dirs=[0,2,3,4] if preview else range(8)
+    cache={}
+    for row,f in enumerate(rows):
         for col,d in enumerate(dirs):
-            # The original mirrors the side gait, including the tool arm.
-            build(d,(f+3)%6 if f>=0 and d in (1,2,3) else f,ground(col*CW+AX,row*CH+AY+3.5))
-    x,y=w*PX+20,-h*PX/SE-20
-    mesh_object("ground",[(-20,y,0),(x,y,0),(x,20,0),(-20,20,0)],[(0,1,2,3)]).is_shadow_catcher=True
-    camera(sc,w,h,4)
-    render(sc,"mekanik_"+kind+".png",samples,transparent=True)
+            phase=(f+3)%6 if f>=0 and d in (1,2,3) else f
+            if phase not in cache:
+                cache[phase]=model('run' if f>=0 else 'idle',phase)
+            parts=cache[phase]
+            pos=ground(col*CW+AX,row*CH+AY+3.5)
+            W=Matrix.Translation(pos)@Matrix.Rotation(math.pi-d*math.pi/4,4,'Z')@Matrix.Scale(.87*METER,4)
+            for name,v,faces,rgb in parts:
+                coloured_mesh(name,v,faces,rgb,mat,W)
+    mesh_object('sand',[(-20,-100,0),(100,-100,0),(100,20,0),(-20,20,0)],[(0,1,2,3)]).is_shadow_catcher=True
+    camera(sc,len(dirs)*CW,len(rows)*CH,4)
+    render(sc,'mekanik_'+step+'.png',7 if preview else 24,transparent=True)
 
-if sys.argv[-1]=="preview":
-    draw("preview",[0,2,3,4],[-1,0,2],8)
+    if preview:
+        from hdpack import load
+        pixels=load(OUT+'preview.png')
+        solid=pixels[pixels[...,3]>242]
+        rgb=solid[:,2::-1]/255
+        lum=rgb[rgb.max(-1)>.1]@np.array([.299,.587,.114])
+        print('preview tone',lum.mean(),(lum>.75).mean(),'blue',rgb[solid[:,4]>128].mean(0)*255)
 
-if sys.argv[-1] in ("full","finish"):
-    draw("full",range(8),range(-1,6),24)
 
-if sys.argv[-1] in ("pack","finish"):
+        a=pixels[:,:,:3][:,:,::-1]+(1-pixels[:,:,3:4]/255)*palette[0]
+        K.png(OUT+'test.png',a.shape[1],len(a),np.clip(a,0,255).astype(np.uint8).tobytes())
+
+CW,CH,AX,AY=48,48,18,27
+def pack():
+    from hdpack import Pack,load
     pack=Pack()
-    sheet=load(OUT+"/mekanik_full.png")
+    sheet=load(OUT+"full.png")
     for kind,off,dirs,n in [("idle",960,range(0,8,2),1),("run",1088,range(8),6)]:
         for d in dirs:
             assert len(frames(off+d*8))==n
@@ -300,3 +457,15 @@ if sys.argv[-1] in ("pack","finish"):
                 pack.add(kind,MOBD,off+d*8,d,f,sheet,d,f+(kind=="run"),(CW,CH),(AX,AY))
     pack.save("mekanik")
     check()
+
+if __name__=='__main__':
+    step=sys.argv[-1]
+    if step=='check':
+        check()
+    elif step=='preview':
+        draw(step)
+    else:
+        if step in ('full','finish'):
+            draw('full')
+        if step in ('pack','finish'):
+            pack()

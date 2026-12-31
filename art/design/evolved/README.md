@@ -20,6 +20,18 @@ find and trust animals more than machines. They believe angry gods, the Scourge,
 science and politics, and call oil the blood of the earth. The emblem on the KKND 2 site is black on red: a face below a
 sun with rays.
 
+In the missions and the manual they call the Survivors "Symmetrics". So not being symmetrical is their own mark: both leaders in the videos
+have one half of the face sagged and grown over, the other half is ordinary. About 60 years lie between the war and the return of the Survivors.
+
+## Wasteland look: people, not monsters
+
+Decided by the user on 2026-12-30: the design has to be believable, it need not be a monster. This replaces the tumours, humps, claws, goblin faces and
+bone spikes of the drawings before (`art/queue/REVISE_MUTANTS.md`).
+
+- Human anatomy. Asymmetry shows at first glance: face as in `art/design/characters/leader.jpg`, one shoulder higher, one arm stronger. Skin burnt by the sun, blotchy, scarred, thin hair.
+- Canon that stays: the bazooka man has more eyes than two (one small additional eye), the skin of the pyromaniac does not burn, the shotgun is a PUMP action, not a double barrel.
+- Tribal signs sparingly: war paint, amulets, half a sun painted by hand in rust-red ochre with uneven strokes on one side (our own idea). Never a white disc with regular rays on blue: that looks like a real national emblem. Clothes and colours as in the sprites.
+
 ## Units
 
 What the sources say about looks and character. No entry means that the manual gives nothing useful for a drawing.
