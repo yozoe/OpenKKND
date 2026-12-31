@@ -461,6 +461,32 @@ async function tankers(g, map) {
     g.note(`${last.length} tankers`);
 }
 
+// Every button of the Survivors: soldiers, vehicles, buildings, towers, air strike
+async function icons(g, colour = false) {
+    if (colour) {
+        await g.mainMenu();
+        await g.menu(320, 409);
+        await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
+        await g.frames(60);
+        await g.menu(210, 140);
+        await g.frames(30);
+        await g.menu(210, 161 + 16 * 2 + 8);
+        await g.frames(30);
+    }
+    const start = await startKaos(g, false, NO_FUTURE, colour, colour), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    await g.js('Module._test_add_cash(30000)');
+    for (const [unit, x, y] of [[58, 90, 400], [60, 260, 400], [65, 430, 400], [48, 90, 200]]) await g.js(`Module._test_spawn(${unit}, ${start.side}, ${left + x}, ${top + y})`);
+    await g.js('Module._test_set_speed(800)');
+    await g.until('the buildings', s => [58, 60, 65, 48].every(u => own(s, u).some(b => !b.building)), 60);
+    await g.js('Module._test_all_upgrades(1)');
+    await g.frames(400);
+    await g.js('Module._test_set_speed(100)');
+    for (const y of [80, 112, 144, 176, 208]) { await g.click(-15, y); await g.frames(40); }
+    await g.mouse('mouseMoved', 200, 60);
+    await g.frames(20);
+    await g.picture('menus');
+}
+
 // Starting money and colour in Kaos Mode
 async function lists(g) {
     await g.mainMenu();
@@ -902,6 +928,8 @@ export default {
             await g.picture('open-again');
         },
     },
+    icons: { about: 'all production menus of the Survivors, in blue', slow: true, run: g => icons(g) },
+    icons2: { about: 'the same in another colour', slow: true, run: g => icons(g, true) },
     gallery: {
         about: 'pictures of the gallery: the titles and four drawings, two of them the last ones of a column', slow: true,
         async run(g) {

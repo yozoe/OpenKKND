@@ -102,8 +102,51 @@ def exterior(mask):
     return seen
 
 
-def cut(path):
-    a = m.read_image(str(path))
+# Where the large view ends on the wasteland sheets, part of the width. The smaller views right of it are not used.
+SPLIT = dict(rifleman=.655, flamer=.685, pickup=.683, dirtbike=.668, atv=.692, autocannon_tank=.68, anaconda_tank=.70, barrage_craft=.68,
+             oil_tanker=.692, mobile_derrick=.668, atv_flamethrower=.668, mobile_outpost=.664, bomber=.663, outpost=.61, machine_shop=.67,
+             power_station=.63, repair_bay=.66, research_lab=.615, guard_tower=.60, cannon_tower=.61, missile_battery=.55, drillrig=.668)
+BUILDINGS = dict.fromkeys('outpost machine_shop power_station repair_bay research_lab guard_tower cannon_tower'.split(), 'broad')   # soil round the foot
+BUILDINGS['missile_battery'] = 'thin'
+REACH = dict(rifleman=.69, anaconda_tank=.752)      # a barrel that crosses the border
+
+
+def largest(mask):
+    """Only the largest connected part."""
+    left, best = mask.copy(), None
+    while left.any() and (best is None or left.sum() > best.sum()):
+        y,x = np.argwhere(left)[left.sum()//2]
+        part = np.zeros_like(mask)
+        part[y,x] = True
+        stack = [(y,x)]
+        while stack:
+            y,x = stack.pop()
+            for j,i in ((y-1,x),(y+1,x),(y,x-1),(y,x+1)):
+                if 0<=j<mask.shape[0] and 0<=i<mask.shape[1] and left[j,i] and not part[j,i]:
+                    part[j,i] = True
+                    stack.append((j,i))
+        left &= ~part
+        if best is None or part.sum() > best.sum():
+            best = part
+    return best
+
+
+def main_view(name, path):
+    """The large view of a wasteland sheet as a picture of its own, on one background."""
+    a = m.read_image(str(path))[...,:3].astype('f')
+    split = round(a.shape[1]*SPLIT.get(name,.65))
+    view = a[:,:split]
+    if name in REACH:
+        # The barrel lies on the sand of the smaller views: move that sand to the colour of the large view.
+        beyond = a[:,split:round(a.shape[1]*REACH[name])].copy()
+        sand = np.median(beyond[:40],(0,1))
+        beyond[np.abs(beyond-sand).max(2)<34] = np.median(view[:20],(0,1))
+        view = np.hstack((view,beyond))
+    return cut(view, True, BUILDINGS.get(name))
+
+
+def cut(path, one=False, soil=None):
+    a = path if one else m.read_image(str(path))
     # Work above final resolution to retain thin weapons and spokes.
     ratio = min(1, 720/max(a.shape[:2]))
     a = scale(a, *[round(s*ratio) for s in a.shape[:2]])
@@ -121,15 +164,33 @@ def cut(path):
         flat = ground & (neutral<6) & (abs(g-bg[1])<13)
         inside = np.minimum.reduce([np.roll(flat,(i,j),(0,1)) for i in (-5,0,5) for j in (-5,0,5)])
         outside |= flat & np.maximum.reduce([np.roll(inside,(i,j),(0,1)) for i in (-5,0,5) for j in (-5,0,5)])
+    if soil:
+        # Its light rim would look like the edge of a sticker.
+        if soil == 'thin':
+            smooth = np.dstack([m.blur(c,1.5) for c in (r,g,b)])
+            light = (smooth[...,0]-smooth[...,2]>9) & (smooth[...,0]>smooth[...,1]) & (smooth[...,1]>118)
+        else:
+            light = (r-b>24) & (r>g) & (g>112)
+        light &= np.arange(len(a))[:,None] > .45*len(a)
+        outside |= exterior(outside | light)
     # Contract the matte a fraction to drop edge pixels mixed with the ground.
-    core = ~outside
+    core = largest(~outside) if one else ~outside
     alpha = core * (.15 + .85*np.minimum.reduce([np.roll(core,s,axis=k) for k in (0,1) for s in (-1,1)]))
     # Lift dark uniforms against B's charcoal backing while preserving highlights.
-    a = 255*(a/255)**.81
-    a += .16*(a-a.mean(2,keepdims=True))
+    if one:
+        # The blue of the finished models, stronger than in the drawings.
+        a = 255*(a/255)**.9
+        blue = ((a[...,2]-a[...,0])/np.maximum(a[...,2],20)*4-.35).clip(0,1)[...,None]
+        grey = a.mean(2,keepdims=True)
+        a = a*(1-blue) + blue*(grey*[.45,.86,1.66]*1.12)*.85 + blue*.15*a
+        a += .22*(a-a.mean(2,keepdims=True))
+    else:
+        a = 255*(a/255)**.81
+        a += .16*(a-a.mean(2,keepdims=True))
     return crop(rgba(a.clip(0,255))*alpha[...,None]).astype('f')
 
 
+SURVIVORS = 'rifleman swat flamer sapper rpg_launcher sniper saboteur technician general'.split()
 INFANTRY = set('rifleman swat flamer sapper rpg_launcher sniper saboteur technician general berserker shotgunner '
                'pyromaniac rioter bazooka crazy_harry vandal mekanik chieftan'.split())
 slots = m.read_image(str(design/'b/slots.png'))
@@ -155,7 +216,11 @@ def subjects(names):
         n = 2 if i==2 else 3
         for name, cell in zip(group.split(), (c for row in np.array_split(sheet,n) for c in np.array_split(row,n,axis=1))):
             art[name] = chroma(cell)
-    for name in sorted(set(names.values()) | {'chieftan','general'}):
+    for name in sorted(set(names.values()) | {'chieftan','general','guard_tower','bomber','power_station'}):
+        sheet = design.parent/'style-goal/wasteland'/(name+'.png')
+        if sheet.exists():
+            art[name] = main_view(name, sheet)
+            continue
         path = design.parent/name/'gameview.png'
         if path.exists() and name not in art:
             art[name] = cut(path)
@@ -274,8 +339,10 @@ def build():
         canvas = tile.copy()
         if name in INFANTRY:
             # a whole figure would be tiny: only down to the thighs
-            figure = art[name]
-            stamp(canvas,crop(figure[:round(.62*len(figure))]),size=112)
+            figure = crop(art[name][:round(.62*len(art[name]))])
+            h = round(112*len(figure)/max(figure.shape[:2]))
+            # those of the Survivors stand on the lower edge of the button
+            stamp(canvas,figure,y=119-h+h//2 if name in SURVIVORS else 63,size=112)
         else:
             stamp(canvas,art[name])
         return canvas

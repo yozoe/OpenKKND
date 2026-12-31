@@ -75,6 +75,13 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Windows checks, pending: Kaos Mode, build each of the eight and let them be damaged and destroyed, own and enemy colour; send a tanker to the power station, repair a vehicle in the repair bay, order an air strike.
   Expected: no jump between the stages, flag, radar, fans, light rings and repair arm move, shadow under the bomber. Repeat without `HD/`: original pictures.
 
+### Sidebar icons of the Survivors in the wasteland look
+
+- All 25 unit and building buttons of the Survivors and their five category buttons show the approved wasteland drawings. `art/prototype/units/sidebar.py` cuts the large view out of `art/design/style-goal/wasteland/<unit>.png`
+  (`SPLIT`: where it ends), removes light soil round buildings and gives the blue the strength of the finished models. A unit without such a drawing keeps its icon: the Evolved buttons are byte for byte the same.
+- Browser build: test `icons` opens all menus, `icons2` the same in another team colour; all default tests pass.
+- Windows checks, pending: Kaos Mode as Survivors, build outpost, machine shop and research lab, open every menu, in blue and in another colour. Expected: icons match the units on the map, darker while a menu is open.
+
 ### Cartridges
 
 - Machine guns throw out empty cartridges: autocannon tank, ATV, pickup, guard tower, monster truck, sidecar bike, machine gun nest, rotary cannon. The table `breeches` in `src/HdEffects.cpp` says where
