@@ -1,0 +1,6 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else exactly as it is:
+- The two poles with the metal balls are too thick. In original.png each has a thick, cone-shaped brown wooden foot that stands on the tower roof, about a third of its height, and above it a THIN straight pole, about a fifth as wide as the ball. Balls keep their size.
+- The stakes of the palisade look like sharpened pencils with clean pale points. In original.png they are ragged: old dark, almost black, split posts of very uneven height and thickness, broken and weathered at the top, a few bluntly pointed, no pale tips.
+Everything must fit into the picture, no text.

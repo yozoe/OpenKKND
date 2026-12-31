@@ -1,0 +1,9 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else exactly as it is:
+original.png is a new, corrected picture: first the foot alone, then the turning turret in three directions. The turret sits on the foot. The draft was made after a wrong picture:
+- The tall, stepped block that rises like a tower behind and above the gun does not exist. Remove it completely. In original.png the gun itself is the highest part: a heavy, simple, dark grey cast-iron cradle, low, holds the gun; the gun slopes, its rear end is the highest point and carries the round copper cap with the small blue middle, the dark bundle of barrels points down and forward from there. No stepped blocks at all, no science fiction.
+- The foot is much lower and flatter: a wide, flat blue dome, only about a quarter as high as wide, with broad flat blue feet that run out low onto the ground. The turret disc lies directly on it.
+- The gun is BENT in the draft: the blue rear part and the bundle of barrels do not lie on one line, as if broken in the middle. The whole gun has ONE perfectly straight axis: copper cap, blue rear part, bundle of barrels and the three blue bands all sit centred on the same straight line, one behind the other; all barrels are straight, parallel to this axis and to one another, equally long, evenly arranged in a ring around it; the bands stand at right angles to it. Check this in all three views.
+- The four thin copper pipes on each side and the pale cylinders stay.
+Everything must fit into the picture, no text.

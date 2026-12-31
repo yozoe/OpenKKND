@@ -104,6 +104,10 @@ def make(unit, attempt):
         prompt += "\n" + open(ROOT + "/art/queue/REVISE%s.md" % ("_BUILDING" if unit in BUILDINGS else "")).read()
         if unit in EVOLVED and kind == "infantry":
             prompt += "\n" + open(ROOT + "/art/queue/WASTELAND_EVOLVED.md").read()
+        elif unit in EVOLVED:
+            prompt += "\n" + open(ROOT + "/art/queue/WASTELAND_EVOLVED_UNITS.md").read()
+        elif unit in BUILDINGS and BUILDINGS[unit][1] == "Evolved":
+            prompt += "\n" + open(ROOT + "/art/queue/WASTELAND_EVOLVED_BUILDINGS.md").read()
         own = ROOT + "/art/queue/REVISE_%s.md" % unit
         if os.path.exists(own):
             prompt += "\n" + open(own).read()

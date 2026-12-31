@@ -1,0 +1,9 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else exactly as it is:
+- The gun is straight now: keep its axis, the barrels, the three narrow blue bands, the low foot and all positions exactly.
+- The rear part of the gun, behind the first band, is all blue now. In original.png it is a heavy DARK GREY body of rough cast iron, a little thicker than the bundle of barrels, broad and strong, joined to the cradle; only one narrow blue ring lies between it and the barrels. At its very end sits a SMALLER round copper cap, about half as wide as the body, with a small blue middle. All centred on the same straight axis, in all three views.
+- The rust is spread as an even pattern of small speckles, like camouflage. Instead: calm blue surfaces put together from a few old plates of slightly different shade with seams; wear only in few LARGE irregular places along edges and where people climb, rust runs below bolts, dust at the bottom.
+- Exactly four pale cylinders and four copper pipes on each side, in all views.
+- Repeated editing has laid a fine, even, scale-like or woven pattern over clay, metal and soil. Remove it: paint natural, calm surfaces as in surface.png (an older drawing: take only the painting of the surfaces from it, not its shapes).
+Everything must fit into the picture, no text.

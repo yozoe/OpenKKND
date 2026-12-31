@@ -1,12 +1,11 @@
-### Reason for this revision: paint too bright and clean
+Approved drawing: `art/design/style-goal/wasteland/monster_truck.png`. Read `WASTELAND_EVOLVED_UNITS.md` first.
 
-The drawing `gameview.png` is approved, do NOT draw anew. The packed truck does not look like it: bright, even royal blue like a new toy,
-nearly without wear, while the original is a dark navy, almost black truck with a few light blue spots.
+Small old pickup body on FOUR giant tyres. Tables 896 (idle, 16 x 1), 1024 (driving, 16 x 2). The roof gun is table 704 of the same MOBD, 16 directions, at present only in `bin/HD/pickup.hds`.
 
-1. Paint: darker and less saturated blue as in the drawing and the original, lighter only at the bonnet and edges. It still has to be read as blue by
-   the team colour mask (check that the mask covers the paint, compare with `pickup`).
-2. Wear from the drawing, in shapes that survive at game size (4 to 12 HD pixels): chipped paint down to rust and steel along edges, bonnet, doors
-   and the rim of the loading bed, rust at joints, dust on the lower body and tyres. The same marks in all directions and frames.
-3. What makes it Evolved: the hide with crossed bones on the doors, larger bone horns at the bumper, some hide or rope on the bed. All of
-   it inside the present outline.
-4. Shadow not longer than that of `pickup`. Leave wheels, size, position, tables and the gun mount.
+- Tyres nearly as high as the body, wide apart, deep treads as geometry, dusty grey-brown; axles, springs and shaft visible with air below the body.
+- Short bonnet, small cab with wire mesh instead of glass, flat open bed with low walls, empty. Blue as given above, bonnet lit a little more, bed darker. One headlamp, pale bent pipe as bumper, wooden beam tied to one side of the bed.
+- Gun: render table 704 anew as slim dark steel machine gun with thin barrel, box, short belt and simple post, as in the drawing, about 80 % of the present size, attachment and muzzle direction unchanged, no shadow, and put these 16 pictures into `monster_truck.hds` (do not touch `pickup.hds`).
+
+### Second pass
+
+Shape, tyres, tables and gun are right: keep them. Paint only: the blue is too bright and saturated, with cloudy light and dark patches like a watercolour. Calm sheet metal, blue as in `oil_tanker.hds` (rgb about 45 72 138), each plate one shade; bed floor darker with scraped bare steel in the middle; rust and worn steel along bonnet, roof edges, wheel arches and tailgate, large; dust on the lower body. Bumper dull steel.

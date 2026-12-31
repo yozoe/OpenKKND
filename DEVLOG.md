@@ -59,6 +59,32 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2026-12-31
 
+### Wasteland look for the buildings of the Evolved
+
+- New models after drawings approved by the user for all ten: clan hall, blacksmith, power station, beast enclosure, machinegun nest, grapeshot tower, rotary cannon, alchemy hall, menagerie, holding pen. Rules: `art/queue/WASTELAND_EVOLVED_BUILDINGS.md`,
+  own notes in `REVISE_<unit>.md`. Drawing and model side by side: `art/design/style-goal/wasteland/models-evolved-buildings.jpg`.
+- The unfolding clan hall begins with the new wagon; the scorpion in the beast enclosure is the new one.
+- The stepped dark block on the rotary cannon is the last construction stage, as in the original. The barrels come when it is finished.
+- New test scenes, only when named: `evolvedbuildings1` to `evolvedbuildings3` (made, finished, damaged, destroyed, in two colours).
+  `towercasings` now waits until the rotary cannon is really finished; before, it never fired there.
+- Browser build: these scenes, `evolved`, `muterebuild`, `casings`, `towercasings`, `battle` with 160 units at 62 to 63 fps and all default tests pass. Sprite count and hashes agree with the packs before. The rotary cannon was seen firing, flash and cartridges come from the gun.
+- Still in the older look: the sidebar icons of the Evolved.
+- Windows checks, pending: Kaos Mode as the Evolved, unfold the wagon, build each of the ten (the holding pen is only in the campaign), let them be damaged and destroyed, own and enemy colour; send a tanker to the power station, heal a beast in the menagerie, let the three towers
+  fire in several directions. Expected: the red arrow points to the power station, turrets sit on their foot, saw blades, winch, smoke and scorpion move without a jump. Repeat without `HD/`: original pictures.
+
+### Wasteland look for the beasts and vehicles of the Evolved
+
+- New models after drawings approved by the user for all twelve: dire wolf, bike with sidecar, monster truck, giant scorpion, war mastodon, giant beetle, missile crab, oil tanker, mobile derrick, drill rig, clanhall wagon, wasp.
+  Rules: `art/queue/WASTELAND_EVOLVED_UNITS.md`, own notes in `REVISE_<unit>.md`. Drawing and model side by side: `art/design/style-goal/wasteland/models-evolved-2.jpg` (turning guns are not on it).
+- The fall of the dire wolf (`dire_wolf_death.hds`) was rendered anew from the new model.
+- The monster truck has a gun of its own: its pack now contains the 16 pictures of table 704, which win over those in `pickup.hds` because it is loaded later. `pickup.hds` is unchanged.
+- The smoke of the Evolved tanker leaves the pipe beside the windscreen (`exhausts` in `src/HdEffects.cpp`).
+- New test scenes, only when named: `vehicles2` (standing, moving, firing in two colours; without the wasp, which bombs its own side there) and `deaths4` (dire wolf).
+- Browser build: both scenes, `vehicles`, `sidecar`, `mutetanker`, `casings`, `battle` with 160 units at 62 to 63 fps and all default tests pass. Sprite count and hashes agree with the packs before.
+- Known, not caused by the art: while a tanker of either side is selected, a left click on another own unit sends the tanker there instead of selecting that unit. The cause has not been looked for. In the tests the tanker is therefore ordered last.
+- Windows checks, pending: Kaos Mode as the Evolved, build all twelve, move and fire with them in several directions, unfold the clanhall wagon and the mobile derrick, send a tanker to the rig, order an air strike, let a dire wolf die, own and enemy colour.
+  Expected: gunner, launchers and turret sit in their mounts and turn freely, cartridges come from the guns, tanker smoke from the pipe. Repeat without `HD/`: original pictures.
+
 ### Wasteland look and deaths for the Evolved infantry
 
 - New models after drawings approved by the user for all nine: berserker, shotgunner, pyromaniac, rioter, bazooka, Crazy Harry, vandal, mekanik, chieftan (King Zog uses the same). They are people deformed by radiation, uneven left and
@@ -67,8 +93,8 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Each has a death of its own, `bin/HD/<unit>_death.hds`; `hd_begin_death()` gives King Zog the one of the chieftan.
 - New test scenes, only when named: `infantry2` (standing, walking, firing) and `deaths3` (falling, in two colours).
 - Browser build: both scenes, `deaths`, `deathsoriginal`, `battle` with 160 units at 63 fps and all default tests pass. Sprite count and hashes agree with the packs before; the outlines differ by 30 HD pixels at most. Drawing, old model, new model and fall side by side:
-  `art/design/style-goal/wasteland/models-evolved.jpg`. The sidebar icons and the vehicles, beasts and
-  buildings of the Evolved still have the older look.
+  `art/design/style-goal/wasteland/models-evolved.jpg`. The sidebar icons of
+  the Evolved still have the older look.
 - Windows checks, pending: Kaos Mode as the Evolved, build all nine soldiers, move and fire with them, let them die in own and enemy colour. Expected: weapon falls beside the body, the body lies still and is then taken away.
   Repeat without `HD/`: original pictures and the original death.
 

@@ -43,7 +43,7 @@ static const Exhaust exhausts[] = {
     { UNIT_STATS_MUTE_BIKE_AND_SIDECAR, 9, 3, 0, 7, 10, 72, .50f },
     { UNIT_STATS_MONSTER_TRUCK, 16, 9, 4, 10, 11, 48, .60f },
     { UNIT_STATS_MUTE_MOBILE_DERRICK, 18, 9, 4, 10, 10, 60, .55f },
-    { UNIT_STATS_MUTE_TANKER, 18, 9, 4, 10, 10, 60, .55f },
+    { UNIT_STATS_MUTE_TANKER, -17, 7, -9, 8, 10, 60, .50f },    // pipe beside the windscreen
 };
 
 struct Puff {

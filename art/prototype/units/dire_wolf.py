@@ -1,32 +1,28 @@
-"""Dire wolf and mutant dwarf. Queue steps: preview, first, second, pack."""
+"""Dire wolf and mutant dwarf. Queued Blender: block, preview, finish (or first, second, pack). Numpy: compare, gallery."""
 import os, sys, struct
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import kknd_assets as K
-if sys.argv[-1]!='check':
+if sys.argv[-1] not in ('check','gallery','compare'):
     from common import *
     from vehicles import Mesh, place, grid_faces
     from hdpack import Pack, load
     V = Vector
 else:
+    import math
     OUT = K.R+'art/prototype/out'
 
 
 NAME = "dire_wolf"
 CELL, ANCHOR = (72, 60), (28, 29)
 TABLES = [(1648,[0]), (1712,[0,1,2,3,0]), (1776,list(range(4,11)))]
-blue, light, navy = (.014,.135,.54), (.04,.235,.68), (.013,.048,.14)
-fur, ash, black = (.028,.027,.028), (.058,.055,.052), (.009,.008,.007)
-hide, rust, skin = (.072,.034,.017), (.27,.109,.038), (.29,.206,.09)
-ivory, grey, slate = (.345,.245,.134), (.19,.173,.15), (.108,.098,.089)
-iron, steel = (.09,.084,.078), (.103,.098,.088)
 
 # Local paw targets (forward, height) for three independent pairs.
 # Contact advances backwards four pixels per beat including the loop seam.
 # The middle pair gathers before the leading foreleg extends.
 stride = [
-    ((10.4,0),(6.3,0),(2.35,0),(-1.6,0),(-5.45,0),(-9.95,0)),
+    ((10.2,0),(7.35,0),(4.35,0),(1.25,0),(-1.85,0),(-5.2,0)),
     ((6,0),(3,0),(-1,0),(-4,0),(-5,1),(-8,2)),
     ((2,0),(6,4),(-5,0),(-1,4),(-4,0),(-8,0)),
     ((4,5),(13,7),(0,4),(-5,2),(-8,0),(-12,0)),
@@ -37,220 +33,340 @@ stride = [
 bob = [0,-.6,-.9,.2,1.4,2,1.6,.6]
 
 
-def build(row):
-    k = max(0,row-3)
-    dz = bob[k]
-    m, hard = Mesh(), Mesh()
-    rng = np.random.default_rng(19)
+sin,cos,pi=math.sin,math.cos,math.pi
+STEP=sys.argv[-1]
+D=K.R+'art/design/dire_wolf/'
+BLOCK=STEP=='block'
+blue=(.056,.117,.347)
+navy=(.014,.031,.108)
+sky=(.096,.201,.502)
+ash=(.35,.289,.226)
+pale=(.409,.349,.282)
+dark=(.048,.034,.028)
+hide=(.145,.087,.056)
+skin=(.26,.15,.082)
+stock=(.381,.331,.26)
+iron=(.097,.083,.072)
+black=(.009,.007,.006)
 
-    def ball(p, r, c, mesh=m, n=12):
-        v = []
-        for a in np.linspace(-1.53,1.53,9):
-            for b in np.arange(n)*2*math.pi/n:
-                v.append((p[0]+r[0]*math.cos(a)*math.cos(b),
-                          p[1]+r[1]*math.cos(a)*math.sin(b),p[2]+r[2]*math.sin(a)))
-        mesh.add(v,grid_faces(9,n),c)
 
-    def bone(a,b,r,t,c):
-        a,b = V(a),V(b)
-        m.tube([a,a.lerp(b,.32),b],[r,r*1.04,t],c)
-        ball(a,(r,r,r),c)
-        ball(b,(t,t,t),c)
+class Pose:
+    """Local joint positions in source pixels. +Y faces the muzzle."""
+    def __init__(self,row):
+        k=self.k=max(0,row-3)
+        self.dz=bob[k]
+        self.lean=[0,.25,-.25,-.65][row] if row<4 else 1.2
+        self.angle=[0,.025,.42,.86][row] if row<4 else -.17
+        self.reach=[0,0,.6,1,1.5,2,1.8,.5][k]
+        self.lift=[0,-1,-.6,.5,1,1,.2,-.5][k]
+        self.rng=np.random.default_rng(27)
+        self.m=Mesh()
 
-    def lock(p,delta,r,c):
-        p = V(p)
-        m.tube([p,p+V(delta)*.38,p+V(delta)],[r*.72,r,.035],c,6)
+    def at(self,x,y,z):
+        return V((x,y,z+self.dz))
 
-    # Section widths from the plan, heights from the sheet profile, stretched
-    # vertically to fit the original's raised saddle and rider.
-    reach = [0,0,.6,1,1.5,2,1.8,.5][k]
-    lift = [0,-1,-.6,.5,1,1,.2,-.5][k]
-    sections = [(-9,14,1,1),(-7,14,3.6,4),(-5,14,4,4.4),
-                (0,14,3.6,4.2),(4,14,4.3,5.1),(6,14.4,4.1,5.2),
-                (8,15,3.6,4.6),(10+reach,15+lift,3,3.7),(12+reach,15+lift,2.2,2.6)]
-    verts, cols = [], []
-    for y,z,w,h in sections:
-        for a in np.arange(24)*math.pi/12:
-            verts.append((w*math.sin(a),y,z+dz+h*math.cos(a)))
-            cols.append(blue if math.cos(a)>-.44 else fur)
-    m.add(verts,grid_faces(len(sections),24),cols)
-    for y,z,w,h in sections[1:-1]:
-        for a in np.linspace(-1.64,1.64,13):
-            top = math.cos(a)
-            lock(((w-.35)*math.sin(a),y+rng.uniform(-.6,.6),z+dz+(h-.35)*top),
-                 (math.sin(a)*.95,-rng.uniform(2,3.6),top*2.7-1.8),.68,
-                 rng.choice([blue,light,blue,navy] if top>-.1 else [ash,fur]))
-    # Articulated brush
-    tail = []
-    for i in range(10):
-        f=i/9
-        tail.append(V((math.sin(k*.9)*f*1.6,-6-f*(8.5+reach),
-                       15+dz-7*f**1.5+f*[0,1,3,4,6,6,3,2][k])))
-    m.tube(tail,np.linspace(1.55,.15,10),navy)
-    for i,p in enumerate(tail[:-1]):
-        for s in (-1,0,1):
-            r=1.5-i*.125
-            lock(p+V((s*r*.55,0,r*.6)),(s*r*.45,-2,-.25-i*.13),r*.55,blue if s else light)
+    def gun(self,d,z=0):
+        a=self.angle
+        return self.at(-1.15,1.55+self.lean+d*cos(a)-z*sin(a),
+                       (26.3 if self.k else 27.8)+d*sin(a)+z*cos(a))
 
-    def head(x,y,z):
-        return V((x,y+reach,z+dz+lift))
-    ball(head(0,12,15),(2.98,2.9,3.1),ash)
-    m.tube([head(0,13,15),head(0,15,14.4),head(0,16.7,14)],[2.2,1.55,.96],fur)
-    ball(head(0,16.6,14.45),(1,.65,.7),black)
-    ball(head(0,15,13.35),(1.2,1.8,.52),black)
-    ball(head(0,12.6,17.25),(2.64,2.74,1.34),blue,hard)
-    for s in (-1,1):
-        lock(head(s*1.8,11,16.6),(s*1.4,-1,4.1),1.12,fur)
-        lock(head(s*2,11.65,17),(s*.96,-.9,3),.61,black)
-        ball(head(s*1.94,14.12,15.84),(.54,.55,.46),black)
-        ball(head(s*2,14.48,15.86),(.3,.31,.24),(.95,.39,.025))
-        for j in range(4):
-            lock(head(s*2.28,12+j*.32,16-j*.55),(s*1.15,-2,-1.5),.62,ash if j%2 else fur)
-        for j in range(3):
-            ball(head(s*(1.9-j*.45),12.5+j,18.17),(.22,.24,.2),rust,hard)
+    def oval(self,p,r,c):
+        v=[V(p)+V((r[0]*cos(a)*cos(b),r[1]*cos(a)*sin(b),r[2]*sin(a)))
+           for a in np.linspace(-1.56,1.56,9) for b in np.arange(12)*pi/6]
+        self.m.add(v,grid_faces(9,12),c)
 
-        # Exposed teeth against the dark lower jaw.
-        for j in range(3):
-            lock(head(s*(1.65-.21*j),14.7+j*.73,14.3),
-                 (0,.19,-1.52 if j==1 else -1),.33,ivory)
-        lock(head(s*1.16,16.21,13.02),(0,.36,1.1),.3,ivory)
-    # Swept horns part the ridge of guard hairs in front of and behind the saddle.
-    for y,z,h in [(-6,17.65,2.25),(-4,18,2.6),(5,19,3.5),(7,19,3),(9,18.6,2.5)]:
-        for s in (-1,1):
-            lock((s*1.46,y,z+dz),(s*.65,-2.25,h),.63,ivory)
+    def limb(self,a,b,r,t,c):
+        self.m.tube([a,a.lerp(b,.36),b],[r,r*1.03,t],c)
+        self.oval(a,(r,)*3,c)
+        self.oval(b,(t,)*3,c)
 
-    # Three connected bones per limb. The hock folds up during recovery.
-    # The middle pair runs in the outer lane to clear the gathering hind paws.
-    for i,(y,h) in enumerate(stride[k]):
-        pair=i//2
-        s=1 if i%2==0 else -1
-        x=s*(2.84,3.36,2.65)[pair]
-        root=V((x,(6.7,0,-6.25)[pair],14+dz))
-        paw=V((s*(3.02,4.35,2.29)[pair],y,h+.81))
+    def tuft(self,p,d,r,c):
+        # Flattened locks, darker at the roots. The bow lifts the ridge off the coat.
+        p,d=V(p),V(d)
+        e=d.cross(V((1,0,0)) if abs(d.x)<.4 else V((0,0,1))).normalized()
+        f=d.normalized().cross(e)
+        v,cols=[],[]
+        for t,w in ((0,.62),(.35,1),(.71,.64),(1,.025)):
+            for a in np.arange(6)*pi/3:
+                v.append(p+d*t+r*w*(e*cos(a)+f*.68*sin(a)))
+                cols.append(np.array(c)*(.54+t*.72+.18*cos(a)))
+        self.m.add(v,grid_faces(4,6),cols)
+
+    def finish(self,name):
+        ob=self.m.out(name,Matrix.Scale(PX,4),.94)
+        self.m=Mesh()
+        if ob is None:  # A bound death mesh can consume the geometry directly.
+            return
+        mat=ob.data.materials[0]
+        mat.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value=.07
+        if BLOCK:
+            ob.data.materials[0]=material('block',(.28,)*3,var=0,bump=0)
+        if name=='rifle':
+            # Oil tanker steel at the muzzle and receiver, worn bone-grey stock.
+            shader=mat.node_tree.nodes["Principled BSDF"]
+            shader.inputs['Roughness'].default_value=.68
+            shader.inputs['Metallic'].default_value=.4
+        return ob
+
+
+def legs(p):
+    for i,(y,h) in enumerate(stride[p.k]):
+        j=i//2
+        s=(-1)**i
+        root=p.at(s*(2.52,2.91,2.41)[j],(6.6,.65,-5.64)[j],13.5)
+        paw=V((s*((3.02,4.35,2.29) if p.k else (1.83,2.08,1.73))[j],y,h+.75))
         joint=root.lerp(paw,.42)
-        joint.y+=(-1.48,-1.2,1.52)[pair]*(1-.07*h)
-        if pair==1:
+        joint.y+=(-1.48,-1.2,1.52)[j]*(1-.07*h)
+        if j==1:
             joint.x+=s*1.25
         wrist=root.lerp(paw,.79)
-        wrist.y-=(.72,1,1.5)[pair]
+        wrist.y-=(.72,1,1.5)[j]
         wrist.z+=h*.14
-        if not k:
-            # Stagger the two ranks so both sets of paws clear the belly in profile.
-            paw.x=s*(1.58,2.05,1.43)[pair]
-            joint.x=s*(2.38,2.84,2.27)[pair]
-            joint.y=(7.2,-.5,-6.24)[pair]+s*1.88
+        if not p.k:
+            joint.x=s*(2.38,2.84,2.27)[j]
+            joint.y=(7.18,1.47,-3.95)[j]+s*1.43
             wrist.x=paw.x
             wrist.y=y-.82
-        bone(root,joint,1.88,1.13,slate)
-        bone(joint,wrist,1.01,.73,grey)
-        bone(wrist,paw,.76,.67,slate)
-        ball(paw,(1.04,1.31,.81),slate)
-        for j in (-1,0,1):
-            toe=paw+V((j*.57,.86,-.23))
-            ball(toe,(.42,.63,.54),grey)
-            lock(toe,(0,.95,-.24),.22,black)
-        for j in range(5):
-            lock(root+V((s*1.19,.65*j-1.28,1.7)),
-                 (s*.55,-1.55,-4.45+.32*(j%2)),.83,blue if j%3 else light)
-        ball(root+V((s*.68,0,.99)),(1.44,2.65,2.73),blue)
-        # Two raised diagonal scars anchored to the near surface.
-        for j in range(2):
-            p=root+V((s*2.06,.62-j*.95,2-j*.51))
-            m.tube([p,p+V((s*.13,-.78,-.92)),p+V((0,-1.14,-1.57))],
-                   [.04,.19,.04],(.39,.18,.112),6)
+        umber=(.242,.193,.155)
+        p.limb(root,joint,1.55,.95,umber)
+        p.limb(joint,wrist,.93,.72,ash)
+        p.limb(wrist,paw,.76,.66,umber)
+        p.oval(paw,(1.04,1.31,.75),umber)
+        for toe in (-1,0,1):
+            p.oval(paw+V((toe*.56,.87,-.22)),(.42,.68,.52),pale)
+            p.oval(paw+V((toe*.56,1.44,-.44)),(.19,.23,.22),dark)
+        # Shoulder and haunch, with the dye fading out above the knee.
+        p.oval(root+V((s*.09,0,.76)),(1.58,1.91,2.47),blue)
+        p.oval(root+V((s*1.2,-.22,-.69)),(.36,1.14,1.39),umber)
+        for t in range(13):
+            a=t*2.4
+            base=root+V((s*1.53*cos(a),1.74*sin(a),.95-.08*t))
+            p.tuft(base,(s*.18*cos(a),-.56,-1.45),.14,ash if t>7 else blue)
+        if j==2 and s==1:
+            scar=root+V((1.63,-.2,.51))
+            p.oval(scar,(.29,1.18,1.29),(.26,.124,.071))
+            for t in (-.35,.27):
+                p.tuft(scar+V((.26,t+.38,.72)),(.01,-.86,-1.38),.15,pale)
 
-    def at(x,y,z):
-        return V((x,y,z+dz))
-    for y in (-2,2):
-        m.tube([at(3.94*math.sin(a),y,14+4.48*math.cos(a)) for a in np.linspace(0,6.29,25)],.38,hide)
-    ball(at(0,-.75,18.14),(4.36,3.66,1.22),hide)
-    ball(at(0,-.8,19.85),(3.36,2.58,2.16),fur)
-    lean=[0,.25,-.25,-.65][row] if row<4 else 1.2
-    # Short wide torso, humped pelt and ragged cobalt mantle.
-    bone(at(0,-.83,21.4),at(0,-1+lean,25.95),2.95,3.82,blue)
-    ball(at(0,-2+lean,26),(4.15,3.38,3.85),navy)
-    for j in range(-5,6):
-        z=28.3-.08*j*j
-        lock(at(.72*j,-2.92+lean,z),(.25*j,-3.51,-5.6+j%3),1.11,
-             (light,blue,blue)[j%3])
-    ball(at(0,-.83,21.86),(3.56,3,.79),hide)
-    skull=at(0,1.09+lean,30.25)
-    ball(skull,(2.52,2.33,2.66),skin)
-    ball(skull+V((0,1,-.97)),(1.99,1.73,1.67),skin)
-    ball(skull+V((1.36,.28,1.42)),(1.31,1.38,1.38),skin)
-    sore=(.27,.116,.057)
-    for j in range(6):
-        a=j*2.4
-        ball(skull+V((1.63*math.sin(a),1.58*math.cos(a),1.93)),
-             (.49,.51,.53),sore if j%2 else skin)
-    m.tube([skull+V((-.94,-1,2.31)),skull+V((-.83,.61,2.55)),
-            skull+V((-.63,2,1.51)),skull+V((-.53,2.4,.33))],[.34,.43,.33,.12],blue)
-    ball(skull+V((0,2.56,-.66)),(.56,.61,.56),sore)
-    ball(skull+V((0,2.35,-1.43)),(1.28,.37,.39),black)
-    for s in (-1,1):
-        ball(skull+V((s*2.43,.06,-.47)),(.56,.52,.83),sore)
-        eye=skull+V((s*.98,2.12,.01))
-        if s>0:
-            ball(eye,(.91,.69,.87),sore)
-            ball(eye+V((.05,.31,.24)),(.73,.44,.6),skin)
-        else:
-            ball(eye,(.77,.45,.48),black)
-            ball(eye+V((.06,.41,-.04)),(.29,.17,.2),ivory)
-        lock(eye+V((s*.76,-.31,.75)),(-s*1.54,.72,-.67),.53,skin)
-        lock(skull+V((s*1.4,1.63,-.99)),(s*.38,-.1,-2.94),.78,ash)
-        lock(skull+V((s*.86,2.51,-1.85)),(0,.24,.96),.27,ivory)
-        knee=at(s*4.68,1.24,18.81)
-        bone(at(s*2,-1,20.6),knee,1.78,1.34,blue)
-        bone(knee,at(s*4.85,.29,16.61),1.02,.86,hide)
-        ball(at(s*4.85,.95,16.36),(1.05,1.53,.87),hide)
-        m.tube([at(s*4.85,.38,17.24),at(s*4.85,.44,17.69)],1.06,iron)
-        ball(at(s*3.37,-2,20.46),(.98,1.23,1.14),hide)
-        lock(at(s*4.13,-2,20.44),(s*.55,-.7,-3),.44,ivory)
 
-    angle = [0,.025,.42,.86][row] if row<4 else -.17
-    def gun(d,z=0):
-        return at(-1.15,1.55+lean+d*math.cos(angle)-z*math.sin(angle),
-                  (27.8 if not k else 26.3)+d*math.sin(angle)+z*math.cos(angle))
+def wolf(p):
+    at=p.at
+    r,l=p.reach,p.lift
+    sections=[(-8,14.7,.7,1),(-6,14,3.42,4),(-3,14.3,3.36,3.85),
+              (0,14.1,3.46,4),(4,13.9,3.67,4.52),(6,14,3.82,4.7),
+              (8,14.4,3.28,4.25),(10+r,14.9+l,2.8,3.46),(12+r,14.6+l,2.35,2.73),
+              (13.6+r,14.15+l,2,2),(16.7+r,13.1+l,.86,.83)]
+    u=p.rng.uniform
+    def surface(i,f,a,offset=0):
+        y,z,w,h=(1-f)*rings[i]+f*rings[i+1]
+        return at((w+offset)*sin(a),y,z+(h+offset)*cos(a))
+
+    rings=np.array(sections)
+    v,c=[],[]
+    for i,(y,z,w,h) in enumerate(sections):
+        for a in np.arange(32)*pi/16:
+            v.append(at(w*sin(a),y,z+h*cos(a)))
+            c.append(blue if cos(a)>-.16 and y<13+r else ash)
+    p.m.add(v,grid_faces(len(sections),32),c)
+    legs(p)
+    # Fine curved guard hairs lie along the surface, not normal to it.
+    # Each crest has a shaded root and tapers to a single point.
+    if not BLOCK:
+        for i in range(1,10):
+            for j in range(52):
+                a=(j+u(-.48,.48))*4.1/52-2.05
+                f=u(.02,1)
+                fall=u(.07,.26)*(-1 if a<0 else 1)
+                length=u(.55,1.05)
+                shade=ash if abs(a)>u(1.48,1.96) or i==9 else blue
+                pts=[]
+                for t,height in ((0,-.07),(.46,.22),(1,u(.14,.42))):
+                    k,g=divmod(i+f-length*t,1)
+                    pts.append(surface(max(0,int(k)),g if k>=0 else 0,a+fall*t,height))
+                p.m.tube(pts,[.09,u(.106,.166),.012],np.array(shade)*u(.16,2.06),4)
+    # The running poses keep the same tip targets. Bend the brush down
+    # gradually, measuring coat depth perpendicular to the moving spine.
+    lift=[0,1,3,4,6,6,3,2][p.k]
+    sweep=sin(p.k*.9)*1.6
+    brush=[1.06,1.29,1.48,1.52,1.46,1.29,1.09,.94,.84,.7,.51,.28,.015]
+    def coat(t,a,depth=0):
+        center=at(sweep*t,-6-t*(10.35+r),15.7+(lift-8.55)*t+5.6*t*(1-t))
+        axis=V((sweep,-10.35-r,lift-2.95-11.2*t)).normalized()
+        side=V((-axis.y,axis.x,0)).normalized()
+        normal=side*cos(a)+axis.cross(side)*sin(a)
+        radius=np.interp(t*12,range(13),brush)
+        return center+normal*(radius+depth)
+    v,c=[],[]
+    for i in range(13):
+        for a in np.arange(20)*pi/10:
+            v.append(coat(i/12,a))
+            c.append(ash if sin(a)<-.32 or i>=10 else blue)
+    p.m.add(v,grid_faces(13,20),c)
+    if not BLOCK:
+        for j in range(196):
+            a=u(0,2*pi)
+            root=u(.035,.84)
+            end=min(root+u(.15,.34),u(.95,1.02))
+            fall=u(.06,.29)*(-1 if cos(a)>0 else 1)
+            fringe=u(.21,.62)*(1.12-root*.75)
+            shade=ash if sin(a)<u(-.52,-.05) or end>u(.77,.96) else blue
+            pts=[coat(root+(end-root)*t,a+fall*t,h)
+                 for t,h in ((0,-.12),(.37,.14),(.72,fringe), (1,fringe*.92))]
+            p.m.tube(pts,[.07,.15,.105,.008],np.array(shade)*u(.26,1.64),5)
+    def head(x,y,z):
+        return at(x,y+r,z+l)
+    p.oval(head(0,16.69,13.46),(.83,.6,.54),black)
+    p.oval(head(0,15.2,12.54),(1.17,1.74,.46),ash)
     for s in (-1,1):
+        p.tuft(head(s*1.53,10.78,16.2),(s*.81,-1.15,3.65),1.13,dark)
+        p.tuft(head(s*1.63,11.34,16.55),(s*.61,-1.31,2.78),.68,ash)
+        p.oval(head(s*1.72,14,14.78),(.42,.45,.37),black)
+        p.oval(head(s*1.88,14.23,14.88),(.18,.18,.15),(.68,.31,.064))
+        p.tuft(head(s*1.31,14.52,15.17),(s*1.12,-1.98,.68),.49,ash)
+        p.m.tube([head(s*1.72,13.9,13.31),head(s*1.21,15.36,12.91),
+                  head(s*.75,16.67,12.74)],[.05,.16,.08],dark)
+        for j in range(14):
+            p.tuft(head(s*1.96,13.21,15.61-j*.21),(s*.61,-2.04,-.49),.17,
+                   blue if j<3 else pale if j%3 else ash)
+    return p.finish('wolf')
+
+
+def rider(p):
+    at=p.at
+    b=p.lean
+    p.oval(at(0,-.72,18),(4.36,4.87,1.43),dark)
+    p.oval(at(0,-1,20),(3.62,2.79,2.36),navy)
+    # Cut the waist in below the arms, flare the hem over the belt.
+    def cloth(origin,levels,color,fold):
+        v,c=[],[]
+        for z,w,d,y in levels:
+            for a in np.arange(40)*pi/20:
+                ripple=(.032 if z>3 else fold)*(.7*sin(5*a+z*.54)+.33*cos(8*a-z*.35))
+                v.append(origin+V((w*sin(a)*(1+ripple),y-d*cos(a)*(1+ripple),z)))
+                c.append(np.array(color)*(max(.12,.91+10*ripple+.19*cos(11*a-1.3*z))))
+        p.m.add(v,grid_faces(len(levels),40),c)
+    cloth(at(0,-1,22),[(-.35,3.4,3,0),(.36,3.08,2.78,0),(1,3.65,3.28,0),
+          (3.4,3.85,3.56,b),(5.7,4.04,3.23,b),(6.5,2.37,2.54,b)],blue,.095)
+    hood=at(0,.12+b,29.63)
+    cloth(hood,[(-3.13,3.71,3.46,-.76),(-2.45,3.52,3.35,-.54),
+          (-1.35,3.24,3.37,-.3),(.96,3.32,3.71,.04),(1.65,3.17,3.62,.1),(2.42,2.87,3.29,.16),
+          (3.14,2.38,2.72,.21),(3.54,1.84,2.23,.24),(3.86,.76,.91,.31)],blue,.081)
+    # Two creases at the nape and a turned edge across the crown.
+    for j in range(3):
+        path=[]
+        for t in np.linspace(-1,1,13):
+            z=-1.75+j*1.34+.56*t+.27*cos(4*t+j)
+            path.append(hood+V((3.14*t,-3.54*math.sqrt(1-.84*t*t)-.16,z)))
+        p.m.tube(path,[.05]+[.24]*11+[.05],navy if j==0 else (.029,.058,.188))
+    # An off-centre stitched seam follows the crown down to the back.
+    for dx,color in ((0,navy),(.21,sky)):
+        path=[hood+V((x+dx,y,z)) for x,y,z in
+              [(-1.9,2.78,2.02),(-1.43,2.19,3.19),(-.85,1.27,3.76),
+               (-.44,.12,3.91),(.38,-1.46,3.69),(1.1,-2.47,2.94),(1.4,-3.14,1.1)]]
+        p.m.tube(path,.14,color,6)
+    for s in (-1,1):
+        knee=at(s*4.48,.92,19)
+        p.limb(at(s*2,-1.23,20.7),knee,1.73,1.33,skin)
+        foot=at(s*4.66,.45,16.74)
+        p.limb(knee,foot,1.06,.79,skin)
+        p.oval(foot+V((0,.67,0)),(.86,1.28,.69),skin)
         big=s>0
-        r=1.97 if big else 1.25
-        shoulder=at(s*3.6,-.82+lean,26.74+big*.55)
-        elbow=at(s*(4.81 if big else 4.08),1.62+lean,24+max(0,angle)*3)
-        hand=gun(2 if not big else 5.48,-.65)
-        bone(shoulder,elbow,r,.81*r,skin)
-        bone(elbow,hand,.87*r,.62*r,skin)
-        ball(shoulder+V((0,-.63,1)),(1.91,2.22,1.25),slate if big else blue)
-        for j in range(3):
-            lock(shoulder+V((s*1.12,-.83*j,1.69)),(s*.95,-1.83,-2.06),
-                 .75,grey if big else light)
-        lock(shoulder+V((s*.85,-.68,1.88)),(s*1.47,-1.37,1.91),.69,ivory)
-        if big:
-            m.tube([shoulder.lerp(elbow,f) for f in (.37,.56)],1.98,blue)
-            for j in range(3):
-                ball(elbow.lerp(hand,.21*j)+V((.34,.82,1.14)),(.46,.51,.44),sore)
-        else:
-            m.tube([elbow.lerp(hand,f) for f in (.32,.55)],1.15,iron)
-        ball(hand,(.71*r,.68*r,.66*r),skin)
-    for start,end,r,c,z in [(-2,2,.66,hide,0),(1,7,.58,iron,0),(6,12.4,.34,steel,0),
-                             (12,12.7,.46,iron,0),(1,4.6,.39,iron,.94),(4,4.7,.52,steel,.94)]:
-        hard.tube([gun(start,z),gun(end,z)],r,c)
-    for j in range(5):
-        hard.tube([gun(5.9+j*.33),gun(6.11+j*.33)],.61,(.34,.23,.13))
-    for mesh,name,rough,metal in [(m,'pelt',.82,0),(hard,'plates',.73,.18)]:
-        # Lift the deep blue midtones and keep bone highlights warm.
-        mesh.c = [c * (1.18 if c[0,0]>.25 else 1.52) for c in mesh.c]
-        mesh.out(name,Matrix.Scale(PX,4),rough,metal)
+        shoulder=at(s*3.96,-.95+b,26.42+big*.55)
+        elbow=at(s*(5.13 if big else 4.85),1.42+b,24.32+max(0,p.angle)*3)
+        hand=p.gun(5.48 if big else 2,-.65)
+        rad=1.83 if big else 1.54
+        p.limb(shoulder,elbow,rad,rad*.78,skin)
+        p.limb(elbow,hand,rad*.85,1,skin)
+        p.tuft(shoulder+V((s*1.27,.66,.39)),(s*.49,1.41,-1.81),.58,(.39,.186,.093))
+        p.tuft(elbow+V((s*.62,.78,.11)),(-s*1.41,1.14,.63),.52,(.376,.176,.104))
+        p.oval(hand,(1.15,1.07,.97),skin)
+        for j in range(4):
+            p.oval(hand+V((-s*.66,.41*j-.59,.39)),(.45,.28,.65),skin)
+            p.oval(foot+V((s*(.51-.34*j),1.69,-.23)),(.22,.46,.31),skin)
+        p.oval(hand+V((s*.47,.06,.77)),(.42,.72,.48),skin)
+        p.m.tube([elbow.lerp(hand,f) for f in (.54,.71)],[rad*.8,rad*.72],hide)
+        # Narrow rolled armhole leaves the deltoid bare.
+        p.m.tube([shoulder+V((-s*.72,1.8*cos(a),1.91*sin(a)))
+                  for a in np.linspace(0,2*pi,25)],.27,navy)
+    p.m.tube([at(3.71*sin(a),-.21,14.1+4.38*cos(a)) for a in np.linspace(0,2*pi,33)],.39,hide)
+    cloth(at(0,-1,22),[(-.9,3.72,3.32,0),(.45,3.63,3.21,0)],dark,.018)
+    for x,end in ((-2,23.4),(-.28,22.6),(1.65,23.76)):
+        v=[]
+        for t in (0,.38,.8,1):
+            for j in (-1,0,1):
+                v.append(at(x+j*(1-.24*t)+.31*t,-3.68+b*(1-t)-1.64*t+.25*j*j+.11*x*x,
+                            28.42+(end-28.42)*t+.46*j*t**3))
+        faces=[(i,i+1,i+4,i+3) for i in (0,1,3,4,6,7)]
+        p.m.add(v,faces,np.tile([navy,blue,(.036,.073,.212)],(4,1)))
+    p.oval(hood+V((0,2.23,-.42)),(2.46,1.49,2.64),dark)
+    p.oval(hood+V((.09,2.99,-.14)),(2.07,1.37,2.27),skin)
+    p.oval(hood+V((.17,3.41,-1.4)),(1.53,1.03,1.02),skin)
+    p.oval(hood+V((.11,4.27,-.12)),(.54,.69,.61),skin)
+    p.oval(hood+V((.07,4.32,-1.04)),(1,.19,.16),dark)
+    for s in (-1,1):
+        eye=hood+V((s*.94,4.13,.62 if s==1 else .26))
+        p.oval(eye,(.57,.24,.24),dark)
+        p.tuft(eye+V((s*.68,-.32,.62)),(-s*1.31,.47,-.49),.43,skin)
+        if s<0:
+            p.oval(eye+V((-.21,.06,-.51)),(.71,.31,.69),(.255,.108,.071))
+    p.m.tube([hood+V((2.53*sin(a),3.53-.96*abs(sin(a)),2.28*cos(a)))
+              for a in np.linspace(-2.24,2.24,27)],.36,(.078,.161,.424))
+    return p.finish('rider')
 
 
+def rifle(p):
+    g=p.gun
+    # Continuous annular lip with inward-facing bore, including during recoil.
+    v=[]
+    for d,r in ((-2,.88),(1,.72),(6,.44),(12.63,.34),(12.7,.34),(12.7,.21),(12.64,.21),(11.71,.21)):
+        for a in np.arange(16)*pi/8:
+            v.append(g(d,r*cos(a))+V((r*sin(a),0,0)))
+    p.m.add(v,grid_faces(8,16,False),(.349,.33,.292))
+    p.m.tube([g(-2.3,-.55),g(-1,-.41),g(2)],[1.03,.86,.55],hide)
+    for d,e,r,c in [(1,3,.8,iron),(3,6,.63,stock),(6,6.34,.67,iron),(6.34,7,.62,pale),(12,12.34,.38,iron)]:
+        p.m.tube([g(d),g(e)],r,c)
+    p.m.tube([g(12.51),g(11.72)],.21,black)
+    p.m.tube([g(12.1,.21),g(12.1,.82)],.16,iron)
+    p.m.tube([g(2,.39),g(2,.99)],.28,iron)
+    return p.finish('rifle')
+
+
+def build(row):
+    p=Pose(row)
+    wolf(p)
+    rider(p)
+    rifle(p)
+
+
+def jpg(name,a):
+    import subprocess
+    path=OUT+'/'+NAME+'_'+name+'.png'
+    K.png(path,a.shape[1],a.shape[0],a.astype(np.uint8).tobytes())
+    subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','96',path,'--out',D+name+'.jpg'],check=True)
+
+
+def outline(dirs):
+    a=load(OUT+'/dire_wolf_block.png',1,1)
+    pack=Pack()
+    l=pack.L
+    tiles=[]
+    for i,d in enumerate(dirs):
+        f=l.u(l.u(l.tab('MOBD')[19]+1648+4*d)+4)
+        x,y=struct.unpack_from('<ii',l.d,f)
+        w,h,q,*_=l.sprite(l.u(f+12))
+        q=np.frombuffer(q,np.uint8).reshape(h,w)
+        base=np.full((60,72,3),195.)
+        base[29-y:29-y+h,28-x:28-x+w]=np.where(((q!=0)&(q!=17))[...,None],np.array(pack.pal)[q],195.)
+        c=a[:,i*288:(i+1)*288]
+        tile=base.repeat(4,0).repeat(4,1)*(1-.56*c[...,3:4]/255)+.56*c[...,2::-1]
+        tiles.append(tile[44:196,32:192])
+    jpg('outline',np.hstack(tiles).repeat(2,0).repeat(2,1))
 def draw(step):
     preview=step=="preview"
     sc=reset()
-    short_shadows()
-    # The original shadow falls directly under the animal, even at the nose.
-    main=max((o for o in sc.objects if o.type=="LIGHT"),key=lambda o:o.data.energy)
-    main.rotation_euler=V((0,-.025,-1)).to_track_quat("-Z","Y").to_euler()
-    dirs=[0,2,4,6,8,12,14] if preview else range(16)
-    rows=[0,5] if preview else (range(5) if step=="first" else range(5,11))
+    preview=preview or BLOCK
+    dirs=[0,4,8,6,12] if preview else range(16)
+    rows=[0] if BLOCK else [0,5] if preview else (range(5) if step=="first" else range(5,11))
     for j,row in enumerate(rows):
         before=set(sc.objects)
         place(lambda:build(row),[(-d*math.pi/8,ground(i*CELL[0]+ANCHOR[0],j*CELL[1]+ANCHOR[1]+9.6))
@@ -258,18 +374,32 @@ def draw(step):
         # Match the foreshortening of the original north and south views.
         for ob in set(sc.objects)-before:
             i=round((ob.location.x/PX-ANCHOR[0])/CELL[0])
-            ob.scale.y *= 1-.16*math.cos(dirs[i]*math.pi/8)**2
+            ob.scale.y *= 1-(.16 if not ob.data.name.startswith("wolf") else .21)*math.cos(dirs[i]*math.pi/8)**2
+    if BLOCK:
+        camera(sc,len(dirs)*CELL[0],CELL[1],4)
+        render(sc,NAME+"_block.png",3,True)
+        outline(dirs)
+        return
     mesh_object('sand',[(-30,-150,0),(160,-150,0),(160,30,0),(-30,30,0)],[(0,1,2,3)]).is_shadow_catcher=True
     camera(sc,len(dirs)*CELL[0],len(rows)*CELL[1],4)
-    render(sc,NAME+('_preview.png' if preview else '_'+step+'.png'),6 if preview else (7 if step=="first" else 6),True)
+    render(sc,NAME+('_preview.png' if preview else '_'+step+'.png'),6,True)
 
 
-if __name__=='__main__' and sys.argv[-1] in ('preview','first','second'):
+if __name__=='__main__' and sys.argv[-1] in ('block','preview','first','second'):
     draw(sys.argv[-1])
 
 
+def team_sheet(path):
+    sheet=load(path,vivid=1.15,contrast=1.15)
+    # Preserve the dyed fringe where antialiasing blends it with pale hair.
+    b,g,r=sheet[...,:3].astype(np.int16).transpose(2,0,1)
+    fringe=np.minimum(b-r,2*(b-g))
+    sheet[...,4]=np.maximum(sheet[...,4],np.clip((fringe-20)*7,0,255))
+    return sheet
+
+
 def pack():
-    sheet=np.concatenate([load(os.path.join(OUT,NAME+'_'+step+'.png'),vivid=1.15,contrast=1.15)
+    sheet=np.concatenate([team_sheet(os.path.join(OUT,NAME+'_'+step+'.png'))
                           for step in ('first','second')])
     p=Pack()
     for t,rows in TABLES:
@@ -352,7 +482,11 @@ def check():
                     K.R+'art/design/dire_wolf/check.jpg'],check=True)
 
 
-if __name__=='__main__' and sys.argv[-1]=='pack':
+if __name__=='__main__' and STEP=='finish':
+    draw('first')
+    draw('second')
+
+if __name__=='__main__' and STEP in ('pack','finish'):
     pack()
     check()
 
@@ -368,3 +502,73 @@ if __name__=='__main__' and sys.argv[-1]=='measure':
 
 if __name__=='__main__' and sys.argv[-1]=='check':
     check()
+
+if __name__=='__main__' and STEP in ('sample','preview'):
+    sheet=team_sheet(OUT+'/dire_wolf_preview.png')
+    pk=Pack()
+    for i,d in enumerate((0,4,8,6,12)):
+        pk.add(NAME,19,1648+4*d,d,0,sheet,i,0,CELL,ANCHOR)
+    header=struct.pack('<4s4I',b'KHDS',1,4,5,0)
+    for key,(x,y,w,h,o,_) in pk.found.items():
+        header+=struct.pack('<4I4iI',*key,x,y,w,h,o+200)
+    open(OUT+'/dire_wolf_sample.hds','wb').write(header+pk.blob)
+    q=sheet[sheet[...,3]>242][:,2::-1]/255
+    print('brightness',np.mean(q[q.max(-1)>.1]@[.299,.587,.114]))
+
+
+def gallery(final):
+    import subprocess
+    prefix=OUT+'/dire_wolf_'
+    def read(path):
+        return open(path,'rb').read()
+    def bmp(path,size):
+        subprocess.run(['sips','-Z',str(size),'-s','format','bmp',path,'--out',prefix+'view.bmp'],check=True,stdout=subprocess.DEVNULL)
+        data=read(prefix+'view.bmp')
+        w,h=struct.unpack_from('<ii',data,18)
+        rgb=np.frombuffer(data,np.uint8,offset=54).reshape(abs(h),-1)[:,:3*w].reshape(abs(h),w,3)
+        return rgb[::1 if h<0 else -1,:,::-1]
+    goal=bmp(D+'gameview.png',660)
+    old=read(prefix+'pass2.hds')
+    new=read(K.R+'bin/HD/dire_wolf.hds' if final else prefix+'sample.hds')
+    sand=np.array([203,166,116])
+    def sprite(data,i):
+        w,h,o=struct.unpack_from('<2iI',data,44+36*i)
+        a=np.frombuffer(data,np.uint8,w*h*4,o).reshape(h,w,4)
+        return np.minimum(255,a[...,2::-1]+sand*(1-a[...,3:]/255))
+    def center(tile,a,scale=1):
+        h,w=tile.shape[:2]
+        y=np.floor((np.arange(h)-h/2)/scale+a.shape[0]/2).astype(int)
+        x=np.floor((np.arange(w)-w/2)/scale+a.shape[1]/2).astype(int)
+        ok=(y[:,None]>=0)&(y[:,None]<a.shape[0])&(x>=0)&(x<a.shape[1])
+        tile[ok]=a[y.clip(0,a.shape[0]-1)[:,None],x.clip(0,a.shape[1]-1)][ok]
+    width=1872
+    out=np.full((1012,width,3),sand,np.uint8)
+    center(out[:760,:660],goal)
+    for i,d in enumerate((4,0,6,8)):
+        x=660+i%2*606
+        y=i//2*380
+        center(out[y:y+380,x:x+606],sprite(new,d if final else (1,0,3,2)[i]),2)
+    l=K.L(K.R+'bin/LEVELS/640/SPRITES.LVL')
+    pal=np.array(K.mapitem(K.L(K.R+'bin/LEVELS/640/SURV_01.LVL'))[1])
+    for i,d in enumerate(range(0,16,2) if final else (0,4,8,6,12)):
+        f=l.u(l.u(l.tab('MOBD')[19]+1648+d*4)+4)
+        w,h,p,*_=l.sprite(l.u(f+12))
+        q=np.frombuffer(p,np.uint8).reshape(h,w)
+        a=np.where((q!=0)[...,None],pal[q],sand)
+        x=61+i*119
+        for j,(im,s) in enumerate(((a,2),(sprite(old,d),.5),(sprite(new,d if final else i),.5))):
+            y=760+84*j
+            center(out[y:y+84,x:x+119],im,s)
+    for i,name in enumerate(('berserker','bazooka','mekanik','oil_tanker')):
+        x=1050+i*184
+        center(out[761:,x:x+184],sprite(read(K.R+'bin/HD/'+name+'.hds'),4),.5)
+    if final:
+        jpg('wasteland',out)
+        side=np.hstack([bmp(path,800) for path in (prefix+'pass2.jpg',D+'check.jpg')])
+        K.png(prefix+'side.png',1600,800,side.tobytes())
+    else:
+        K.png(prefix+'comparison.png',width,len(out),out.tobytes())
+
+
+if __name__=='__main__' and STEP in ('gallery','compare'):
+    gallery(STEP=='gallery')

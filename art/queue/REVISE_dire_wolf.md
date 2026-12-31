@@ -1,25 +1,21 @@
-### Reason for this revision: six legs and a dwarf mutant
+Approved drawing: `art/design/style-goal/wasteland/dire_wolf.png`. Read `WASTELAND_EVOLVED_UNITS.md` first.
 
-The drawing and the model show an ordinary wolf with FOUR legs and a tall, tanned human as rider. Both are wrong. The manual of the game
-(`art/design/evolved/README.md`) describes a wolf with SIX legs ridden by a DWARF mutant with a gun, and `original.png` agrees: three
-pairs of feet in the side view while standing (fourth row). This goes before anything above about keeping drawings, model and silhouette.
+Lean, long wolf with exactly SIX legs and a dwarf with a long rifle. Tables 1648 (idle, 16 x 1), 1712 (firing, 16 x 5), 1776 (running, 16 x 7).
 
-1. Rename `gameview.png`, `sheet.png` and their prompts to the next free `-vN` and draw both anew:
-   - the wolf: three pairs of legs (front, middle, hind), each clearly separate in the side view, longer trunk to carry them, lean and
-     scarred, low long head with bared teeth, bony spikes along the spine, long tail. Check the number of legs in every view of the
-     drawing before going on, image generators like to make four or five; draw again until there are exactly six.
-   - the rider: a short, broad, hunched dwarf mutant, large misshapen head, sickly grey-green to ochre blotched skin, one arm larger than the
-     other, short legs that end at the saddle, hide, bone and scrap instead of a clean vest, a crude long gun. No copy of an actor's face.
-     His height above the saddle stays that of the original sprite, so that he is not lost at game size: broad, not tiny.
-   - blue as in the original: it is nearly all blue there, so fur along the back, tail and flanks, war paint and the rider's rags are
-     blue; belly, legs, muzzle, skin, bone, leather and gun have natural colours. The team must be recognised at once.
-2. Rebuild the MODEL: six legs with their own bones and joints. Walk and gallop: the third and fifth rows of `original.png` show the
-   phases of the seven frames. Middle legs move half a phase apart from the front ones, or follow the original where it can be read; in the
-   stretched frame all six are off the ground or reach out as there. No foot slides, sinks into the ground or passes through another leg.
-3. Same tables, directions, frame counts, size and position on the ground as now, and the same place of the muzzle when firing.
-4. Shadow no longer than in the original: the last report calls it too long. Use `short_shadows()` or the same method.
-5. Pack and view `check.jpg`: idle, walk and attack beside the original, in side, diagonal, front and rear view. In the side view at game
-   size three pairs of legs must be countable, and the rider must not look like a Survivor. If not, make the legs thicker, the gaps wider
-   or the legs lighter than the shadow behind them.
+- Wolf: long trunk, narrow head carried low and forward, long thin tail held out behind. Three pairs of legs, the middle pair close behind the front pair, all six countable in the side view while standing. Fur in tufts along back, neck and tail as geometry; blue dye over back, neck, flanks and tail, grey-brown at belly, muzzle and legs, one bald scarred place.
+- Running: phases of the original (third and fifth row); the present movement was right, transfer it.
+- Rider: dwarf nearly as wide as high, big blue hood, blue vest, bare thick arms, very short legs that end above the belly line, dark hide below him. Height above the back as in the original.
+- Rifle long, pale bone-grey, both hands on it, muzzle exactly where it is now.
+- Write the model so that `dire_wolf_death.hds` can be rendered from it later (functions for wolf, rider and rifle).
 
-Say in the report how many legs are visible in the side view and what the shadow measures against the original.
+### Second pass
+
+Six legs, pose, movement, rider's place, tables and blue are right: keep them.
+1. Fur looks like blue feathers or spikes. Thin strands close to the body, the outline of neck, back and tail only slightly tufted; tail long, narrow and pointed; shoulders and hips to be seen under the fur. Grey-brown shows through at flanks and joints.
+2. The rider is a blue lump with the same feathers. Cloth: a smooth wide hood with a few folds, vest with two or three long torn ends, red-brown face with brow and nose in the shade of the hood, both thick arms separate from the body, dark belt and hide between him and the wolf.
+3. Rifle not white: pale grey-brown wood and dull steel, slim barrel.
+4. Legs of the wolf a little thicker, darker grey-brown, paws clear.
+
+### Third pass: small
+
+All right now except: the tail is a smooth stiff cone like a carrot. Bushy at the root third, thinner to the end, slight downward curve, strands lying backward, grey-brown underside and tip. Skin of the rider a little less pink (about 150 105 78 in the light). Nothing else changes. Render once.

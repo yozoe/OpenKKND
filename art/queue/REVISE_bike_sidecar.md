@@ -1,12 +1,8 @@
-### Reason for this revision: the riders are not mutants
+Approved drawing: `art/design/style-goal/wasteland/bike_sidecar.png`. Read `WASTELAND_EVOLVED_UNITS.md` first.
 
-The motorcycle, sidecar and gun are approved: leave their drawing, model, materials and movement as they are. Only the two PEOPLE are wrong, they are
-muscular humans with mohawks and look like Survivors. This goes before anything above about not changing drawings.
+Chopper with sidecar. Tables 896 (idle, 16 x 1), 1024 (driving, 16 x 2), 768 (gunner with ring and gun, 16 x 1, turns on its own).
 
-1. Keep the old drawings as the next free `-vN`; draw `gameview.png` and the sheet anew with the same vehicle and two mutants, as different
-   from each other as possible: the driver long-armed, hunched over the handlebars, lumpy bald skull with goggles pushed into it; the gunner
-   squat and massive, with one arm twice as thick as the other and bony growths on the skull or back. Sickly grey-green to ochre blotched skin, hide, bone
-   and scrap. No copy of an actor's face, and not the black fur collar with three horns that other Evolved already have.
-2. Change the two figures in the model accordingly: body shape and skin, not only colours. Blue rags or vests stay as large and bright as
-   in the original, the team is told by them. Hands stay on the handlebars and on the gun in all frames.
-3. Same tables, directions, size, position on the ground and muzzle. Put old and new side by side at game size: skin and outline must have changed visibly.
+- Bike: very long PALE fork far forward to a small wheel with pale rim, fat black rear tyre, black low engine and frame, small blue tank. Rider leans far forward, both hands on the handlebar, broad blue vest, bare arms, dark trousers, feet on pegs.
+- Sidecar: beam of dark iron out to the rider's left, at its END one fat black wheel UPRIGHT and parallel to the others, on the ground. Between them the round steel ring plate with a strip of blue: this is where the gunner sprite stands.
+- Gunner sprite: man in a blue vest behind ONE long, thick, pale grey machine gun on the round ring, both hands on the grips; it turns round the middle of the ring, never touches rider or wheel. No white parts.
+- The user once complained that this unit looked as if its parts lay on top of each other: rider, gunner and wheel are clearly separate in all 16 directions.

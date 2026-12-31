@@ -336,9 +336,9 @@ Do not work from the older HD drawing: several of them misread the sprite. Waste
 amount of patched plates, torn edges, rust and cargo, or it looks like another army.
 
 Rules and target numbers: `art/queue/WASTELAND.md`; approved drawings: `art/design/style-goal/wasteland/`. Per unit: write `art/queue/REVISE_<unit>.md`, run `python3 art/queue/run.py --revise <unit>`, look at every sprite
-enlarged, add a "Second pass" to the note where needed. For infantry point the note to `art/queue/WASTELAND_INFANTRY.md` as well, for the infantry of the Evolved to `art/queue/WASTELAND_EVOLVED.md`: they are people deformed by radiation, not monsters. For buildings to `art/queue/WASTELAND_BUILDINGS.md`. Two passes are normal; the word OK in the report of Codex is no proof. Then check with
+enlarged, add a "Second pass" to the note where needed. For infantry point the note to `art/queue/WASTELAND_INFANTRY.md` as well, for the infantry of the Evolved to `art/queue/WASTELAND_EVOLVED.md` and for their beasts and vehicles to `WASTELAND_EVOLVED_UNITS.md` (both are attached by `run.py`): they are people deformed by radiation, not monsters. For buildings to `art/queue/WASTELAND_BUILDINGS.md`, for those of the Evolved `run.py` adds `WASTELAND_EVOLVED_BUILDINGS.md`. Two passes are normal; the word OK in the report of Codex is no proof. Then check with
 
 - `<Blender's python> art/prototype/ground_check.py out.png old.hds:0,2 new.hds:0,2`: sprites at game size on five real grounds (`4+36` puts a turret on a hull),
 - `<Blender's python> art/queue/blue.py bin/HD/<unit>.hds`: colour, brightness and grain of the team colour,
-- `node mac/test/run.mjs deaths deaths2 deaths3 deathsoriginal`: dying soldiers, with and without `HD/`,
-- `node mac/test/run.mjs wasteland infantry infantry2`: pictures of standing, walking and firing in the game, in `build-mac/test/`.
+- `node mac/test/run.mjs deaths deaths2 deaths3 deaths4 deathsoriginal`: dying soldiers, with and without `HD/`,
+- `node mac/test/run.mjs wasteland infantry infantry2 vehicles vehicles2`: pictures of standing, walking and firing in the game, in `build-mac/test/`.

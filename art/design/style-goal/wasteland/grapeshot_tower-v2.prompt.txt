@@ -1,0 +1,5 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else exactly as it is:
+- The blue foot is much too large. In original.png it is only about 60 percent as wide as the cannon is long, and low. Make the folded blue cone clearly smaller, so that the muzzle and the rear end of the cannon reach far beyond it on both sides; the cannon with skull keeps its size and becomes the dominating part. About seven folds, same material. The dark round turntable is directly below the cannon, about half as wide as the foot. The sack and rope next to the foot are smaller.
+Everything must fit into the picture, no text.

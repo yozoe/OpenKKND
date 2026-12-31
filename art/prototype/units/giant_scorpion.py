@@ -37,49 +37,65 @@ from math import sin,cos,pi
 cell=(78,70)
 anchor=(35,37)
 rows=[(1600,k) for k in range(8)]+[(1536,k) for k in range(4)]
-preview=[rows[i] for i in (0,2,8,9)]
-directions=[0,2,4,6,8]
+preview=rows[:1]
+directions=(4,8)
 path=lambda s: os.path.join(OUT,name+'_'+s+'.png')
 
 def materials():
     global mats
     mats=[]
+    # As on the tanker, drive a colour ramp with local coordinates. Use
+    # segment space here so the shell moves with each articulated joint.
     for j,(label,col) in enumerate([
-        ('obsidian',(.002,.003,.004)),('enamel',(.015,.211,.62)),
-        ('horn',(.026,.018,.013)),('rope',(.21,.116,.057)),
-        ('bone',(.43,.30,.17)),('amber',(.9,.196,.012)),
-        ('ridge',(.05,.39,.78)),('dust',(.054,.039,.027))]):
-        m=material(label,col,.49 if j in (1,6) else .64,0,.42,4,.13)
+        ('cuticle',(.018,.011,.008)),('enamel',(1,1,1)),
+        ('horn',(.020,.012,.008)),('hemp',(.112,.065,.034)),
+        ('eyes',(.144,.033,.014))]):
+        m=material(label,col,.98,0,.16,4,.012)
         nt=m.node_tree
         b=nt.nodes['Principled BSDF']
-        b.inputs['Specular IOR Level'].default_value=.23 if j in (1,6) else .034
-        if j==5:
-            b.inputs['Emission Color'].default_value=(1,.16,.005,1)
-            b.inputs['Emission Strength'].default_value=.65
-        # Bind weathering to longitudinal and angular coordinates on each shell.
+        b.inputs['Specular IOR Level'].default_value=.006
         n=nt.nodes.get('Noise Texture')
         tex=nt.nodes.new('ShaderNodeAttribute')
         tex.attribute_name='shell'
         nt.links.new(tex.outputs['Vector'],n.inputs['Vector'])
-        n.inputs['Scale'].default_value=1.35
-        n.inputs['Detail'].default_value=3
-        if j in (1,6):
-            ramp=nt.nodes.get('Color Ramp').color_ramp
-            ramp.elements[0].position=.385
-            ramp.elements[0].color=(.018,.013,.01,1)
-            ramp.elements.new(.409).color=(*[c*.64 for c in col],1)
+        n.inputs['Scale'].default_value=.39
+        n.inputs['Detail'].default_value=2
+        if j==1:
+            attr=nt.nodes.new('ShaderNodeAttribute')
+            attr.attribute_name='tint'
+            mul=nt.nodes.new('ShaderNodeVectorMath')
+            mul.operation='MULTIPLY'
+            ramp=nt.nodes['Color Ramp']
+            ramp.color_ramp.elements[1].color=(1.16,1.16,1.16,1)
+            nt.links.new(ramp.outputs[0],mul.inputs[0])
+            nt.links.new(attr.outputs['Vector'],mul.inputs[1])
+            nt.links.new(mul.outputs[0],nt.nodes['Vector Math'].inputs[0])
         mats.append(m)
+
+def tint(h,light=1,wear=0):
+    # Ventral chitin through a dark rim to cobalt.
+    h=max(0,min(1,h))
+    return tuple(light*((1-wear)*(a*(1-h)+b*h)*(1-.43*h*(1-h))+wear*c)
+                 for a,b,c in zip((.020,.012,.008),(.046,.109,.346),(.094,.075,.059)))
 
 class Shell:
     def __init__(self):
         self.v,self.f,self.ids,self.uv=[],[],[],[]
         self.seed=0
+        self.tint=[]
 
-    def tube(self,a,b,r,m=0,profile=None,flat=1,blue=0,bend=(0,0,0),n=12):
+    def tube(self,a,b,r,m=0,profile=None,flat=1,blue=0,bend=(0,0,0),n=12,fade=.99):
         a,b=V(a),V(b)
         axis=(b-a).normalized()
         u=axis.cross(V((0,0,1)) if abs(axis.z)<.97 else V((0,1,0))).normalized()
+        if getattr(self,'tail',False):
+            # Keep the same side of a segment painted as it passes vertical.
+            u=V((self.tail,0,0))
+            u=(u-axis*u.dot(axis)).normalized()
         v=u.cross(axis)
+        if blue and profile is None:
+            profile=[(-.09,.42),(.03,.86),(.12,1.12),(.2,1.02),
+                     (.48,.88),(.71,.86),(.84,1.14),(.94,.99),(1.06,.53)]
         profile=profile or [(-.05,.03),(.04,.75),(.21,1),(.76,.88),(.94,.68),(1.05,.03)]
         start=len(self.v)
         self.seed+=1
@@ -87,33 +103,87 @@ class Shell:
             center=a.lerp(b,t)+V(bend)*(4*t*(1-t))
             for i in range(n):
                 p=2*pi*i/n
-                self.v.append(center+r*w*(u*cos(p)+v*(flat*sin(p))))
-                self.uv.append((r*cos(p),r*sin(p),t*(a-b).length+13*self.seed))
+                h=sin(p)
+                rim=blue and j in (2,len(profile)-3) and len(profile)>=8
+                # Angular shoulders and a swept, raised dorsal lip.
+                edge=max(0,h)*(.32 if rim else 0)
+                shape=1+.075*cos(4*p) if blue else 1
+                self.v.append(center+axis*edge+r*w*shape*(u*cos(p)+v*(flat*h)))
+                # Restrict cobalt to the crown, leaving joint sockets exposed.
+                paint=(h-.16)*1.45*min(1,max(0,(fade-t)*4.7))
+                light=1.02 if rim else .96
+                wear=0
+                if getattr(self,'tail',False):
+                    paint=(h-.79)*4.6*min(1,max(0,(.9-t)*6))
+                    light=.82
+                elif r==5 or r==2.72:
+                    # The abdomen lies beneath the plates. Only the centre of the face is blue.
+                    paint=0 if r==5 else (h-.48)*1.85*max(0,min(1,(.92-t)*5))
+                    light=.49
+                elif len(profile)>=8:
+                    paint*=[0,.08,.86,1,1,.9,.64,.04,0][j]
+                    wear=.56 if j==2 and self.seed%7==1 and 2<=i<=3 else 0
+                self.tint.append(tint(paint,light,wear))
+                self.uv.append((r*cos(p),r*sin(p),t*4+13*self.seed))
                 if j:
                     k=start+(j-1)*n+i
                     l=start+(j-1)*n+(i+1)%n
                     self.f.append((k,k+n,l+n,l))
-                    h=sin(p+pi/n)
-                    self.ids.append((6 if i==n//4 else 1) if blue and h>1-blue and j>1 and j<len(profile)-1 else m)
+                    self.ids.append(1 if blue else m)
 
-    def plate(self,y,z,w):
-        # Chevron centre and flared corners from the top and front elevations.
+    def telson(self,a,b,c):
+        # Continuous taper from the venom sac into the hooked aculeus.
         start=len(self.v)
-        for j,(dy,h,s) in enumerate([(-1.65,-.8,.68),(-1.47,-.18,.8),(.25,.44,.95),
-                                      (1.32,.76,1),(1.6,.56,1),(1.46,.05,.98),(.1,-2,.65)]):
-            for i in range(17):
-                x=i/8-1
-                self.v.append(V((x*w*s,y+dy+1.4*abs(x),z+h-2.55*abs(x)**1.45)))
+        def curve(t):
+            return a*(1-t)**2+(b*2-(a+c)*.5+V((0,-.97,.59)))*(2*t*(1-t))+c*t*t
+        rings=[(-.03,.53),(.045,1.65),(.125,1.88),(.21,1.84),(.32,1.52),
+               (.43,1.08),(.51,.74),(.61,.55),(.75,.37),(.9,.21),(1,.012)]
+        for j,(t,r) in enumerate(rings):
+            axis=(curve(t+.01)-curve(t-.01)).normalized()
+            u=V((-1,0,0))
+            v=u.cross(axis).normalized()
+            for i in range(16):
+                p=i*pi/8
+                self.v.append(curve(t)+r*(u*cos(p)+v*sin(p)))
+                self.uv.append((2*cos(p),2*sin(p),t*9))
+                self.tint.append(tint((sin(p)+.64)*min(1,max(0,(.51-t)*6)),.86 if t>.5 else 1))
+                if j:
+                    k=start+(j-1)*16+i
+                    l=start+(j-1)*16+(i+1)%16
+                    self.f.append((k,k+16,l+16,l))
+                    self.ids.append(1)
+
+    def plate(self,y,z,w,index):
+        # A broad vaulted chevron with an undercut trailing lip.
+        start=len(self.v)
+        for j,(dy,h,s) in enumerate([(-1.68,-.82,.67),(-1.48,-.21,.82),
+                                     (.28,.43,.96),(1.23,.84,1),(1.49,.61,1),
+                                     (1.5,.1,.98),(.55,-2.42,.68)]):
+            for i in range(25):
+                x=i/12-1
+                chip=index==2 and i==8 and j in (3,4,5)
+                self.v.append(V((x*w*s,y+dy+1.74*abs(x)-.62*chip,
+                                 z+h-2.38*abs(x)**1.48-.24*chip+.08*sin(i*2+index))))
                 self.uv.append((x*w,dy,y))
+                scar=j in (2,3,4) and ((index==2 and 6<=i<=8) or
+                        (index==5 and 14<=i<=18) or (index==0 and 16<=i<=19))
+                self.tint.append(tint(min((1-abs(x))*3.4,[0,.04,.96,1,.14,0,0][j]),
+                                      [.6,.42,.94,1.24,.52,.4,.5][j] * (.39 if index==0 else 1),.64 if scar else 0))
                 if i and j:
-                    k=start+j*17+i
-                    self.f.append((k-18,k-17,k,k-1))
-                    self.ids.append(0 if j in (1,5,6) else 6 if j==4 or i in (8,9) else 1)
+                    k=start+j*25+i
+                    self.f.append((k-26,k-25,k,k-1))
+                    self.ids.append(1)
+        if index==2:
+            pts=[self.v[start+25*j+i]+V((0,0,.04)) for j,i in [(2,10),(2,8),(3,8),(4,8)]]
+            pts[0].y-=.47
+            for a,b in zip(pts,pts[1:]):self.tube(a,b,.16,0,n=6)
 
     def finish(self):
         o=mesh_object('carapace',[p*PX for p in self.v],self.f)
         for m in mats:o.data.materials.append(m)
         o.data.polygons.foreach_set('material_index',self.ids)
+        attr=o.data.attributes.new('tint','FLOAT_VECTOR','POINT')
+        attr.data.foreach_set('vector',np.asarray(self.tint,dtype='f').ravel())
         attr=o.data.attributes.new('shell','FLOAT_VECTOR','POINT')
         attr.data.foreach_set('vector',np.asarray(self.uv,dtype='f').ravel())
 
@@ -124,64 +194,85 @@ def build(t,k):
     tube=s.tube
     walk=t==1600
     phase=k*pi/4 if walk else 0
-    reach=0 if walk else [-.21,1,.65,.29][k]
-    z=5+.46*cos(2*phase)-.5*reach
-    tube((0,-9,z),(0,11,z),5.2,0,oval,.72,n=24)
-    for i,w in enumerate([3.15,4.88,5.95,5.7,4.9,3.65]):
-        s.plate(-6+i*2.57,z+[2,3.27,3.87,3.82,3.19,2.12][i],w)
-    tube((0,-5,z),(0,-10,z-.6),2.75,0,oval,.85)
+    reach=0 if walk else [-.22,1,.64,.28][k]
+    z=6+.28*cos(2*phase)-.4*reach
+    tube((0,-9,z),(0,10,z),5,0,oval,.7,blue=1,n=24,fade=1.2)
+    tube((0,-6,z),(0,-11,z-.7),2.72,0,oval,.88,blue=1,n=16)
+    if step!='block':
+        for i,w in enumerate([3.35,4.65,5.5,5.55,5.1,4.35,3.26]):
+            s.plate(-7.3+2.39*i,z+[1.84,2.85,3.53,3.85,3.62,3.05,2.22][i],w,i)
     for side in (-1,1):
         def pt(x,y,h):return V((x*side,y,h))
-        for x,r in [(1.3,.63),(2,.32)]:
-            tube(pt(x,-8.45,z+.52),pt(x,-9.53,z+.19),r,5,oval)
-        tube(pt(1,-9,z-.72),pt(.59,-11,z-1.84),.64,2,tip,bend=pt(.3,0,.32))
-        # Two alternating sets of four legs. Stance travels aft, swing clears the ground.
-        for i,(x,y) in enumerate([(14,-10),(17,-3),(16,5),(12,13)]):
-            a=phase+pi*(i+(side==1))+.23*i
-            dy=2.55*sin(a) if walk else 0
-            lift=max(0,-cos(a))*2.12 if walk else 0
-            hip=pt(3.6,-4.3+3.25*i,z-1.5)
-            foot=pt(x+.45*lift,y+dy,lift)
-            knee=hip.lerp(foot,.5)
-            knee.z=z+1.3+.46*lift
+        tube(pt(1.48,-9.24,z+.64),pt(1.49,-10.32,z+.47),.43,4,oval)
+        tube(pt(.78,-9.7,z-.59),pt(.54,-11.74,z-1.7),.62,2,tip,bend=pt(.29,0,.3))
+        for i,(x,y) in enumerate([(13,-7),(16,1),(14,7.5),(10,12.5)]):
+            a=((k if walk else 0)+4*((i+int(side==-1))%2))%8
+            dy=[3.5, 2,.5,-1,-2.5,-1,.5,2][a]-.5
+            lift=[0,1.35,2,1.35,0,0,0,0][a]
+            hip=pt(3.3,-4.1+3.1*i,z-1.3)
+            foot=pt(x,y+.85*dy,lift)
+            knee=hip.lerp(foot,.48)
+            if i==0:knee.y+=1.05
+            knee.z=z+1.25+.5*lift
             ankle=knee.lerp(foot,.56)
-            ankle.z+=1
-            tube(hip,knee,1.06,0,blue=.39)
-            tube(knee,ankle,.85,0,blue=.56)
-            tube(ankle,foot,.64,0,tip,bend=pt(.25,0,.34))
-        # Spread the chelae on wind-up, then snap them forward.
-        bob=.61*side*sin(phase)
-        elbow=pt(8.6,-7.5,z+.1+bob)
-        wrist=pt(13-2*reach,-10.3-2.2*reach,z+.3+bob)
-        tube(pt(2.3,-6,z-.75),elbow,1.72,0,blue=.65)
-        tube(elbow,wrist,1.52,0,blue=.69)
-        palm=pt(14.6-3.25*reach,-11.7-3.4*reach,z+.4+bob)
-        tube(wrist,palm,1.86,0,blue=.74)
+            ankle.z+=1.1
+            tube(hip,knee,.97,2,blue=.64)
+            tube(knee,ankle,.8,2,blue=.50)
+            tube(ankle,foot,.6,2,tip,blue=1,fade=.52,bend=pt(.25,0,.34))
+        bob=.5*side*sin(phase)
+        elbow=pt(8,-9.75,z+.15+bob)
+        wrist=pt(12.5-2*reach,-10.3-4*reach,z+.4+bob)
+        tube(pt(2.2,-7.35,z-.6),elbow,1.38,2,blue=.79)
+        tube(elbow,wrist,1.12,2,blue=.86)
+        palm=pt(13.55-3*reach,-10.95-4.5*reach,z+.45+bob)
+        tube(wrist,palm,1.45,2,blue=.88)
         for j in (0,1):
-            end=pt(21.3-8*reach-j*(5-1.65*reach),-17.8-7*reach-j*1.1,z+bob+(.22 if j else -1))
-            bend=pt(1.06 if not j else -.94,-.17,.51)
-            tube(palm,end,1.22 if not j else .91,0,[(0,.9),(.21,1),(.53,.72),(.8,.39),(1,.01)],blue=.78,bend=bend)
-            for r in (.26,.43,.6):
-                p=palm.lerp(end,r)+bend*(4*r*(1-r))
-                tube(p,p+pt((1 if j else -1)*(1.8-r),-.61,-.09),.4,2,tip)
-    # Tail chain in side elevation. The raised bulb dips during the stride.
-    dip=2*(1-cos(phase))+6*reach
-    joints=[(8,z),(12,7),(16,10),(19,14),(20,18),(19,21.7),(16,24),(12,24.5),(8,22.6),(6,19)]
-    tail=[V((.61*sin(phase)*i/9,y+dip*.27*sin(i*pi/6)-max(0,reach)*max(0,i-4)*1.24,h-dip*(i/9)**1.65)) for i,(y,h) in enumerate(joints)]
+            end=pt(21.7-9*reach-j*2.5,-17.4-7*reach-j*1.25,z+bob+(1.35 if j else -1.45))
+            bend=pt(1.26 if not j else -1.23,.65 if not j else -.57,.4)
+            broken=side==-1 and j
+            if broken:end=palm.lerp(end,.82)
+            profile=[(0,.92),(.18,1),(.53,.7),(.8,.46),(1,.35 if broken else .014)]
+            if broken:profile.append((1.01,.01))
+            tube(palm,end,.94 if not j else .74,2,profile,blue=.68,bend=bend,fade=.71)
+    s.tail=True
+    dip=1.9*(1-cos(phase))+5.8*reach
+    joints=[(7,z),(12,8),(16.5,11),(19.8,15),(20,20),(16.6,23.5),(13.6,26.5),(10.8,28),(7,26),(5,22)]
+    tail=[V((.6*sin(phase)*i/9,y+dip*.24*sin(i*pi/6)-max(0,reach)*max(0,i-4)*1.24,h-dip*(i/9)**1.65)) for i,(y,h) in enumerate(joints)]
     for i,(a,b) in enumerate(zip(tail,tail[1:])):
-        if i==8:tube(a,b,.83,0,tip,bend=(0,-.7,.3))
-        elif i==7:tube(a,b,2.11,1,oval,n=16)
-        else:tube(a,b,2.48-i*.207,0,[(-.08,.62),(.1,.94),(.71,1),(.8,1.06),(.92,.97),(1.08,.61)],n=16)
-    for q in (.06,.31,.51):
-        a,b=tail[1:3]
-        tube(a.lerp(b,q),a.lerp(b,q+.13),2.52,3,n=16)
-    for side in [-1,1]:
-        tube((side*1.84,13,8),(side*3.64,14.3,10.65),.67,4,tip,bend=(side*.39,0,0))
+        s.tail=1 if i<4 else -1
+        if i==7:
+            s.telson(a,b,tail[9])
+            break
+        tube(a,b,2.4-i*.164,0,[(-.09,.64),(.05,.79),(.18,.94),(.4,.95),
+             (.67,.88),(.81,1.10),(.92,1.01),(1.08,.59)],blue=1,n=16,fade=1.0)
+    a,b=tail[1:3]
+    for q in (.04,.19,.34):
+        tube(a.lerp(b,q),a.lerp(b,q+.15),2.59,3,oval,n=24)
     s.finish()
 
-if step in ('preview','walk0','walk1','strike'):
-    poses={'preview':preview,'walk0':rows[:4],'walk1':rows[4:8],'strike':rows[8:]}[step]
-    chunks=[(step,poses)] if step=='preview' else [(step+'_a',poses[:2]),(step+'_b',poses[2:])]
+if step=='block':
+    import subprocess
+    sc=reset()
+    mats=[material('grey',(.29,.29,.29))]*5
+    ds=[0,4,8,6,12]
+    place(lambda:build(1600,0),[(pi-d*pi/8,ground(i*78+35,38)) for i,d in enumerate(ds)])
+    camera(sc,390,70,4)
+    render(sc,name+'_block.png',4,True)
+    out=[]
+    for d,c in zip(ds,np.split(load(path('block'),1,1),5,axis=1)):
+        a=np.full((70,78,3),184,np.uint8)
+        original(a,35,37,1472,d,0)
+        a=a.repeat(4,0).repeat(4,1)
+        y,x=np.where(c[:,:,3]>128)
+        print(d,(x.min()-140)/4,(x.max()-140)/4,(y.min()-148)/4,(y.max()-148)/4)
+        out.append(np.hstack((a,a*(1-c[:,:,3:4]/510)+c[:,:,2::-1]*.5)))
+    K.png(path('outline'),624,1400,np.vstack(out).astype('B').tobytes())
+    subprocess.run(['sips','-s','format','jpeg',path('outline'),'--out',folder+'outline.jpg'],check=True)
+
+for job in (['walk0','walk1','strike'] if step=='finish' else [step]):
+    if job not in ('preview','walk0','walk1','strike'):continue
+    poses={'preview':preview,'walk0':rows[:4],'walk1':rows[4:8],'strike':rows[8:]}[job]
+    chunks=[(job,poses)] if job=='preview' else [(job+'_a',poses[:2]),(job+'_b',poses[2:])]
     for label,poses in chunks:
         sc=reset()
         materials()
@@ -193,12 +284,25 @@ if step in ('preview','walk0','walk1','strike'):
         camera(sc,w,h,4)
         render(sc,os.path.basename(path(label)),6 if step=='preview' else 7,True)
 
+def cleaned(px):
+    # Drop very faint catcher residue disconnected from real shadows.
+    a=px[:,:,3]
+    peak=np.maximum.reduce([np.roll(a,i,0) for i in range(-3,4)])
+    peak=np.maximum.reduce([np.roll(peak,i,1) for i in range(-3,4)])
+    # Keep the mixed blue/brown rim responsive to team changes too.
+    # Use a partial mask where the standard threshold misses diluted cobalt.
+    blue=px[:,:,0].astype(np.int16)-px[:,:,2]
+    rim=np.clip((blue-12)*4,0,127).astype(np.uint8)
+    px[:,:,4]=np.maximum(px[:,:,4],rim)
+    px[peak<38]=0
+    return px
+
 def read(s):
     if os.path.exists(path(s+'_b')):
-        return np.vstack([load(path(s+suffix),vivid=1.15,contrast=1.15) for suffix in ('_a','_b')])
-    return load(path(s),vivid=1.15,contrast=1.15)
+        return np.vstack([cleaned(load(path(s+suffix),vivid=1.15,contrast=1.15)) for suffix in ('_a','_b')])
+    return cleaned(load(path(s),vivid=1.15,contrast=1.15))
 
-if step=='pack':
+if step in ('pack','finish'):
     pack=Pack()
     for label,poses in [('walk0',rows[:4]+[(1472,0)]),('walk1',rows[4:8]),('strike',rows[8:])]:
         pixels=read(label)
@@ -295,5 +399,65 @@ def check():
     K.png(path('check'),1600,1596,canvas.tobytes())
     subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','96',path('check'),'--out',folder+'check.jpg'],check=True)
     print('verified',count)
-if step in ('check','pack'):check()
+if step in ('check','pack','finish'):check()
+
+
+def gallery(src,tag):
+    import subprocess
+    def readpack(f):
+        b=open(f,'rb').read()
+        return [(b,*struct.unpack_from('<4iI',b,36+36*i)) for i in range(struct.unpack_from('<I',b,12)[0])]
+    old=readpack(OUT+'/queue/'+name+'-v3.hds')
+    new=readpack(src)
+    def bg(h,w):
+        return np.full((h,w,3),(206,174,124),np.uint8)
+    def stamp(a,item,cx,cy,scale=1,d=None):
+        data,x,y,w,h,o=item
+        p=np.frombuffer(data,np.uint8,w*h*4,o).reshape(h,w,4)
+        if d is None:x,y=-w//2,-h//2
+        else:
+            ox,oy,_=next(frames(1472,d))
+            x-=4*ox
+            y-=4*oy
+        im=np.minimum(255,p[:,:,2::-1]+(1-p[:,:,3:]/255)*[206,174,124])
+        if scale==.5:
+            im=im[:h//2*2,:w//2*2].reshape(h//2,2,w//2,2,3).mean((1,3))
+        else:im=im.repeat(scale,0).repeat(scale,1)
+        x,y=cx+int(x*scale),cy+int(y*scale)
+        a[y:y+len(im),x:x+im.shape[1]]=im
+    bmp=path('goal')[:-3]+'bmp'
+    subprocess.run(['sips','-s','format','bmp','-Z','880',folder+'gameview.png','--out',bmp],check=True)
+    b=open(bmp,'rb').read()
+    w,h=struct.unpack_from('<ii',b,18)
+    goal=np.frombuffer(b,np.uint8,abs(h)*w*3,54).reshape(abs(h),w,3)[:,:,::-1]
+    a=bg(1340,2000)
+    a[80:80+abs(h),:w]=goal if h<0 else goal[::-1]
+    for j,d in enumerate([0,4,6,8]):
+        stamp(a,new[d],1150+j%2*545,245+j//2*433,2,d)
+    for j,d in enumerate(range(0,16,2)):
+        tile=bg(66,78)
+        original(tile,35,37,1472,d,0)
+        x=550+130*j
+        a[880:1012,x-70:x+86]=tile.repeat(2,0).repeat(2,1)
+        stamp(a,old[d],x,1075,.5,d)
+        stamp(a,new[d],x,1200,.5,d)
+    for i,unit in enumerate(['berserker','bazooka','mekanik','oil_tanker']):
+        stamp(a,readpack(K.R+'bin/HD/'+unit+'.hds')[0],160+i*94 if i<3 else 1750,1200,.5)
+    K.png(path(tag),2000,1340,a.tobytes())
+    if tag=='wasteland':
+        subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','96',path(tag),'--out',folder+tag+'.jpg'],check=True)
+
+if step in ('check','pack','finish'):gallery(K.R+'bin/HD/'+name+'.hds','wasteland')
+
+if step in ('preview','proof'):
+    pack=Pack()
+    px=read('preview')
+    for j,d in enumerate(directions):
+        pack.add(name,64,1472+4*d,d,0,px,j,0,cell,anchor)
+    data=bytearray(struct.pack('<4s4I',b'KHDS',1,4,len(directions),0))
+    for key in pack.found:
+        x,y,w,h,o,_=pack.found[key]
+        data+=struct.pack('<4I4iI',*key,x,y,w,h,20+36*len(directions)+o)
+    src=path('draft')[:-3]+'hds'
+    open(src,'wb').write(data+pack.blob)
 

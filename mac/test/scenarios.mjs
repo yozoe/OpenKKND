@@ -37,10 +37,11 @@ async function casings(g, guns) {
     await g.js('Module._test_add_cash(20000)');
     if (guns.includes(57)) {    // towers are built first
         await g.js('Module._test_set_speed(800)');
-        for (let before = 0, cash = -1, i = 0; before !== cash && i < 20; ++i) {    // they are paid for while they are built
+        for (let still = 0, cash = -1, i = 0; still < 4 && i < 40; ++i) {    // they are paid for while they are built, now and then with a pause
             await g.frames(90);
-            before = cash;
-            cash = (await g.state()).cash;
+            const now = (await g.state()).cash;
+            still = now === cash ? still + 1 : 0;
+            cash = now;
         }
         await g.js('Module._test_set_speed(100)');
     }
@@ -53,9 +54,9 @@ async function casings(g, guns) {
     g.note(`${await g.fps()} fps`);
 }
 
-// The buildings of the Survivors, below them in the colour of an enemy: made, finished, damaged, in ruins
-async function survivorBuildings(g, kinds) {
-    const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+// The buildings of one side, below them in the colour of an enemy: made, finished, damaged, in ruins
+async function sideBuildings(g, kinds, evolved = false) {
+    const start = await startKaos(g, evolved), other = start.units.find(u => u.side && u.enemy)?.side;
     check(other, 'no enemy');
     const x0 = start.units[0].mapX - start.units[0].x + 230, y0 = start.units[0].mapY - start.units[0].y;
     await g.js(`Module._test_look(${x0}, ${y0})`);
@@ -594,6 +595,45 @@ async function soldiers(g, kinds) {
     for (const x of [140, 380]) await put(35, other, x, 250);
     await g.js('Module._test_set_speed(25)');
     for (let i = 0; i < 40; ++i) { await g.frames(3); await g.picture(`firing${String(i).padStart(2, '0')}`); }
+}
+
+// These vehicles or beasts standing, on their way, firing at the same ones of another colour
+async function machines(g, kinds, evolved = false) {
+    const start = await startKaos(g, evolved), other = start.units.find(u => u.side && u.enemy)?.side;
+    const n = kinds.length;
+    const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
+    if (evolved) for (const u of start.units) if (u.side === start.side && u.y < 440) await g.js(`Module._test_kill(${u.id})`);    // they stand in the way
+    if (evolved) await g.frames(120);
+    const known = new Set(start.units.map(u => u.id));
+    for (let i = 0; i < n; ++i) await put(kinds[i], start.side, 60 + i % 6 * 90, 70 + (i / 6 | 0) * 90);
+    await g.frames(60);
+    await g.picture('standing');
+    const row = (await g.state()).units.filter(u => !known.has(u.id) && u.side === start.side && kinds.includes(u.unit)).slice(0, n)
+        .sort((a, b) => [23, 24].includes(a.unit) - [23, 24].includes(b.unit));    // the base may have built something as well
+    check(row.length >= n, `only ${row.length} vehicles`);
+    const targets = [[30, 200], [100, 30], [240, 100], [330, 110], [440, 60], [560, 190], [30, 440], [240, 330], [110, 270], [330, 420], [560, 420]];    // free places
+    const moved = s => s.units.filter(u => row.some(v => v.id === u.id && Math.hypot(u.mapX - v.mapX, u.mapY - v.mapY) > 20));
+    let now = await g.state();
+    for (let round = 0; round < 3 && moved(now).length < 6; ++round) {    // a click can hit another vehicle that passes
+        for (const [i, u] of row.entries()) {
+            const at = now.units.find(v => v.id === u.id);
+            if (!at || moved(now).includes(at)) continue;
+            await g.click(at.x, at.y);
+            await g.frames(4);
+            await g.click(...targets[i]);
+            await g.frames(4);
+        }
+        for (let i = 0; i < 6; ++i) { await g.frames(16); if (!round) await g.picture(`moving${i}`); }
+        now = await g.state();
+    }
+    const count = moved(now).length;
+    check(count >= 6, `only ${count} vehicles moved`);
+    for (let i = 0; i < n; ++i) await put(kinds[i], other, 60 + i % 6 * 90, 280 + (i / 6 | 0) * 80);      // the same of another colour as targets
+    await g.js('Module._test_set_speed(25)');
+    for (let i = 0; i < 24; ++i) { await g.frames(4); await g.picture(`firing${String(i).padStart(2, '0')}`); }
+    await g.js('Module._test_set_speed(100)');
+    g.note(`${count} moved, ${await g.fps()} fps`);
 }
 
 export default {
@@ -1416,6 +1456,7 @@ export default {
         run: g => dying(g, [0, 6, 10, 14, 16, 18, 8]),
     },
     deaths3: { about: 'the same for the nine soldiers of the Evolved and King Zog', slow: true, run: g => dying(g, [1, 3, 5, 7, 11, 13, 15, 17, 19, 9]) },
+    deaths4: { about: 'the same for the dire wolf', slow: true, run: g => dying(g, [27]) },
     deathsoriginal: { about: 'the same without HD art', withoutHd: true, slow: true, run: g => dying(g) },
     wasteland: {
         about: 'the reworked Survivors: standing, walking and firing in all directions, in two team colours, to look at the pictures', slow: true,
@@ -1455,42 +1496,15 @@ export default {
     infantry2: { about: 'the same for the nine soldiers of the Evolved', slow: true, run: g => soldiers(g, [1, 5, 3, 7, 15, 17, 11, 13, 19]) },
     vehicles: {
         about: 'the vehicles of the Survivors and the monster truck: standing, on their way, firing at another colour, to look at the pictures', slow: true,
-        async run(g) {
-            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
-            const kinds = [26, 28, 30, 32, 34, 36, 38, 23, 21, 40, 31];
-            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
-            const put = (unit, side, x, y) => g.js(`Module._test_spawn(${unit}, ${side}, ${left + x}, ${top + y})`);
-            const known = new Set(start.units.map(u => u.id));
-            for (let i = 0; i < 11; ++i) await put(kinds[i], start.side, 60 + i % 6 * 90, 70 + (i / 6 | 0) * 90);
-            await g.frames(60);
-            await g.picture('standing');
-            const row = (await g.state()).units.filter(u => !known.has(u.id) && u.side === start.side && kinds.includes(u.unit)).slice(0, 11);    // the base may have built something as well
-            check(row.length >= 11, `only ${row.length} vehicles`);
-            const targets = [[30, 200], [100, 30], [240, 100], [330, 110], [440, 60], [560, 190], [30, 440], [240, 330], [110, 270], [330, 420], [560, 420]];    // free places
-            const moved = s => s.units.filter(u => row.some(v => v.id === u.id && Math.hypot(u.mapX - v.mapX, u.mapY - v.mapY) > 20));
-            let now = await g.state();
-            for (let round = 0; round < 3 && moved(now).length < 6; ++round) {    // a click can hit another vehicle that passes
-                for (const [i, u] of row.entries()) {
-                    const at = now.units.find(v => v.id === u.id);
-                    if (!at || moved(now).includes(at)) continue;
-                    await g.click(at.x, at.y);
-                    await g.click(...targets[i]);
-                }
-                for (let i = 0; i < 6; ++i) { await g.frames(16); if (!round) await g.picture(`moving${i}`); }
-                now = await g.state();
-            }
-            const count = moved(now).length;
-            check(count >= 6, `only ${count} vehicles moved`);
-            for (let i = 0; i < 11; ++i) await put(kinds[i], other, 60 + i % 6 * 90, 280 + (i / 6 | 0) * 80);      // the same of another colour as targets
-            await g.js('Module._test_set_speed(25)');
-            for (let i = 0; i < 24; ++i) { await g.frames(4); await g.picture(`firing${String(i).padStart(2, '0')}`); }
-            await g.js('Module._test_set_speed(100)');
-            g.note(`${count} moved, ${await g.fps()} fps`);
-        },
+        run: g => machines(g, [26, 28, 30, 32, 34, 36, 38, 23, 21, 40, 31]),
     },
-    survivorbuildings1: { about: 'outpost, machine shop and power station of two sides: made, finished, damaged, destroyed', slow: true, run: g => survivorBuildings(g, [58, 60, 48]) },
-    survivorbuildings2: { about: 'the same for research lab, repair bay and detention center', slow: true, run: g => survivorBuildings(g, [65, 63, 50]) },
-    survivorbuildings3: { about: 'the same for guard tower, missile battery and cannon tower', slow: true, run: g => survivorBuildings(g, [52, 56, 54]) },
+    vehicles2: { about: 'the same for the beasts and vehicles of the Evolved', slow: true, run: g => machines(g, [27, 29, 31, 33, 35, 37, 39, 24, 22, 41], true) },
+    survivorbuildings1: { about: 'outpost, machine shop and power station of two sides: made, finished, damaged, destroyed', slow: true, run: g => sideBuildings(g, [58, 60, 48]) },
+    survivorbuildings2: { about: 'the same for research lab, repair bay and detention center', slow: true, run: g => sideBuildings(g, [65, 63, 50]) },
+    survivorbuildings3: { about: 'the same for guard tower, missile battery and cannon tower', slow: true, run: g => sideBuildings(g, [52, 56, 54]) },
+    evolvedbuildings1: { about: 'the same for the Evolved: clan hall, blacksmith and beast enclosure', slow: true, run: g => sideBuildings(g, [59, 61, 62], true) },
+    evolvedbuildings2: { about: 'the same for power station, alchemy hall and menagerie', slow: true, run: g => sideBuildings(g, [49, 66, 64], true) },
+    evolvedbuildings3: { about: 'the same for machinegun nest, grapeshot tower, rotary cannon and holding pen', slow: true, run: g => sideBuildings(g, [53, 55, 57, 51], true) },
     bomber: {
         about: 'bombers of two sides', slow: true,
         async run(g) {
