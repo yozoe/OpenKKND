@@ -59,6 +59,14 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2026-12-31
 
+### Sidebar icons of the Evolved in the wasteland look
+
+- All 26 unit and building buttons of the Evolved, their category buttons and the wasp show the approved wasteland drawings, made by `art/prototype/units/sidebar.py` like those of the Survivors, which are
+  byte for byte the same as before. The lilac ground of these sheets needs its own cut-out (`EVOLVED`, `GAPS`, `FLAT_GAPS`); the bone legs of the machinegun nest are too like it and are marked by hand (`NEST_LEGS`).
+- Browser build: new scenes `evolvedicons` and `evolvedicons2` open all menus in blue and in another colour; they, `icons` and all default tests pass.
+- Still in the older look: the four robots, the tech bunker and the hut.
+- Windows checks, pending: Kaos Mode as the Evolved, build clan hall, blacksmith, beast enclosure and alchemy hall, open every menu, in blue and in another colour. Expected: icons match the units on the map, darker while a menu is open.
+
 ### Wasteland look for the buildings of the Evolved
 
 - New models after drawings approved by the user for all ten: clan hall, blacksmith, power station, beast enclosure, machinegun nest, grapeshot tower, rotary cannon, alchemy hall, menagerie, holding pen. Rules: `art/queue/WASTELAND_EVOLVED_BUILDINGS.md`,
@@ -68,7 +76,6 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - New test scenes, only when named: `evolvedbuildings1` to `evolvedbuildings3` (made, finished, damaged, destroyed, in two colours).
   `towercasings` now waits until the rotary cannon is really finished; before, it never fired there.
 - Browser build: these scenes, `evolved`, `muterebuild`, `casings`, `towercasings`, `battle` with 160 units at 62 to 63 fps and all default tests pass. Sprite count and hashes agree with the packs before. The rotary cannon was seen firing, flash and cartridges come from the gun.
-- Still in the older look: the sidebar icons of the Evolved.
 - Windows checks, pending: Kaos Mode as the Evolved, unfold the wagon, build each of the ten (the holding pen is only in the campaign), let them be damaged and destroyed, own and enemy colour; send a tanker to the power station, heal a beast in the menagerie, let the three towers
   fire in several directions. Expected: the red arrow points to the power station, turrets sit on their foot, saw blades, winch, smoke and scorpion move without a jump. Repeat without `HD/`: original pictures.
 

@@ -463,7 +463,7 @@ async function tankers(g, map) {
 }
 
 // Every button of the Survivors: soldiers, vehicles, buildings, towers, air strike
-async function icons(g, colour = false) {
+async function icons(g, colour = false, evolved = false) {
     if (colour) {
         await g.mainMenu();
         await g.menu(320, 409);
@@ -474,11 +474,12 @@ async function icons(g, colour = false) {
         await g.menu(210, 161 + 16 * 2 + 8);
         await g.frames(30);
     }
-    const start = await startKaos(g, false, NO_FUTURE, colour, colour), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    const start = await startKaos(g, evolved, NO_FUTURE, colour, colour), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
     await g.js('Module._test_add_cash(30000)');
-    for (const [unit, x, y] of [[58, 90, 400], [60, 260, 400], [65, 430, 400], [48, 90, 200]]) await g.js(`Module._test_spawn(${unit}, ${start.side}, ${left + x}, ${top + y})`);
+    const buildings = evolved ? [59, 61, 66, 62] : [58, 60, 65, 48];
+    for (const [i, [x, y]] of [[90, 400], [260, 400], [430, 400], [90, 200]].entries()) await g.js(`Module._test_spawn(${buildings[i]}, ${start.side}, ${left + x}, ${top + y})`);
     await g.js('Module._test_set_speed(800)');
-    await g.until('the buildings', s => [58, 60, 65, 48].every(u => own(s, u).some(b => !b.building)), 60);
+    await g.until('the buildings', s => buildings.every(u => own(s, u).some(b => !b.building)), 60);
     await g.js('Module._test_all_upgrades(1)');
     await g.frames(400);
     await g.js('Module._test_set_speed(100)');
@@ -991,6 +992,8 @@ export default {
     },
     icons: { about: 'all production menus of the Survivors, in blue', slow: true, run: g => icons(g) },
     icons2: { about: 'the same in another colour', slow: true, run: g => icons(g, true) },
+    evolvedicons: { about: 'all production menus of the Evolved, in blue', slow: true, run: g => icons(g, false, true) },
+    evolvedicons2: { about: 'the same in another colour', slow: true, run: g => icons(g, true, true) },
     gallery: {
         about: 'pictures of the gallery: the titles and four drawings, two of them the last ones of a column', slow: true,
         async run(g) {

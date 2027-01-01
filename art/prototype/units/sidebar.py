@@ -105,9 +105,19 @@ def exterior(mask):
 # Where the large view ends on the wasteland sheets, part of the width. The smaller views right of it are not used.
 SPLIT = dict(rifleman=.655, flamer=.685, pickup=.683, dirtbike=.668, atv=.692, autocannon_tank=.68, anaconda_tank=.70, barrage_craft=.68,
              oil_tanker=.692, mobile_derrick=.668, atv_flamethrower=.668, mobile_outpost=.664, bomber=.663, outpost=.61, machine_shop=.67,
-             power_station=.63, repair_bay=.66, research_lab=.615, guard_tower=.60, cannon_tower=.61, missile_battery=.55, drillrig=.668)
+             power_station=.63, repair_bay=.66, research_lab=.615, guard_tower=.60, cannon_tower=.61, missile_battery=.55, drillrig=.668,
+             berserker=.645, shotgunner=.645, pyromaniac=.64, rioter=.64, bazooka=.645, crazy_harry=.622, vandal=.645, mekanik=.645, chieftan=.622,
+             dire_wolf=.683, bike_sidecar=.65, monster_truck=.694, giant_scorpion=.651, war_mastodon=.638, giant_beetle=.638, missile_crab=.645,
+             mute_oil_tanker=.755, mute_mobile_derrick=.677, wasp=.65, clanhall=.66, blacksmith=.625, beast_enclosure=.685, menagerie=.63,
+             alchemy_hall=.615, mute_power_station=.625, machinegun_nest=.57, grapeshot_tower=.60, rotary_cannon=.58)
 BUILDINGS = dict.fromkeys('outpost machine_shop power_station repair_bay research_lab guard_tower cannon_tower'.split(), 'broad')   # soil round the foot
 BUILDINGS['missile_battery'] = 'thin'
+BUILDINGS |= dict.fromkeys('clanhall blacksmith beast_enclosure menagerie alchemy_hall mute_power_station machinegun_nest grapeshot_tower rotary_cannon'.split(), 'broad')
+EVOLVED = set('berserker shotgunner pyromaniac rioter bazooka crazy_harry vandal mekanik chieftan dire_wolf bike_sidecar monster_truck '
+              'giant_scorpion war_mastodon giant_beetle missile_crab mute_oil_tanker mute_mobile_derrick wasp clanhall blacksmith beast_enclosure '
+              'menagerie alchemy_hall mute_power_station machinegun_nest grapeshot_tower rotary_cannon'.split())
+GAPS = 'crazy_harry pyromaniac vandal mekanik giant_beetle'.split()      # ground shows between arm and body
+FLAT_GAPS = 'berserker bazooka bike_sidecar giant_scorpion mute_power_station chieftan'.split()
 REACH = dict(rifleman=.69, anaconda_tank=.752)      # a barrel that crosses the border
 
 
@@ -142,10 +152,44 @@ def main_view(name, path):
         sand = np.median(beyond[:40],(0,1))
         beyond[np.abs(beyond-sand).max(2)<34] = np.median(view[:20],(0,1))
         view = np.hstack((view,beyond))
-    return cut(view, True, BUILDINGS.get(name))
+    return cut(view, True, BUILDINGS.get(name), name if name in EVOLVED else None)
 
 
-def cut(path, one=False, soil=None):
+def grow(mask, n=1):
+    for _ in range(n):
+        mask = np.maximum.reduce([mask]+[np.roll(mask,s,axis=k) for k in (0,1) for s in (-1,1)])
+    return mask
+
+
+def shift(a, n):
+    """The largest value within n pixels."""
+    for _ in range(n):
+        a = np.maximum.reduce([a]+[np.roll(a,s,axis=k) for k in (0,1) for s in (-1,1)])
+    return a
+
+
+# The legs of the machinegun nest are bone before a light ground, too alike to be told apart: x, y, half the width on the sheet.
+NEST_LEGS = (((375,462,12),(330,474,12),(285,510,11),(240,560,10),(205,615,9),(175,680,8),(153,760,7),(143,840,5),(140,903,4)),
+             ((320,450,10),(280,480,9),(245,520,8),(217,580,7),(205,650,6),(202,742,4)),
+             ((420,464,14),(450,500,14),(480,560,12),(505,630,10),(520,720,9),(529,820,8),(533,900,6),(534,975,4)),
+             ((543,505,10),(585,547,10),(620,600,9),(645,660,7),(663,725,6),(671,801,4)))
+
+
+def nest_ground(shape, ratio, outside):
+    y,x = np.indices(shape)/ratio
+    legs = np.zeros(shape,bool)
+    for leg in NEST_LEGS:
+        for (x0,y0,w0),(x1,y1,w1) in zip(leg,leg[1:]):
+            t = (((x-x0)*(x1-x0)+(y-y0)*(y1-y0))/((x1-x0)**2+(y1-y0)**2)).clip(0,1)
+            legs |= np.hypot(x-x0-t*(x1-x0),y-y0-t*(y1-y0)) < w0+t*(w1-w0)+1
+    angle = np.arctan2((y-852)/125,(x-412)/285)
+    rough = 1+.035*np.sin(7*angle+1)+.03*np.sin(13*angle+2)+.02*np.sin(29*angle)
+    soil = np.hypot((x-412)/285,(y-852)/125) < rough
+    drum = (abs(x-407)<72) & (y<835)
+    return np.where(y<475, outside, ~(legs|soil|drum) & ~((y<570) & ~outside & (x>480) & (x<508)))
+
+
+def cut(path, one=False, soil=None, evolved=None):
     a = path if one else m.read_image(str(path))
     # Work above final resolution to retain thin weapons and spokes.
     ratio = min(1, 720/max(a.shape[:2]))
@@ -164,6 +208,22 @@ def cut(path, one=False, soil=None):
         flat = ground & (neutral<6) & (abs(g-bg[1])<13)
         inside = np.minimum.reduce([np.roll(flat,(i,j),(0,1)) for i in (-5,0,5) for j in (-5,0,5)])
         outside |= flat & np.maximum.reduce([np.roll(inside,(i,j),(0,1)) for i in (-5,0,5) for j in (-5,0,5)])
+    if evolved:
+        # Their sheets have a lilac grey ground. A shadow on it is smooth and has its colour; gaps between arm and weapon are small.
+        soft = np.dstack([m.blur(c,1.5) for c in (r,g,b)])
+        smooth = np.abs(a-soft).max(2)<5
+        tint = np.ptp(soft/np.maximum(soft.mean(2,keepdims=True),1)-bg/bg.mean(),2)<.06
+        outside = exterior(outside | (smooth & tint & (g>45)))
+        if evolved in GAPS:
+            patch = tint & (neutral<14) & (g>bg[1]-30)
+            outside |= grow(~grow(~patch,2),2) & patch
+        elif evolved in FLAT_GAPS:      # bright metal beside the gap: only what is as flat as the ground
+            flat = shift(np.abs(a-soft).max(2),2) < 3.2
+            patch = tint & (neutral<9) & (abs(g-bg[1])<26)
+            seed = patch & flat
+            outside |= grow(grow(~grow(~seed,1),4) & patch,1) & patch
+        if evolved == 'machinegun_nest':
+            return finish(a, ~nest_ground(a.shape[:2], ratio, outside), True)
     if soil:
         # Its light rim would look like the edge of a sticker.
         if soil == 'thin':
@@ -173,8 +233,16 @@ def cut(path, one=False, soil=None):
             light = (r-b>24) & (r>g) & (g>112)
         light &= np.arange(len(a))[:,None] > .45*len(a)
         outside |= exterior(outside | light)
+        if evolved:     # soil that fades into the ground of the sheet
+            pale = (soft[...,1]>92) & (np.arange(len(a))[:,None] > .5*len(a))
+            for _ in range(14):
+                outside |= grow(outside) & pale
+    return finish(a, ~outside, one)
+
+
+def finish(a, core, one):
     # Contract the matte a fraction to drop edge pixels mixed with the ground.
-    core = largest(~outside) if one else ~outside
+    core = largest(core) if one else core
     alpha = core * (.15 + .85*np.minimum.reduce([np.roll(core,s,axis=k) for k in (0,1) for s in (-1,1)]))
     # Lift dark uniforms against B's charcoal backing while preserving highlights.
     if one:
@@ -190,7 +258,6 @@ def cut(path, one=False, soil=None):
     return crop(rgba(a.clip(0,255))*alpha[...,None]).astype('f')
 
 
-SURVIVORS = 'rifleman swat flamer sapper rpg_launcher sniper saboteur technician general'.split()
 INFANTRY = set('rifleman swat flamer sapper rpg_launcher sniper saboteur technician general berserker shotgunner '
                'pyromaniac rioter bazooka crazy_harry vandal mekanik chieftan'.split())
 slots = m.read_image(str(design/'b/slots.png'))
@@ -216,7 +283,7 @@ def subjects(names):
         n = 2 if i==2 else 3
         for name, cell in zip(group.split(), (c for row in np.array_split(sheet,n) for c in np.array_split(row,n,axis=1))):
             art[name] = chroma(cell)
-    for name in sorted(set(names.values()) | {'chieftan','general','guard_tower','bomber','power_station'}):
+    for name in sorted(set(names.values()) | {'chieftan','general','guard_tower','bomber','power_station','wasp'}):
         sheet = design.parent/'style-goal/wasteland'/(name+'.png')
         if sheet.exists():
             art[name] = main_view(name, sheet)
@@ -340,9 +407,12 @@ def build():
         if name in INFANTRY:
             # a whole figure would be tiny: only down to the thighs
             figure = crop(art[name][:round(.62*len(art[name]))])
+            if name in EVOLVED and figure.shape[1] > 1.12*len(figure):     # long weapons may leave the button
+                body = np.average(np.arange(figure.shape[1]),weights=figure[...,3].sum(0))
+                left = int(np.clip(body-.56*len(figure),0,figure.shape[1]-1.12*len(figure)))
+                figure = figure[:,left:left+int(1.12*len(figure))]
             h = round(112*len(figure)/max(figure.shape[:2]))
-            # those of the Survivors stand on the lower edge of the button
-            stamp(canvas,figure,y=119-h+h//2 if name in SURVIVORS else 63,size=112)
+            stamp(canvas,figure,y=119-h+h//2,size=112)    # on the lower edge of the button
         else:
             stamp(canvas,art[name])
         return canvas
