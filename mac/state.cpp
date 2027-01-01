@@ -13,6 +13,7 @@
 #include "src/ScriptEvent.h"
 #include "src/Sprite.h"
 #include "src/Map.h"
+#include "src/Pathfind.h"
 #include "src/_unsorted_data.h"
 #include "src/_unsorted_functions.h"
 #include "src/Engine/Entity.h"
@@ -64,6 +65,20 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
             json += part;
         }
     }
+    json += "],\"menus\":[";    // columns of the open production menus; the buttons are 32 wide, more than a column of them counts as one here
+    if (is_mission_running) {
+        bool first = true;
+        for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i) {
+            auto list = ProductionGroupAccessor((PRODUCTION_GROUP_ID)i);
+            if (!_47C990_production.sidebar_open_mask[i]) continue;
+            for (auto group = list->next; group && group != list; group = group->next) {
+                if (!group->sidebar) continue;
+                snprintf(part, sizeof(part), "%s{\"group\":%d,\"x\":%d}", first ? "" : ",", i, group->sidebar->x >> 8);
+                json += part;
+                first = false;
+            }
+        }
+    }
     json += "]}";
     return json.c_str();
 }
@@ -87,6 +102,19 @@ extern "C" EMSCRIPTEN_KEEPALIVE void test_look(int x, int y) {
     std::fill(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, nullptr);
     _47C380_mapd.mapd_cplc_render_x = x << 8;
     _47C380_mapd.mapd_cplc_render_y = y << 8;
+}
+
+// What stands in the way, a character for each tile of 32 x 32 pixels, rows after one another: . nothing, # ground, B building
+// or vehicle, o the edge of a building, where units pass but nothing can be built, i infantry.
+extern "C" EMSCRIPTEN_KEEPALIVE const char *test_tiles() {
+    static std::string tiles;
+    tiles.clear();
+    if (!is_mission_running) return "";
+    for (int y = 0; y < map_get_height(); ++y) for (int x = 0; x < map_get_width(); ++x) {
+        auto tile = boxd_get_tile(x, y);
+        tiles += tile->IsVehicleOrBuilding() ? 'B' : tile->IsImpassibleTerrain() ? '#' : tile->flags2 & 0x40 ? 'o' : tile->IsAnySlotOccupied() ? 'i' : '.';
+    }
+    return tiles.c_str();
 }
 
 // ----- for mac/debug.js; everything happens with the next step of the game

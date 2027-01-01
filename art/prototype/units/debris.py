@@ -148,15 +148,15 @@ def model(t,f,p):
             box((a,-.46,.1),(a+.14,.1+i*.115,.32),steel)
         box((-.89,-.5,.17),(.85,-.31,.36),steel)
     elif t<620:
-        colors={120:(.025,.031,.037),292:(.033,.029,.011),448:(.017,.046,.021)}
+        colors={120:(.035,.030,.027),292:(.044,.026,.013),448:(.060,.026,.011)}    # burnt and rusty sheet metal
         c=colors[t]
         if (p==17).sum()>np.count_nonzero(p)*.45: c=(.011,.019,.026)
-        strength={120:{1:.12,9:.58,17:1.6,18:.17},448:{1:.11,5:.1,9:.42,17:.84,18:.88}}.get(t,{}).get(min(f,40-f),0)
+        strength={120:{1:.05,9:.16,17:.34,18:.07},448:{1:.04,5:.04,9:.12,17:.2,18:.22}}.get(t,{}).get(min(f,40-f),0)
         outline={
           120:[(-1,-.09,.02),(-.72,-.36,.16),(-.31,-.32,.4),(.12,-.47,.37),(.47,-.19,.35),(.85,-.03,.42),(1,.12,.22)],
           292:[(-1,-.19,-.14),(-.59,-.31,.17),(-.21,-.45,.35),(.11,-.41,.53),(.35,-.23,.38),(.53,-.43,.42),(.97,-.39,.12)],
           448:[(-1,-.48,-.4),(-.48,-.4,.27),(-.19,-.42,.48),(.26,-.38,.55),(.63,-.57,.39),(.94,-.17,.42)]}[t]
-        slab(outline,c,.074,.29 if t==448 else .11,tuple(strength*k for k in (1,.97,.84)))
+        slab(outline,c,.074,.29 if t==448 else .11,tuple(strength*k for k in (1,.72,.46)))
     else:
         hot=t in (620,660,700)
         level = (4-abs(4-f)) if t!=700 else 2+2*f
@@ -189,6 +189,7 @@ def model(t,f,p):
     ctr=(points.max(0)+points.min(0))/2
     size=np.array([np.ptp(x)+1,np.ptp(y)+1,1])/np.ptp(points,axis=0)
     size[2]=min(size[:2])
+    if t in (620,660,700): size*=.62      # a small hot core, the light round it comes from pack()
     for pts,faces,col,bevel,smooth,glow,metal in parts:
         mat=material(str((col,glow,metal)),col,.43,metal,.52,3,.19)
         bs=mat.node_tree.nodes['Principled BSDF']
@@ -256,7 +257,7 @@ def pack():
                 yy,xx=np.indices((S,S))+.5
                 dist=((xx-(x0+x1)/2)**2+(yy-(y0+y1)/2)**2)
                 power=(4-abs(f-4))/4 if t!=700 else .5+.5*f
-                halo=power*np.exp(-dist/52)*100
+                halo=power*(np.exp(-dist/40)*120+np.exp(-dist/170)*60)
                 ring=(halo>=6)&(cell[...,3]<8)
                 cell[ring,3]=8
                 # Offset the small background loss from the mandatory halo alpha.
@@ -316,7 +317,7 @@ def check():
         target[:]=np.minimum(255,a[...,2::-1]+target*(1-a[...,3:]/255))
         l,b,r,d=bounds(q)
         i,j,k,m=bounds(a[...,3]>100)
-        if abs(k-i-(r-l))>max(1,.1*(r-l)) or abs(m-j-(d-b))>max(1,.1*(d-b)):
+        if t not in (620,660,700) and (abs(k-i-(r-l))>max(1,.1*(r-l)) or abs(m-j-(d-b))>max(1,.1*(d-b))):
             issues.append((t,f,r-l,d-b,k-i,m-j))
         assert abs(i+k+2*x-l-r)<=4 and abs(j+m+2*y-b-d)<=4,(t,f)
     print('extent deviations',issues)

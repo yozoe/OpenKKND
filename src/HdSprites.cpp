@@ -44,6 +44,15 @@ static const char *const pack_names[] = {
     "berserker_death", "pyromaniac_death", "shotgunner_death", "rioter_death", "vandal_death", "mekanik_death",
     "bazooka_death", "crazy_harry_death", "chieftan_death"
 };
+// What drives in crowds. Each gets a soft dark rim, as the original has in its pixels, so that vehicles standing close
+// together in the same colour can be told apart.
+static const char *const rimmed_names[] = {
+    "pickup", "dirtbike", "atv", "atv_flamethrower", "autocannon_tank", "anaconda_tank", "barrage_craft", "oil_tanker",
+    "mobile_derrick", "mobile_outpost", "dire_wolf", "bike_sidecar", "monster_truck", "giant_scorpion", "war_mastodon",
+    "giant_beetle", "missile_crab", "mute_oil_tanker", "mute_mobile_derrick", "clanhall_wagon",
+    "plasma_tank", "sentinel_droid", "mech", "gort"
+};
+static const int RIM = 12;                // HD pixels
 static const char *const map_names[] = {
     "menu", "menu_multiplayer", "menu_new_game", "menu_load_missions", "menu_new_missions", "menu_kaos_mode",
     "wait", "briefing_1", "briefing_2", "mission_pictures"
@@ -66,6 +75,7 @@ struct HdPack {
     std::string path;
     uint32_t team_color;
     bool menu;    // stays bright while an open menu darkens the level
+    int rim;      // wider on every side than in the file by this many HD pixels
 };
 struct PackSprite {
     uint32_t hash, original_width, original_height, mirrored;
@@ -130,16 +140,18 @@ static void load_packs() {
             && memcmp(magic, "KHDS", 4) == 0 && header[0] == 1 && header[1] == SCALE) {
             pack.team_color = header[3];
             pack.menu = strstr(name, "menu") != nullptr;
+            pack.rim = 0;
+            for (auto rimmed : rimmed_names) if (strcmp(name, rimmed) == 0) pack.rim = RIM;
             PackSprite s;
             for (uint32_t i = 0; i < header[2] && fread(&s, sizeof(s), 1, file) == 1; ++i) {
                 if (s.width <= 0 || s.height <= 0 || s.width > 4096 || s.height > 4096) continue;
                 HdSprite &sprite = sprites[SpriteKey(
                     s.original_width, s.original_height, s.hash, s.mirrored != 0)];
                 sprite.pack = (int)packs.size();
-                sprite.x = s.x;
-                sprite.y = s.y;
-                sprite.width = s.width;
-                sprite.height = s.height;
+                sprite.x = s.x - pack.rim;
+                sprite.y = s.y - pack.rim;
+                sprite.width = s.width + 2 * pack.rim;
+                sprite.height = s.height + 2 * pack.rim;
                 sprite.offset = s.offset;
                 sprite.readable = false;
                 sprite.pixels.clear();
@@ -458,11 +470,52 @@ static bool load_map(HdMap &map) {
     return ok;
 }
 
+// The average of each row and its neighbours up to the distance reach; rows become columns.
+static void blur_rows(std::vector<unsigned char> &in, int width, int height, int reach) {
+    std::vector<unsigned char> out(in.size());
+    for (int y = 0; y < height; ++y) {
+        const unsigned char *row = &in[(size_t)y * width];
+        int sum = 0;
+        for (int x = 0; x < reach && x < width; ++x) sum += row[x];
+        for (int x = 0; x < width; ++x) {
+            if (x + reach < width) sum += row[x + reach];
+            if (x > reach) sum -= row[x - reach - 1];
+            out[(size_t)x * height + y] = (unsigned char)(sum / (2 * reach + 1));
+        }
+    }
+    in.swap(out);
+}
+
+// Takes the pixels as they are in the file and returns them wider by the rim, darkened round everything solid.
+static std::vector<unsigned char> add_rim(const std::vector<unsigned char> &in, int width, int height, int rim) {
+    int w = width + 2 * rim, h = height + 2 * rim;
+    size_t size = (size_t)w * h;
+    std::vector<unsigned char> out(size * 5), solid(size);
+    for (int y = 0; y < height; ++y) {
+        const unsigned char *row = &in[(size_t)y * width * 4], *mask = &in[((size_t)height * 4 + y) * width];
+        size_t to = (size_t)(y + rim) * w + rim;
+        memcpy(&out[to * 4], row, (size_t)width * 4);
+        memcpy(&out[size * 4 + to], mask, width);
+        for (int x = 0; x < width; ++x) solid[to + x] = row[x * 4 + 3] > 220 ? 255 : 0;    // shadows are fainter
+    }
+    for (int i = 0; i < 2; ++i) {
+        blur_rows(solid, w, h, rim / 2 - 1);
+        blur_rows(solid, h, w, rim / 2 - 1);
+    }
+    for (size_t i = 0; i < size; ++i) {
+        int a = out[i * 4 + 3], dark = std::min(255, solid[i] * 2) * 205 / 255;
+        out[i * 4 + 3] = (unsigned char)(a + (255 - a) * dark / 255);
+    }
+    return out;
+}
+
 static bool read_pixels(HdSprite &sprite) {
-    std::vector<unsigned char> pixels(sprite.width * sprite.height * 5);
+    int rim = packs[sprite.pack].rim, width = sprite.width - 2 * rim, height = sprite.height - 2 * rim;
+    std::vector<unsigned char> pixels((size_t)width * height * 5);
     FILE *file = fopen(packs[sprite.pack].path.c_str(), "rb");
     bool ok = file && fseek(file, sprite.offset, SEEK_SET) == 0 && fread(pixels.data(), pixels.size(), 1, file) == 1;
     if (file) fclose(file);
+    if (ok && rim) pixels = add_rim(pixels, width, height, rim);
     if (ok) sprite.pixels.swap(pixels);
     return ok;
 }

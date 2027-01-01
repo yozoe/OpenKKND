@@ -42,6 +42,7 @@ namespace Infrastructure {
         virtual int GetMouseX() const = 0;
         virtual int GetMouseY() const = 0;
         virtual void SetMousePos(int x, int y) = 0;
+        virtual void TakeMouseDrag(int *dx_x256, int *dy_x256) = 0;    // moved with the right button down since the last call, in the game's pixels
         virtual bool GetMousePressed(int button) const = 0;
         virtual bool GetIsKKNDKeyPressed(int kknd_key_mask) const = 0;
         virtual bool GetIsCharKeyPressed(char character) const = 0;

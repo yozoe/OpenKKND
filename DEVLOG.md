@@ -59,6 +59,37 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2026-12-31
 
+### What buildings and ruins block
+
+- Buildings of both sides: looked at with the tiles they block painted over them, with and without HD art. Blocked tiles and boxes for shots are those of the original and the pictures fill them in the same way; nothing changed. In front and
+  at the right a building also has tiles where units pass and only building is forbidden.
+- Landmark maps (`mlti_18` to `mlti_22`): cars, signs and small houses were blocked in whole cells of 64 px, two to three times their size, so units went around an invisible wall. `stand()` now also opens half cells of 32 px in which
+  hardly anything is painted, about 360 on each map, and closes what stood open: pieces of the palace wall, the fallen top of the Eiffel Tower, the right end of the Louvre, the far end of the Burj Khalifa. Water, trees and rocks stay as they were.
+- The engine follows walls and gets caught at a tip one tile high at the left end of a ruin, something the original maps never have. `stand()` makes such tips two tiles high. Found by the new scenes `around18a` to `around22b`, in which
+  soldiers walk around every ruin of a map from all sides.
+- Repainted original maps have the blocked tiles of the original; three were looked at (`mlti_13`, `surv_06`, `mute_03`) and fit. Oil Basin and Hunter Valley consist of original cells and were not looked at again.
+- Browser build: new scenes `ranges`, `rangesevolved`, `rangesneutral`, `rangesoriginal`, `truck18`, `around..`.
+- Windows checks, pending: Fallen Capital, drive a tank close past the wrecked tanker south of the square, the cars and the houses: it passes within half a vehicle and never through them. Banks of the Seine: nobody walks through the
+  fallen top of the Eiffel Tower. Send a group around Tiananmen and the Louvre: nobody stays behind. The same without `HD/`. Leave each level again.
+
+### Pointers, menus, dragging, crowds and sparks after a game on Windows
+
+Found by the user while playing `c4eeaea` on Windows:
+
+- Pointers: same shapes, sizes and hot spots, now in the rusty steel and worn red of `art/design/cursors/sheet.png`.
+- Production menus: when one of several open menus closes, or its building is lost, the others move up and leave no gap (`sidebar_place_production_menus()`).
+- Dragging the map with the right button: it stuttered because the pointer was put back to the middle in every frame, which lost fractions of a pixel, drifted by rounding and left stale messages behind. `SdlWindow::TakeMouseDrag()`
+  now adds up the real way of the mouse; the pointer is only moved when it comes near the edge of the window.
+- Vehicles standing close: they overlap as much as in the original. Ordered to one spot, 18 vehicles stand at the same places within a few pixels with and without HD art, 28 to 34 px apart, while a vehicle is 45 to 60 px long. The
+  original tells them apart by nearly black outlines. HD vehicles, beasts and robots now get a soft dark rim when they are read (`add_rim()` in `src/HdSprites.cpp`, `rimmed_names`); the packs are unchanged. Spacing is not.
+- Collision of the guns, read from the original data and not changed: the rotary cannon takes 2x2 tiles (64x64 px) like every tower, but units pass the lower two; its box for shots is 64x49 px, others have 24 to 43 px in width. Its picture is 64 px wide as well.
+  The autocannon tank has 36x36 px, the Anaconda 38x36.
+- Exploding vehicles: fireballs, fragments and sparks were HD already, but copied the original pixel for pixel: round dots and white sheet metal. Fragments are now burnt and rusty, sparks have a small hot core with a glow and draw a
+  tail, and each burst throws fine sparks (`hd_burst_sparks()`, `hd_trail_spark()`).
+- Browser build: new scenes `drag`, `tight`, `tightevolved`, `tightoriginal`; `icons` and its relatives also close menus and lose a factory.
+- Windows checks, pending: (1) all pointers over ground, units, enemies and edges; (2) open infantry, vehicles, buildings and towers, close one in the middle, destroy a factory: no gap; (3) hold the right button and drag slowly, fast and
+  far, in a window and in full screen: even movement, no jump, nothing moves while the mouse rests; (4) send many vehicles to one spot: a dark rim separates them; (5) blow up vehicles of both sides: rusty fragments, sparks with tails, no slowdown.
+
 ### Sidebar icons of the Evolved in the wasteland look
 
 - All 26 unit and building buttons of the Evolved, their category buttons and the wasp show the approved wasteland drawings, made by `art/prototype/units/sidebar.py` like those of the Survivors, which are

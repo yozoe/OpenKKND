@@ -195,6 +195,22 @@ class Game {
         await this.frames(5);
     }
 
+    // Hold the right button and move in steps, which scrolls the map
+    async drag(x, y, steps) {
+        await this.mouse('mouseMoved', x, y);
+        const send = (type, buttons, button) => this.send('Input.dispatchMouseEvent', { type, buttons, button, clickCount: type === 'mouseMoved' ? 0 : 1, ...this.at });
+        await send('mousePressed', 2, 'right');
+        await this.frames(5);
+        for (const [dx, dy] of steps) {
+            this.at = { x: this.at.x + dx, y: this.at.y + dy };
+            await send('mouseMoved', 2, 'right');
+            await this.frames(2);
+        }
+        await this.frames(5);
+        await send('mouseReleased', 0, 'right');
+        await this.frames(5);
+    }
+
     async click(x, y) {
         await this.mouse('mouseMoved', x, y);
         await this.mouse('mousePressed', x, y, 1);
@@ -216,9 +232,11 @@ class Game {
         await this.click(x + (s.width - 640) / 2, y);
     }
 
+    save(name, data) { fs.writeFileSync(path.join(OUT, `${this.name}-${name}.png`), Buffer.from(data, 'base64')); }
+
     async picture(name) {
         const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(OUT, `${this.name}-${name}.png`), Buffer.from(data, 'base64'));
+        this.save(name, data);
         return data;
     }
 

@@ -17,12 +17,9 @@ using Infrastructure::MouseObserver;
 using Infrastructure::KeyboardObserver;
 using Infrastructure::WindowObserver;
 
-// variables for right mouse button drag detection
-int mouse_right_button_pressed_x = -1;
-int mouse_right_button_pressed_y = -1;
-bool mouse_right_button_down = false;
-const int mouse_right_button_drag_min_dx = 5;
-const int mouse_right_button_drag_min_dy = 5;
+// How far the mouse has moved with the right button down, in pixels of the window, since TakeMouseDrag() was called.
+static bool mouse_right_button_down = false;
+static int mouse_drag_x = 0, mouse_drag_y = 0;
 
 /* kknd key mask to SDL scancode mapping */
 std::map<int, int> kknd_key_mask_scancode_map =
@@ -235,16 +232,11 @@ void SdlWindow::MessageProcessor(SDL_Event &e) {
                     e.motion.state & SDL_BUTTON_LMASK,
                     e.motion.state & SDL_BUTTON_RMASK
                 );
-
-                // mouse right button drag
-                if (mouse_right_button_down) {
-                    int dx = mouse_right_button_pressed_x - e.motion.x;
-                    int dy = mouse_right_button_pressed_y - e.motion.y;
-                    if (abs(dx) >= mouse_right_button_drag_min_dx ||abs(dy) >= mouse_right_button_drag_min_dy) {
-                        printf("right mouse scrolling startx:%d starty:%d x:%d, y:%d dx:%d dy:%d\n", mouse_right_button_pressed_x, mouse_right_button_pressed_y, e.motion.x, e.motion.y, dx, dy);
-                        observer->OnMouseRightDrag(mouse_right_button_pressed_x, mouse_right_button_pressed_y, e.motion.x, e.motion.y, dx, dy);
-                    }
-                }
+            }
+            // A leap is no movement of the hand: the mouse was put somewhere else, see TakeMouseDrag().
+            if (mouse_right_button_down && abs(e.motion.xrel) < GetWidth() / 4 && abs(e.motion.yrel) < GetHeight() / 4) {
+                mouse_drag_x += e.motion.xrel;
+                mouse_drag_y += e.motion.yrel;
             }
             break;
         }
@@ -268,22 +260,9 @@ void SdlWindow::MessageProcessor(SDL_Event &e) {
             } else if (e.button.button == SDL_BUTTON_RIGHT) {
                 for (auto observer : mouseObservers) {
                     observer->OnMouseRightButton(x, y, pressed);
-
-                    //mouse right button drag - right button pressed
-                    if (pressed) {
-                        printf("mouse right button pressed x: %d y: %d\n", x, y);
-                        mouse_right_button_pressed_x = x;
-                        mouse_right_button_pressed_y = y;
-                        mouse_right_button_down = true;
-                    }
-                    else { //mouse right button drag - right button released
-                        printf("mouse right button released x: %d y: %d\n", x, y);
-                        mouse_right_button_pressed_x = -1;
-                        mouse_right_button_pressed_y = -1;
-                        mouse_right_button_down = false;
-                    }
-                    
                 }
+                mouse_right_button_down = pressed;
+                if (pressed) mouse_drag_x = mouse_drag_y = 0;
             }
             break;
         }
@@ -383,8 +362,9 @@ int SdlWindow::GetMouseY() const {
 void SdlWindow::SetMousePos(int x, int y) {
     if (Config::vga_stretch) {
         ImageArea area(GetWidth(), GetHeight(), config->width, config->height);
-        x = area.x + x * area.width / config->width;
-        y = area.y + y * area.height / config->height;
+        // rounded up, so that GetMouseX() and GetMouseY() give the same position back
+        x = area.x + (x * area.width + config->width - 1) / config->width;
+        y = area.y + (y * area.height + config->height - 1) / config->height;
     }
     unsigned short cw = 0;
 #ifdef _MSC_VER
@@ -405,6 +385,26 @@ void SdlWindow::SetMousePos(int x, int y) {
     __asm__ __volatile__ ("fldcw %0" : : "m" (cw) : "memory");
 #else
     SDL_WarpMouseInWindow(window, x, y);
+#endif
+}
+
+void SdlWindow::TakeMouseDrag(int *dx_x256, int *dy_x256) {
+    int width = GetWidth(), height = GetHeight();
+    if (Config::vga_stretch) {
+        ImageArea area(width, height, config->width, config->height);
+        *dx_x256 = mouse_drag_x * 256 * config->width / area.width;
+        *dy_x256 = mouse_drag_y * 256 * config->height / area.height;
+    } else {
+        *dx_x256 = mouse_drag_x * 256;
+        *dy_x256 = mouse_drag_y * 256;
+    }
+    mouse_drag_x = mouse_drag_y = 0;
+#ifndef __EMSCRIPTEN__    // a page cannot move the mouse
+    // Back to the middle before it reaches the edge of the screen. Not every time: movements would get lost.
+    int x, y;
+    SDL_GetMouseState(&x, &y);
+    if (x < width / 8 || x > width - width / 8 || y < height / 8 || y > height - height / 8)
+        SetMousePos(config->width / 2, config->height / 2);
 #endif
 }
 

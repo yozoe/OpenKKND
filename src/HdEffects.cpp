@@ -66,7 +66,7 @@ struct Engine_ {
 static std::vector<Puff> puffs;
 static std::map<int, Engine_> engines;    // by entity id
 static std::vector<Glow> glows;
-static const size_t MAX_PUFFS = 260, MAX_GLOWS = 400;
+static const size_t MAX_PUFFS = 260, MAX_GLOWS = 800;
 
 // not the random numbers of the game: effects must not change what happens in it
 static float random01() {
@@ -218,6 +218,27 @@ static void sparks(float x, float y, int count, float up) {
     for (int i = 0; i < count; ++i) {
         unsigned int rgb = random01() < .4f ? 0xFFE09A : 0xFF9A3C;
         add_glow(x, y, random01() * 44 - 22, -random01() * up, 110, .25f + random01() * .4f, 1.3f + random01() * .8f, rgb, 1);
+    }
+}
+
+void hd_burst_sparks(const Sprite *sprite) {
+    if (!sprite || !hd_is_enabled()) return;
+    for (int i = 0; i < 8; ++i) {
+        float angle = random01() * 6.2832f, speed = 30 + random01() * 70;
+        unsigned int rgb = random01() < .4f ? 0xFFE09A : 0xFF8A2C;
+        add_glow(sprite->x / 256.f, sprite->y / 256.f - 6, std::cos(angle) * speed, std::sin(angle) * speed * .6f - 45, 130,
+            .4f + random01() * .6f, 1.1f + random01() * .8f, rgb, 1);
+    }
+}
+
+void hd_trail_spark(const Sprite *sprite) {
+    if (!sprite || !hd_is_enabled()) return;
+    // twice in a tick, so that the tail of a fast one has no gaps
+    for (int i = 0; i < 2; ++i) {
+        float back = i * .5f;
+        float x = (sprite->x - sprite->x_speed * back) / 256.f, y = (sprite->y - sprite->y_speed * back) / 256.f;
+        float z = (sprite->z_index - sprite->z_speed * back) / 512.f;
+        add_glow(x, y - z, 0, 0, 0, .24f + random01() * .12f, 1.2f, random01() < .5f ? 0xFF7A1E : 0xFF9A3C, .55f);
     }
 }
 

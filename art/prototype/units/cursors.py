@@ -55,6 +55,10 @@ def original():
         x+=max(w+22,94)
     K.png(design/'original.png',canvas.shape[1],y+row,canvas[:y+row].tobytes())
 
+def origin_side(v):
+    return (v>0)*3
+
+
 # Geometry in original pixels. Negative distances are inside the painted face.
 def box(x,y,cx,cy,w,h,r=0):
     a,b = abs(x-cx)-w/2+r, abs(y-cy)-h/2+r
@@ -99,29 +103,63 @@ def research(x,y,f):
     return edge
 
 
+def patch(top,left,size,lift):
+    """A piece of worn metal from the design sheet, relative to its own middle tone, mirrored so that it can repeat."""
+    import menu
+    a=menu.read_image(str(design/'sheet.png'))[top:top+size,left:left+size,:3].astype('f')
+    a=(a/np.median(a,(0,1)))**lift
+    a=np.concatenate((a,a[::-1]),0)
+    return np.concatenate((a,a[:,::-1]),1)
+
+
+STEEL,RED=patch(218,150,56,.5),patch(270,1247,32,.4)     # inside the arrow, inside the bar
+SEED=np.random.default_rng(17).random((64,64)).astype('f')
+
+
+def sample(a,x,y):
+    """16 pixels of the sheet are one original pixel."""
+    return a[np.floor(y*16).astype(int)%len(a),np.floor(x*16).astype(int)%a.shape[1]]
+
+
+def noise(x,y):
+    i,j=np.floor(y).astype(int),np.floor(x).astype(int)
+    v,u=y-i,x-j
+    v,u=v*v*(3-2*v),u*u*(3-2*u)
+    g=lambda b,a: SEED[(i+b)%64,(j+a)%64]
+    return (g(0,0)*(1-u)+g(0,1)*u)*(1-v)+(g(1,0)*(1-u)+g(1,1)*u)*v
+
+
 def render(t,f,origin,source):
     h,w=source.shape
     y,x=(np.indices((h*16,w*16),dtype='f')+.5)/16
     X,Y=x-w/2,y-h/2
     rgba=np.zeros((*x.shape,4),'f')
-    steel=(236,232,219)
-    red=(248,44,25)
-    # Shallow asymmetric bevel and sparse, deterministic oxide flecks.
-    grain=np.sin(13*x+7*y)*np.sin(5*y-9*x)
-    wear=np.sin(3*x+2*y)*np.cos(4*y-x)+grain*.34
-    tone=grain*7+np.cos(x*.56+y*.82)*6-35*(wear>1.04)
+    steel=(206,196,174)
+    red=(226,46,26)
 
-    def paint(d,color=steel,rim=.61):
+    def paint(d,color=steel,rim=.61,at=None,rust=1):
+        """at: coordinates that move with the piece, so that the rust does not swim over it."""
         if t==336:
             d=np.maximum(d,box(X,Y,0,0,w-.94,h-.94,.85))
+        px,py=at or (x,y)
         dy,dx=np.gradient(d)
         light=(-dx*9-dy*13).clip(-1,1)
-        shade=tone+np.where(d>-.38,light*66-14,0)
+        depth=max(.3,min(1,float(-d.min())/1.6))       # thin pieces have a narrow bevel
+        edge=((d+.95*depth)/(.3*depth)).clip(0,1)
         face=d<=0
         outline=(d>0)&(d<=rim)
-        rgba[outline]=(24,21,19,255)
+        rgba[outline]=(17,14,12,255)
+        col=np.array(color,'f')*(1+(sample(RED if color is red else STEEL,px,py)-1)*rust)
+        cloud=noise(px*.33+11,py*.33+7)*.6+noise(px*2.6+1,py*2.6)*.4
+        col=col*(1+(.34*(cloud-.5)*rust))[...,None]
+        # Rust gathers along the edges; bare steel shows where red paint is gone.
+        spots=noise(px*.62+3,py*.62+5)*.62+noise(px*1.7,py*1.7)*.38
+        amount=((spots+.13*np.exp(d.clip(-9,0)/1.1)-.69)/.10).clip(0,1)*.68*rust
+        col=col*(1-amount[...,None])+amount[...,None]*np.array((96,74,62) if color is red else (142,84,44),'f')
+        shade=np.where(light>0,light*62,light*88)*edge
+        col=col+shade[...,None]*np.array((1,.95,.84),'f')
         for i in range(3):
-            rgba[...,i][face]=np.clip(color[i]+shade,0,255)[face]
+            rgba[...,i][face]=np.clip(col[...,i],0,255)[face]
         rgba[...,3][face]=255
 
     if not source.any():
@@ -136,7 +174,7 @@ def render(t,f,origin,source):
             q=np.hypot(x-11,y-11.8)-1.12
             for a,b in zip(points,points[1:]):
                 q=np.minimum(q,line(x,y,a,b,1))
-            paint(q,(26,104,255) if t==24 else (159,155,150),.72)
+            paint(q,(26,104,255) if t==24 else (159,155,150),.72,rust=.35)
     elif t==48 or 460<=t<=496:
         if t==48:
             a=min(f,22-f)
@@ -146,12 +184,12 @@ def render(t,f,origin,source):
             u,v=(w-x if origin[0] else x),(h-y if origin[1] else y)
             length=5
         paint(np.maximum(np.maximum(.53-np.minimum(u,v),np.minimum(u,v)-1.57),
-                         np.maximum(u,v)-length+.25),rim=.53)
+                         np.maximum(u,v)-length+.25),rim=.53,at=(u+4*origin_side(X),v+4*origin_side(Y)))
     elif t==144:
         # The original jaw pivot is one pixel closer to the left
         # edge in the horizontal pose. Trim the open ends, not the nut.
         d=wrench(x-origin[0],y-origin[1],(f-3)*15)
-        paint(np.maximum(d,box(X,Y,0,0,w-1.22,h-1.22,.76)))
+        paint(np.maximum(d,box(X,Y,0,0,w-1.22,h-1.22,.76)),at=rotate(x-origin[0],y-origin[1],(f-3)*15))
     elif t==188:
         r=np.hypot(X,Y+.35)
         d=abs(r-(w/2-1.05))-.47
@@ -185,9 +223,10 @@ def render(t,f,origin,source):
                          line(X,Y+.35,(-8.35,-8.35),(8.35,8.35),1.8)),red)
     elif t==304:
         u,v=rotate(X,Y+.5,-15*f)
+        at=u+20,v+20
         u,v=np.maximum(abs(u),abs(v)),np.minimum(abs(u),abs(v))
         reach=(11.25,10.78,11.65,11.12)[min(f,6-f)]
-        paint(poly(u,v,(4.3,-.3),(4.3,0),(reach,3.25),(8.55,0),(8.55,-.3))-.17,red,.56)
+        paint(poly(u,v,(4.3,-.3),(4.3,0),(reach,3.25),(8.55,0),(8.55,-.3))-.17,red,.56,at=at)
     elif t==336:
         # Three colour-changing prongs interleaved with three red spokes.
         u,v=X,Y-(.5 if f<6 else 0)
@@ -199,9 +238,9 @@ def render(t,f,origin,source):
             a=a*max(1,6.74/(w/2))
             reach=min(h/2+.42,w/2-.72)
             stem=box(a,b,0,-reach+2.55,1.02,4.4)
-            paint(np.minimum(stem,box(a,b,0,-reach+1.55,2.65,1.72,.22)),(219,40,12),.4)
+            paint(np.minimum(stem,box(a,b,0,-reach+1.55,2.65,1.72,.22)),(219,40,12),.4,rust=.4)
             paint(poly(a,b,(-2,5.8),(0,2),(2,5.8),(0,4.4))-.18,
-                  palette[[143,141,140,138,137,136,135,134,134,134][f]],.4)
+                  palette[[143,141,140,138,137,136,135,134,134,134][f]],.4,rust=.4)
     elif t==384:
         u,v=np.minimum(x,w-x),np.minimum(y,h-y)
         paint(poly(u,v,(.54,1.7),(1.7,.54),(4.1,2.94),(5.5,1.54),
@@ -231,9 +270,9 @@ def render(t,f,origin,source):
             d=box(x,y,cx,9,height+6,height,.49)
             if j<(t-604)//36:
                 glint=np.exp(-((y-9+height*.18)/(.14*height))**2)
-                paint(d,(14,88+125*glint,250),.48)
+                paint(d,np.stack((14+0*glint,78+105*glint,236+0*glint),-1),.48,rust=.45)
             else:
-                paint(d,rim=.48)
+                paint(d,(226,221,207),rim=.48,rust=.5)
     elif t==820:
         d=1e3
         for sign,width in ((1,2.18),(-1,2.74)):

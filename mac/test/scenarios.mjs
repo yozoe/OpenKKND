@@ -54,6 +54,39 @@ async function casings(g, guns) {
     g.note(`${await g.fps()} fps`);
 }
 
+// A picture of the level, and the same with the tiles painted over it: ground that is blocked, buildings, and their edges, where units pass but nothing can be built
+async function paintTiles(g, n) {
+    const s = await g.state(), tiles = await g.js('UTF8ToString(Module._test_tiles())'), across = s.mapWidth / 32, data = await g.picture(`group${n}`);
+    const painted = await g.js(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${data}'; await i.decode();
+        const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'), k = i.width / ${s.width}, t = ${JSON.stringify(tiles)};
+        x.drawImage(i, 0, 0);
+        for (let n = 0; n < t.length; ++n) { const colour = { B: '255,0,0', o: '255,230,0', '#': '255,0,255' }[t[n]]; if (!colour) continue;
+            const a = (n % ${across} * 32 - ${s.viewX}) * k, b = ((n / ${across} | 0) * 32 - ${s.viewY}) * k;
+            x.fillStyle = 'rgba(' + colour + ',.28)'; x.strokeStyle = 'rgb(' + colour + ')'; x.fillRect(a, b, 32 * k, 32 * k); x.strokeRect(a, b, 32 * k, 32 * k); }
+        return c.toDataURL('image/png').split(',')[1]; })()`);
+    g.save(`tiles${n}`, painted);
+}
+
+// Finished buildings with the tiles they block painted over them: red blocked, yellow the edge where units pass
+async function ranges(g, groups, evolved = false) {
+    const start = await startKaos(g, evolved), x0 = start.units[0].mapX - start.units[0].x + 230, y0 = start.units[0].mapY - start.units[0].y;
+    await g.js(`Module._test_look(${x0}, ${y0})`);
+    for (const u of start.units) if (u.mapX < x0 + 1000 && u.mapY < y0 + 900 && (u.enemy || u.mapX > x0 - 60)) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(240);
+    await g.js('Module._test_add_cash(90000)');
+    await g.js('Module._test_set_speed(800)');
+    for (const [n, kinds] of groups.entries()) {
+        const before = new Set((await g.state()).units.map(u => u.id));
+        for (const [i, unit] of kinds.entries()) await g.js(`Module._test_spawn(${unit}, ${start.side}, ${(x0 + 80 + i % 3 * 170 >> 5 << 5) + 16}, ${(y0 + (i < 3 ? 110 : 310) >> 5 << 5) + 16})`);
+        const mine = async () => (await g.state()).units.filter(u => kinds.includes(u.unit) && !before.has(u.id));
+        for (let i = 0, last = -1, cash = -2; i < 40 && (last !== cash || (await mine()).some(u => u.building)); ++i) { await g.frames(60); last = cash; cash = (await g.state()).cash; }
+        await paintTiles(g, n);
+        if (n === groups.length - 1) break;
+        for (const u of await mine()) await g.js(`Module._test_kill(${u.id})`);
+        await g.frames(300);
+    }
+}
+
 // The buildings of one side, below them in the colour of an enemy: made, finished, damaged, in ruins
 async function sideBuildings(g, kinds, evolved = false) {
     const start = await startKaos(g, evolved), other = start.units.find(u => u.side && u.enemy)?.side;
@@ -385,6 +418,62 @@ async function newMap(g, map) {
     await leaveLevel(g);
 }
 
+// Soldiers walk from one side of every ruin, wreck and house of a map to the other. The engine follows walls and can get caught in notches, so the outline
+// of what is blocked matters. Names those who do not arrive
+async function around(g, map, half) {
+    const start = await startKaos(g, false, map), tiles = await g.js('UTF8ToString(Module._test_tiles())'), w = start.mapWidth / 32, h = start.mapHeight / 32;
+    const at = (x, y) => x < 1 || y < 1 || x >= w - 1 || y >= h - 1 ? '#' : tiles[y * w + x], seen = new Set(), ways = [];
+    for (let n = 0; n < tiles.length; ++n) {
+        if (tiles[n] !== '#' || seen.has(n)) continue;
+        const group = [n];
+        seen.add(n);
+        for (const q of group) for (const d of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) if (tiles[q + d] === '#' && !seen.has(q + d)) { seen.add(q + d); group.push(q + d); }
+        const xs = group.map(q => q % w), ys = group.map(q => q / w | 0), l = Math.min(...xs), r = Math.max(...xs), t = Math.min(...ys), b = Math.max(...ys);
+        if (group.length > 400 || b - t > 9) continue;      // water, cliffs
+        for (const x of r - l > 5 ? [l + 1, l + r >> 1, r - 1] : [l + r >> 1]) ways.push([x, b + 2, x, t - 2], [x, t - 2, x, b + 2]);
+        if (r - l < 13) ways.push([l - 2, t + b + 1 >> 1, r + 2, t + b + 1 >> 1], [r + 2, t + b + 1 >> 1, l - 2, t + b + 1 >> 1]);
+    }
+    for (const u of start.units) if (u.enemy && !(u.unit >= 48 && u.unit <= 68)) await g.js(`Module._test_kill(${u.id})`);      // nobody is to shoot at them
+    const free = (x, y) => [0, 1, -1].every(d => at(x + d, y) === '.' && at(x, y + d) === '.'), walkers = [], known = new Set((await g.state()).units.map(u => u.id));
+    for (const [a, b, c, d] of ways.filter(w => free(w[0], w[1]) && free(w[2], w[3])).filter((w, i) => i % 2 === half)) {
+        walkers.push({ from: [a * 32 + 16, b * 32 + 16], to: [c * 32 + 16, d * 32 + 16] });
+        await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${a * 32 + 16}, ${b * 32 + 16})`);
+    }
+    await g.frames(90);      // they take a step first
+    const mine = (await g.state()).units.filter(u => !known.has(u.id) && u.unit === UNIT.rifleman && u.side === start.side);
+    for (const k of walkers) {
+        const u = mine.find(u => !u.taken && Math.hypot(u.mapX - k.from[0], u.mapY - k.from[1]) < 60);
+        if (!u) continue;
+        u.taken = true;
+        k.id = u.id;
+        k.from = [u.mapX, u.mapY];
+        await g.js(`Module._test_look(${(k.from[0] + k.to[0] >> 1) - 290}, ${(k.from[1] + k.to[1] >> 1) - 230})`);
+        await g.frames(3);
+        const s = await g.state(), now = s.units.find(u => u.id === k.id);
+        if (!now) continue;
+        await g.mouse('mouseMoved', now.x, now.y);
+        await g.frames(1);
+        await g.click(now.x, now.y);
+        await g.frames(2);
+        await g.click(k.to[0] - s.viewX, k.to[1] - s.viewY);
+        await g.frames(2);
+    }
+    await g.frames(600);
+    const before = new Map((await g.state()).units.map(u => [u.id, u]));
+    await g.frames(120);
+    const now = new Map((await g.state()).units.map(u => [u.id, u])), caught = [];
+    let gone = 0, unmoved = 0, never = 0;
+    for (const k of walkers) {
+        if (!k.id) { ++never; k.lost = true; continue; }
+        const u = now.get(k.id), v = before.get(k.id);
+        if (!u || !v) { ++gone; continue; }
+        if (Math.hypot(u.mapX - k.from[0], u.mapY - k.from[1]) < 24) { ++unmoved; continue; }      // the click did not reach the soldier
+        if (Math.hypot(u.mapX - k.to[0], u.mapY - k.to[1]) > 70 && Math.hypot(u.mapX - v.mapX, u.mapY - v.mapY) < 20) caught.push(`${k.from} to ${k.to} at ${u.mapX},${u.mapY}`);
+    }
+    g.note(`${walkers.length} soldiers, ${gone} died, ${never} never there (${walkers.filter(k => k.lost).slice(0, 12).map(k => k.from).join(' ')}), ${unmoved} not ordered, ${caught.length} caught: ${caught.join('; ')}`);
+    check(!caught.length, `${caught.length} of ${walkers.length} are caught`);
+}
+
 // What the other sides do in the first minute
 async function otherSides(g, map) {
     await startKaos(g, false, map);
@@ -487,6 +576,61 @@ async function icons(g, colour = false, evolved = false) {
     await g.mouse('mouseMoved', 200, 60);
     await g.frames(20);
     await g.picture('menus');
+
+    // No gap when one of them is gone, and the others keep their order.
+    const closed = async (what, groups) => {
+        await g.frames(40);
+        const menus = (await g.state()).menus.sort((a, b) => b.x - a.x);
+        check([...new Set(menus.map(m => m.group))].join() === groups, `${what}: menus ${menus.map(m => m.group)} instead of ${groups}`);
+        check(menus.every((m, i) => !i || menus[i - 1].x - m.x === 32), `${what}: a gap, ${menus.map(m => m.x)}`);
+        check(!menus.length || menus[0].x === first, `${what}: the first is at ${menus[0]?.x} instead of ${first}`);
+        await g.mouse('mouseMoved', 200, 60);
+        await g.frames(20);
+        await g.picture(what);
+    };
+    const first = Math.max(...(await g.state()).menus.map(m => m.x));
+    await closed('all', '0,1,2,3,4');
+    await g.click(-15, 112);
+    await closed('without-vehicles', '0,2,3,4');
+    await g.click(-15, 80);
+    await closed('without-infantry', '2,3,4');
+    await g.click(-15, 112);
+    await closed('vehicles-again', '2,3,4,1');
+    await g.click(-15, 16);
+    await closed('minimap', '2,3,4,1');
+    await g.click(-15, 16);
+    await closed('no-minimap', '2,3,4,1');
+    const factories = evolved ? [61, 62] : [60];      // everything that makes vehicles
+    for (const unit of factories) for (const u of own(await g.state(), unit)) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(200);
+    await closed('factory-lost', '2,3,4');
+}
+
+async function tight(g, evolved = false) {
+    const start = await startKaos(g, evolved), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    for (const u of start.units) if (u.x > 0 && u.x < 700 && u.y > 0 && u.y < 480) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(300);
+    const known = new Set((await g.state()).units.map(u => u.id)), kinds = evolved ? [31, 32, 34, 29, 35, 24] : [25, 26, 27, 28, 30, 23];
+    for (let i = 0; i < 18; ++i) await g.js(`Module._test_spawn(${kinds[i % 6]}, ${start.side}, ${left + 60 + i % 6 * 80}, ${top + 90 + (i / 6 | 0) * 130})`);
+    await g.frames(60);
+    await g.click(5, 50);
+    const { width, height } = await g.state();
+    await g.mouse('mouseMoved', 10, 40);
+    await g.mouse('mousePressed', 10, 40, 1);
+    await g.mouse('mouseMoved', 540, height - 20, 1);
+    await g.mouse('mouseReleased', 540, height - 20);
+    await g.frames(20);
+    await g.click(...(evolved ? [280, 220] : [160, 290]));     // a spot without a vehicle
+    await g.frames(420);
+    await g.picture('standing');
+    const mine = (await g.state()).units.filter(u => !known.has(u.id) && u.side === start.side);
+    const gaps = mine.map(u => Math.min(...mine.filter(o => o !== u).map(o => Math.hypot(o.x - u.x, o.y - u.y))));
+    g.note(`${mine.length} units, nearest neighbour ${Math.round(Math.min(...gaps))} to ${Math.round(Math.max(...gaps))} px`);
+    g.note(mine.map(u => `${u.unit}:${u.x},${u.y}`).join(' '));
+    await g.js('Module._test_set_speed(25)');
+    const middle = u => Math.hypot(u.x - 200, u.y - 290);
+    for (const u of mine.filter(u => ![26, 27, 31, 35].includes(u.unit) || evolved).sort((a, b) => middle(a) - middle(b)).slice(0, 2)) await g.js(`Module._test_kill(${u.id})`);
+    for (let i = 0; i < 30; ++i) { await g.frames(5); await g.picture(`burst${String(i).padStart(2, '0')}`); }
 }
 
 // Starting money and colour in Kaos Mode
@@ -990,6 +1134,55 @@ export default {
             await g.picture('open-again');
         },
     },
+    ranges: { about: 'the buildings of the Survivors with the tiles they block painted over them', slow: true, run: g => ranges(g, [[52, 54, 56], [58, 60, 48, 65, 63, 50]]) },
+    rangesneutral: {
+        about: 'the same for a tech bunker and a hut', slow: true,
+        async run(g) {      // the game cannot make one in the middle of a level, so one of the map is looked at
+            await g.mainMenu();
+            await g.menu(320, 409);
+            await g.until('Kaos Mode opens', s => s.page !== PAGE.main);
+            await g.frames(60);
+            await g.menu(300, 182);      // bunkers on
+            await g.frames(30);
+            await g.picture('menu');
+            await startKaos(g, false, 17, true, true);
+            const side = (await g.state()).side, u = (await g.state()).units.find(u => u.unit === 67);
+            check(u, `no bunker on the map, only ${[...new Set((await g.state()).units.map(u => u.unit))].join(' ')}`);
+            await g.js(`Module._test_look(${u.mapX - 300}, ${u.mapY - 240})`);
+            const tiles = await g.js('UTF8ToString(Module._test_tiles())'), v = await g.state(), w = v.mapWidth / 32, spots = [];
+            for (let y = (v.viewY >> 5) + 3; y < (v.viewY >> 5) + 12; ++y) for (let x = (v.viewX >> 5) + 3; x < (v.viewX >> 5) + 15; ++x) {
+                if ([-2, -1, 0, 1, 2].every(a => [-2, -1, 0, 1, 2].every(b => tiles[(y + a) * w + x + b] === '.')) && x + 3 < w) spots.push([x * 32 + 16, y * 32 + 16]);
+            }
+            check(spots.length, 'no room for the hut');
+            await g.js(`Module._test_spawn(68, ${side}, ${spots[0]})`);
+            await g.frames(120);
+            await paintTiles(g, 0);
+        },
+    },
+    rangesevolved: { about: 'the same for the Evolved', slow: true, run: g => ranges(g, [[53, 55, 57, 51], [59, 61, 62, 49, 66, 64]], true) },
+    rangesoriginal: { about: 'the same with the original art', slow: true, withoutHd: true, run: g => ranges(g, [[52, 54, 56], [58, 60, 48, 65, 63, 50]]) },
+    drag: {
+        about: 'the map follows the mouse while the right button is down, also in single pixels, and rests when the mouse rests', size: [1280, 720],
+        async run(g) {
+            await startKaos(g);
+            const view = async () => { const s = await g.state(); return [s.viewX, s.viewY]; };
+            const s = await g.state();
+            await g.js(`Module._test_look(${s.mapWidth / 2}, ${s.mapHeight / 2})`);       // away from the edges of the map
+            await g.frames(10);
+            const before = await view(), scale = Math.min(g.width / s.width, g.height / s.height);
+            await g.drag(200, 200, Array(60).fill([1, 1]));
+            const after = await view(), expected = 2 * 60 / scale;
+            g.note(`moved ${after[0] - before[0]}, ${after[1] - before[1]}, expected ${expected.toFixed(1)}`);
+            for (const i of [0, 1]) check(Math.abs(after[i] - before[i] - expected) <= 3, `moved ${after[i] - before[i]} instead of ${expected.toFixed(1)}`);
+            await g.drag(200, 200, Array(30).fill([0, 0]));
+            check((await view()).join() === after.join(), 'the map moved although the mouse did not');
+        },
+    },
+    tight: {
+        about: 'vehicles ordered to one place, standing as close as the game lets them, then blowing up one after the other, to look at the pictures', slow: true, run: g => tight(g),
+    },
+    tightevolved: { about: 'the same for the Evolved', slow: true, run: g => tight(g, true) },
+    tightoriginal: { about: 'the same with the original art', slow: true, withoutHd: true, run: g => tight(g, true) },
     icons: { about: 'all production menus of the Survivors, in blue', slow: true, run: g => icons(g) },
     icons2: { about: 'the same in another colour', slow: true, run: g => icons(g, true) },
     evolvedicons: { about: 'all production menus of the Evolved, in blue', slow: true, run: g => icons(g, false, true) },
@@ -1393,11 +1586,28 @@ export default {
     tankers20: { about: 'Dubai Coast: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 19) },
     tankers21: { about: 'Tokyo Bay: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 20) },
     tankers22: { about: 'Banks of the Seine: every tanker keeps driving to its power station', slow: true, run: g => tankers(g, 21) },
-    wreck18: { about: 'Fallen Capital: a tank has to go around a wrecked car', slow: true, run: g => walk(g, 17, [690, 496], [980, 496], [460, 240], UNIT.anacondaTank, [768, 448, 896, 512]) },
-    house18: { about: 'Fallen Capital: a tank has to go around a ruined house', slow: true, run: g => walk(g, 17, [544, 940], [544, 1200], [300, 800], UNIT.anacondaTank, [512, 1024, 608, 1120]) },
-    sign18: { about: 'Fallen Capital: a tank has to go around a billboard', slow: true, run: g => walk(g, 17, [380, 1310], [700, 1310], [150, 1050], UNIT.anacondaTank, [448, 1248, 576, 1344]) },
-    bus21: { about: 'Tokyo Bay: a tank has to go around a wrecked bus', slow: true, run: g => walk(g, 20, [790, 976], [1100, 976], [560, 720], UNIT.anacondaTank, [864, 896, 1024, 1024]) },
-    bus22: { about: 'Banks of the Seine: a tank has to go around a wrecked bus', slow: true, run: g => walk(g, 21, [2450, 912], [2770, 912], [2220, 660], UNIT.anacondaTank, [2528, 896, 2688, 960]) },
+    wreck18: { about: 'Fallen Capital: a tank has to go around a wrecked car', slow: true, run: g => walk(g, 17, [690, 496], [980, 496], [460, 240], UNIT.anacondaTank, [800, 480, 864, 544]) },
+    house18: { about: 'Fallen Capital: a tank has to go around a ruined house', slow: true, run: g => walk(g, 17, [544, 940], [544, 1200], [300, 800], UNIT.anacondaTank, [448, 1056, 608, 1120]) },
+    sign18: { about: 'Fallen Capital: a tank has to go around a billboard', slow: true, run: g => walk(g, 17, [380, 1310], [700, 1310], [150, 1050], UNIT.anacondaTank, [448, 1248, 576, 1312]) },
+    around18a: { about: 'Fallen Capital: soldiers walk around every ruin and wreck, one half', slow: true, run: g => around(g, 17, 0) },
+    around18b: { about: 'Fallen Capital: soldiers walk around every ruin and wreck, the other half', slow: true, run: g => around(g, 17, 1) },
+    around19a: { about: 'Taedong River: soldiers walk around every ruin and wreck, one half', slow: true, run: g => around(g, 18, 0) },
+    around19b: { about: 'Taedong River: soldiers walk around every ruin and wreck, the other half', slow: true, run: g => around(g, 18, 1) },
+    around20a: { about: 'Dubai Coast: soldiers walk around every ruin and wreck, one half', slow: true, run: g => around(g, 19, 0) },
+    around20b: { about: 'Dubai Coast: soldiers walk around every ruin and wreck, the other half', slow: true, run: g => around(g, 19, 1) },
+    around21a: { about: 'Tokyo Bay: soldiers walk around every ruin and wreck, one half', slow: true, run: g => around(g, 20, 0) },
+    around21b: { about: 'Tokyo Bay: soldiers walk around every ruin and wreck, the other half', slow: true, run: g => around(g, 20, 1) },
+    around22a: { about: 'Banks of the Seine: soldiers walk around every ruin and wreck, one half', slow: true, run: g => around(g, 21, 0) },
+    around22b: { about: 'Banks of the Seine: soldiers walk around every ruin and wreck, the other half', slow: true, run: g => around(g, 21, 1) },
+    truck18: {
+        about: 'Fallen Capital: a tank passes close to the wrecked tanker, and stops beside it', slow: true,
+        async run(g) {
+            await walk(g, 17, [1136, 2610], [1344, 2576], [920, 2280], UNIT.anacondaTank, [1184, 2496, 1280, 2560]);
+            await paintTiles(g, 0);
+        },
+    },
+    bus21: { about: 'Tokyo Bay: a tank has to go around a wrecked bus', slow: true, run: g => walk(g, 20, [790, 976], [1100, 976], [560, 720], UNIT.anacondaTank, [896, 928, 960, 1024]) },
+    bus22: { about: 'Banks of the Seine: a tank has to go around a wrecked bus', slow: true, run: g => walk(g, 21, [2450, 912], [2770, 912], [2220, 660], UNIT.anacondaTank, [2560, 896, 2656, 960]) },
     palace: {
         about: 'Fallen Capital: a soldier walks through the gap in the palace wall', slow: true,
         run: g => walk(g, 17, [1560, 800], [1720, 560], [1200, 400]),

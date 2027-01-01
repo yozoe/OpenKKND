@@ -13681,6 +13681,7 @@ void production_group_446860(ProductionGroup *a1)
 	{
 		_470490_sidebar_button_close_handlers[v7](0);
 	}
+	if (v8) sidebar_place_production_menus();    // no gap where its menu was
 }
 
 

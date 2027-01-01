@@ -524,6 +524,13 @@ LABEL_27:
     script_yield_any_trigger(v2->cursor_task, 1);
 
     input_get_mouse_state(&_47A5E0_mouse_input);
+    int drag_x = 0, drag_y = 0;
+    if (v2->field_4C)   // the map is being dragged: the real mouse moves on while the pointer stays
+    {
+        gWindow->TakeMouseDrag(&drag_x, &drag_y);
+        _47A5E0_mouse_input.cursor_x_x256 = (render_width << 7) + drag_x;
+        _47A5E0_mouse_input.cursor_y_x256 = (render_height << 7) + drag_y;
+    }
 //DebugMouseInput(&_47A5E0_mouse_input);
     input_get_keyboard_state(&_47A700_input);
     v21 = is_async_execution_supported;
@@ -634,7 +641,7 @@ LABEL_27:
     }
 
     // right mouse button drag
-    _47C380_mapd.mapd_cplc_render_x += 2 * _47A5E0_mouse_input.cursor_dx_x256 - dword_477898;
+    _47C380_mapd.mapd_cplc_render_x += 2 * drag_x - dword_477898;
     if (_47C380_mapd.mapd_cplc_render_x >= 0)
     {
         v25 = a1a;
@@ -648,7 +655,7 @@ LABEL_27:
         v25 = a1a;
         _47C380_mapd.mapd_cplc_render_x = 0;
     }
-    _47C380_mapd.mapd_cplc_render_y += 2 * _47A5E0_mouse_input.cursor_dy_x256 - dword_47789C;
+    _47C380_mapd.mapd_cplc_render_y += 2 * drag_y - dword_47789C;
     if (_47C380_mapd.mapd_cplc_render_y >= 0)
     {
         int drag_max_y = render_call_draw_handler_mode2(v25) - render_height;
@@ -682,7 +689,6 @@ LABEL_27:
         v28 = -v28;
     if (v28 > v2->field_5C)
         v2->field_5C = v28;
-    input_set_mouse_pos((unsigned int)render_width >> 1, (unsigned int)render_height >> 1);
 LABEL_82:
     if ((dword_477890 || dword_477894) && is_async_execution_supported == v23 && dword_477890)
     {

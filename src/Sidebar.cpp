@@ -470,10 +470,11 @@ static int production_row(int row)
     return std::max(row, std::min(below, render_height - 3 * 32));
 }
 
+static int production_places[PRODUCTION_GROUP_AIRCRAFT + 1];    // where each menu was the last time
+
 // The place for another menu: the first free one from the right. A menu that is only built anew stays where it was.
 static int production_column(PRODUCTION_GROUP_ID id, ProductionGroup *group, int row, bool rebuilt)
 {
-    static int last[PRODUCTION_GROUP_AIRCRAFT + 1];
     int count = 0;
     for (auto i = group->prev_option; (ProductionOption **)i != &group->next_option; i = i->prev)
         ++count;
@@ -484,29 +485,32 @@ static int production_column(PRODUCTION_GROUP_ID id, ProductionGroup *group, int
         return true;
     };
     bool first = group == ProductionGroupAccessor(id)->prev;
-    if (rebuilt && first && last[id] && is_free(last[id]))
-        return last[id];
+    if (rebuilt && first && production_places[id] && is_free(production_places[id]))
+        return production_places[id];
     int x = 256;
     while (!is_free(x))
         x -= 32;
     if (first)
-        last[id] = x;
+        production_places[id] = x;
     return x;
 }
 
-// Builds the open menus anew after the minimap has appeared or disappeared.
+// Builds the open menus anew, in the same order from the right and without gaps: after one of them is gone, or after
+// the minimap has appeared or disappeared.
 void sidebar_place_production_menus()
 {
-    bool open[PRODUCTION_GROUP_AIRCRAFT + 1];
+    int open[PRODUCTION_GROUP_AIRCRAFT + 1], count = 0;
     for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i)
     {
-        open[i] = _47C990_production.sidebar_open_mask[i] != 0;
-        if (open[i]) _470478_sidebar_button_open_handlers[i](0);    // the names are mixed up: this closes
+        if (_47C990_production.sidebar_open_mask[i]) open[count++] = i;
     }
-    for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i)
-    {
-        if (open[i]) _470490_sidebar_button_close_handlers[i](0);
-    }
+    std::stable_sort(open, open + count, [](int a, int b) { return production_places[a] > production_places[b]; });
+    for (int i = 0; i < count; ++i)
+        _470478_sidebar_button_open_handlers[open[i]](0);    // the names are mixed up: this closes
+    for (int &place : production_places)
+        place = 0;
+    for (int i = 0; i < count; ++i)
+        _470490_sidebar_button_close_handlers[open[i]](0);
 }
 
 //----- (00445DA0) --------------------------------------------------------
@@ -581,6 +585,7 @@ void sidebar_button_handler_infantry_close(SidebarButton *a1)
     } while (p != ProductionGroupAccessor(PRODUCTION_GROUP_INFANTRY));
         
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_INFANTRY] = 0;
+    if (a1) sidebar_place_production_menus();    // closed by the player: the others move up
 }
 
 //----- (00445EC0) --------------------------------------------------------
@@ -671,6 +676,7 @@ void sidebar_button_handler_vehicles_close(SidebarButton *a1)
     } while (p != ProductionGroupAccessor(PRODUCTION_GROUP_VEHICLES));
 
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_VEHICLES] = 0;
+    if (a1) sidebar_place_production_menus();    // closed by the player: the others move up
 }
 
 //----- (00446200) --------------------------------------------------------
@@ -707,6 +713,7 @@ void sidebar_button_handler_buildings_close(SidebarButton *a1)
         p->next->sidebar = 0;
     }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_BUILDINGS] = 0;
+    if (a1) sidebar_place_production_menus();    // closed by the player: the others move up
 }
 
 //----- (004462B0) --------------------------------------------------------
@@ -787,6 +794,7 @@ void sidebar_button_handler_towers_close(SidebarButton *a1)
         p->next->sidebar = 0;
     }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_TOWERS] = 0;
+    if (a1) sidebar_place_production_menus();    // closed by the player: the others move up
 }
 
 //----- (004460C0) --------------------------------------------------------
@@ -825,6 +833,7 @@ void sidebar_button_handler_airstrike_close(SidebarButton *a1)
         p->next->sidebar = 0;
     }
     _47C990_production.sidebar_open_mask[PRODUCTION_GROUP_AIRCRAFT] = 0;
+    if (a1) sidebar_place_production_menus();    // closed by the player: the others move up
 }
 
 //----- (00446190) --------------------------------------------------------

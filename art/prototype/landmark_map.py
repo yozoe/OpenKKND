@@ -408,9 +408,10 @@ def ships(p, canvas):
 
 def piled(p, canvas, things, houses, stored, windows=None):
     """Puts ruins, wrecks and houses into the picture, from the rear to the front. Returns what covers units, the cells that are blocked
-    as a whole, and the half cells (the engine finds its ways in steps of 32 pixels) in which something stands."""
+    as a whole, the half cells (the engine finds its ways in steps of 32 pixels) in which something stands, and how much of each half cell is painted."""
     H, W = canvas.shape[0] // Z, canvas.shape[1] // Z
     front, blocked, halves = np.zeros(canvas.shape[:2], np.uint8), np.zeros((H, W), bool), np.zeros((2 * H, 2 * W), bool)
+    painted = np.zeros((2 * H, 2 * W), np.float32)
     n_things = len(things)
     for i, (x, y, wide, lean, depth, picture, alpha) in sorted(enumerate(things + houses), key=lambda q: q[1][1]):
         tall = wide * alpha.shape[0] / alpha.shape[1]
@@ -429,29 +430,60 @@ def piled(p, canvas, things, houses, stored, windows=None):
             part = front[y0 * Z + a:y0 * Z + a + h, x0 * Z + b:x0 * Z + b + w]
             behind, solid_part = rows < line - .6 * Z, stands & (rows > line - 1.25 * Z) & (rows < line + .1 * Z)
             if (round(float(x), 2), round(float(y), 2)) in p.get("deep", ()):          # a wall that runs away from the viewer stands on the ground along its whole length
-                low = int(.7 * Z)
+                low = int(.35 * Z)
                 solid_part = (al > .5) & (np.pad(al, ((low, 0), (0, 0)))[:h] > .5)
                 behind = ~solid_part & behind
+            if i < n_things and wide >= 5: solid_part = solid_part | lying(al > .5, line)
             np.maximum(part, np.where(behind, al * 255, 0).astype(np.uint8), out=part)     # lower down it stays behind units
             ground = np.zeros((y1 * Z - y0 * Z, x1 * Z - x0 * Z), np.float32)
             ground[a:a + h, b:b + w] = solid_part
-            halves[2 * y0:2 * y1, 2 * x0:2 * x1] |= ground.reshape(2 * (y1 - y0), Z // 2, 2 * (x1 - x0), Z // 2).mean((1, 3)) > .35
+            share = lambda q: q.reshape(2 * (y1 - y0), Z // 2, 2 * (x1 - x0), Z // 2).mean((1, 3))
+            drawn = np.zeros_like(ground)
+            drawn[a:a + h, b:b + w] = al > .5
+            drawn, feet = share(drawn), share(ground)
+            feet = (feet > .35) & (drawn > .25)
+            if not feet.any() and drawn.max() > .1: feet = drawn == drawn.max()      # something small on the border of two half cells
+            halves[2 * y0:2 * y1, 2 * x0:2 * x1] |= feet
+            painted[2 * y0:2 * y1, 2 * x0:2 * x1] += drawn
             if i >= n_things: continue
             share = ground.reshape(y1 - y0, Z, x1 - x0, Z).mean((1, 3))
             blocked[y0:y1, x0:x1] |= share > .3
         print("ruin %d done" % i, flush=True)
-    return front, blocked, halves
+    return front, blocked, halves, painted
+
+
+def lying(there, line):
+    """What lies on the ground behind the foot of a large ruin, as the pieces of a fallen tower do: the lowest part of every column that ends well above the foot."""
+    h, w = there.shape
+    low = np.where(there.any(0), h - 1 - there[::-1].argmax(0), -1)
+    rows = np.arange(h)[:, None]
+    return there & (low < line - .7 * Z) & (rows > low - 1.1 * Z)
 
 
 DOCKS = {95: (-40, 64), 126: (-47, 58)}     # power stations of both sides: where the engine sends the tankers, in pixels from the place in the level; those of the rigs lie near the oil
 
 
-def stand(name, halves):
-    """Blocks the half cells in which something stands, in the finished level. Bases, oil, bunkers and units keep their place, power stations their dock."""
+def stand(name, halves, painted, kept, picture):
+    """Blocks the half cells in which something stands, in the finished level, and opens those in which hardly anything is painted: an invisible wall round a
+    car is noticed at once. kept: cells with rocks, trees or cliffs of the original; picture: the whole map, for its water. Bases, oil, bunkers and units keep their place, power stations their dock."""
     level, free = M.Level(name), []
     path = K.R + "bin/LEVELS/640/%s.LVL" % name.upper()
     solid = fine(level)
+    before = solid.copy()
+    wet = np.array([[any(q[0] != 6 for q in level.rects(y, x)) for x in range(level.w)] for y in range(level.h)])
+    near = np.pad(painted, 2)
+    near = np.max([np.roll(near, (a, b), (0, 1)) for a in range(-2, 3) for b in range(-2, 3)], 0)[2:-2, 2:-2] > 0      # not what has nothing to do with a drawing
+    blue = picture[4::8, 4::8].astype(np.int16)
+    blue = (blue[..., 2] > blue[..., 0] + 6).reshape(2 * level.h, picture.shape[0] // level.h // 16, 2 * level.w, -1).mean((1, 3)) > .3
+    empty = solid & ~halves & ~blue & (painted < .3) & near & ~(kept | wet).repeat(2, 0).repeat(2, 1)
     want = halves & ~solid
+    for _ in range(3):        # a tip of one half cell at the left end of something larger catches units that come along from below: make it two high, as in the original maps
+        full = np.pad((solid & ~empty) | want, 2)
+        for y, x in np.argwhere(full[2:-2, 2:-2]):
+            v, u = y + 2, x + 2
+            if full[v, u - 1] or full[v - 1, u] or full[v + 1, u] or not full[v, u + 1] or not (full[v - 1, u + 1:u + 6].any() or full[v + 1, u + 1:u + 6].any()): continue
+            n = y + 1 if y + 1 < 2 * level.h and (y == 0 or painted[y + 1, x] > painted[y - 1, x]) else y - 1
+            want[n, x], empty[n, x] = not solid[n, x], False
     for kind, x, y, _ in level.places():
         if 0 < x < level.w * C and 0 < y < level.h * C:
             spots = [(x, y, 2.5 if kind in (M.START, M.OIL, M.BUNKER) else 1)]
@@ -460,7 +492,7 @@ def stand(name, halves):
                 if any(abs(v + .5 - b / 32) < near and abs(u + .5 - a / 32) < near for a, b, near in spots): want[v, u] = False; free.append((round(float(u / 2), 1), round(float(v / 2), 1), kind))
     if free: print("left open for a base, oil, bunker or unit:", sorted(set(free)))
     rects, shut = level.rects, {}
-    for v, u in MAPS[name].get("unblock", ()):       # a cell blocked as a whole keeps the other half cells
+    for v, u in list(MAPS[name].get("unblock", ())) + [tuple(q) for q in np.argwhere(empty)]:       # a cell blocked as a whole keeps the other half cells
         if solid[v, u]: shut[v // 2, u // 2] = True
         solid[v, u] = want[v, u] = False
     for y, x in shut: want[2 * y:2 * y + 2, 2 * x:2 * x + 2] |= solid[2 * y:2 * y + 2, 2 * x:2 * x + 2]
@@ -470,7 +502,7 @@ def stand(name, halves):
     closed = fine(M.Level(name))
     for kind, x, y, _ in level.places():
         if kind in DOCKS and closed[int((y + DOCKS[kind][1]) / 32), int((x + DOCKS[kind][0]) / 32)]: print("  the power station at %.1f, %.1f cannot be reached by tankers" % (x / C, y / C))
-    print("%d half cells more are blocked" % want.sum())
+    print("%d half cells are open now, %d more are blocked" % (empty.sum(), (fine(M.Level(name)) & ~before).sum()))
 
 
 def fine(level):
@@ -488,6 +520,11 @@ def whole(level):
     """Blocked cells without those of which stand() has blocked a half cell: the limits and reserves are measured in whole cells, and a unit passes beside a car."""
     half = lambda q: q[0] == 6 and q[3] == -2147483648 and q[4] - q[1] == q[5] - q[2] == 8192
     return np.array([[any(not half(q) for q in level.rects(y, x)) for x in range(level.w)] for y in range(level.h)])
+
+
+def originals(levels, cells, housed):
+    """Cells with something of the original maps that is not passable and not one of the houses that were redrawn."""
+    return np.array([[bool(levels[n].blocked[v, u]) for n, v, u in row] for row in cells]) & ~housed
 
 
 def main(name, quick=False, feet=False):
@@ -518,8 +555,8 @@ def main(name, quick=False, feet=False):
     if feet:
         canvas = np.zeros((2 * H * HT, 2 * W * HT, 3), np.uint8)
         even = [(y, x) for y, x in np.argwhere(~taken[:H - 1, :W - 1]) if not taken[y:y + 2, x:x + 2].any()]
-        houses = aged(p, old_houses, busy, canvas, canvas, even, r)[0]
-        return stand(name, piled(p, canvas, things, houses, stored)[2])
+        houses, _, housed = aged(p, old_houses, busy, canvas, canvas, even, r)
+        return stand(name, *piled(p, canvas, things, houses, stored)[2:], originals(levels, cells, housed), R.read_image(R.Map(name).dir + "/map.jpg")[..., :3])
 
     # the HD picture of the cells, as the engine will put it together
     library, first, packs = [], {}, [M.read_refs(n) for n in names]
@@ -570,7 +607,7 @@ def main(name, quick=False, feet=False):
     ships(p, canvas)
     if not p.get("ground"): bare = None
     json.dump([[float(q[0]), float(q[1]), float(q[2]), float(q[2] * q[6].shape[0] / q[6].shape[1])] for q in things + houses], open(U.OUT + name + "_things.json", "w"))      # for look.py
-    front, blocked, halves = piled(p, canvas, things, houses, stored, windows)
+    front, blocked, halves, painted = piled(p, canvas, things, houses, stored, windows)
 
     changed = (np.abs(canvas.astype(np.int16) - before).max(-1) > 1).reshape(2 * H, HT, 2 * W, HT).any((1, 3))
     # tiles with nothing but smoother sand keep their original tile for the game without HD files
@@ -650,7 +687,7 @@ def main(name, quick=False, feet=False):
     M.check_rigs(level)
     M.check_new(level)
     check(level)
-    stand(name, halves)
+    stand(name, halves, painted, originals(levels, old, housed), canvas)
 
     # the pack
     pictures = []

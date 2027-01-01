@@ -1,5 +1,6 @@
 #include "src/_unsorted_functions.h"
 #include "src/_unsorted_data.h"
+#include "src/HdEffects.h"
 #include "src/kknd.h"
 #include "src/Random.h"
 #include "src/Sprite.h"
@@ -90,8 +91,12 @@ void script_438C20_on_death_explosion(Script *a1)
         v5 = kknd_rand_debug("k/Scripts/Schrap.cpp", 187);
         v1->_60_mobd_anim_speed *= (((unsigned __int64)v5 >> 32) ^ abs(v5) & 1) - ((unsigned __int64)v5 >> 32) + 1;
     }
+    hd_burst_sparks(v1);
     while (v1->z_index >= 0)
+    {
+        if (v2 >= 6) hd_trail_spark(v1);    // the glowing ones of dword_46BC60
         script_sleep(a1, 1);
+    }
     v1->z_index = 1;
     v1->x_speed = 0;
     v1->y_speed = 0;
