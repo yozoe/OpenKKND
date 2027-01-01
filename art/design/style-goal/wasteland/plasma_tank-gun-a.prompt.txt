@@ -1,0 +1,10 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The gun looks like an ordinary cannon that fires shells. It is an energy weapon: it shoots glowing cyan bolts of plasma. Replace the barrel in all views. No hollow tube, no dark bore, no muzzle brake. The barrel consists of two long parallel metal rails, one above the other, held together by three clamps, with a narrow open slot between them over the whole length, in which a thin glowing cyan core is seen from the side and from above. At the tip the rails end in two short blunt prongs with a small bright cyan point between them.
+- Length and thickness of the gun as in the original: slim, straight, light grey metal as its main colour, so that it stands out from the blue hull, and it ends about a quarter of the hull's length in front of the pods, longer than in the draft. Same length in the side view and the view from above. The open fork at its root stays. The two curved pipes at the sides feed it: where they enter the fork, a small cyan glow.
+- The old weapon is worn: heat discolouration in straw yellow, brown and violet near the tip, soot, a crude clamp repair, scratched metal. The glow is calm and dim, as of a weapon at rest, not a beam.
+- The blue paint is a little too clean now: a few more large flaked areas at edges, dust and dirt along the lower quarter of the pods. No small even speckles.
+- The pods stick out in front of and behind the body by about a sixth of their length.
+
+Everything must fit into the picture, no text.

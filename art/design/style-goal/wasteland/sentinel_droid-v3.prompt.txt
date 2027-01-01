@@ -1,0 +1,11 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+wear.png is an earlier version of the same drawing, sister.png an approved drawing of a tank from the same bunker.
+
+draft.png is right in parts, camera, background and layout. Correct only the following, in all views in the same way:
+- The surfaces became too clean and glossy, like new plastic. The thing has rusted for decades. Take the amount of wear half way between wear.png and draft.png, and the matt dull paint of sister.png: cobalt blue bleached and dusty, plates of different shade, large irregular flaked places down to grey steel at edges and ends, rust running down from bolts and seams, water stains, soot, dust on everything that faces upwards, dirt on the lowest third. No highlights like lacquer. No even net of small scratches.
+- Legs: in the original the robot stands WIDE to its left and right and NARROW from front to rear: seen from above with the gun to the right, the feet lie about 1.5 times as far apart across the gun's direction as along it. Turn the legs accordingly; seen exactly from the side they are close together and steep, seen from the front spread wide. Legs a little shorter: upper segment as long as the body's radius, knee higher than the hip, lower segment steep.
+- The lower segments look like tusks or claws of an animal. They are machine parts: straight, slightly tapering shins of angular armour plate over a visible piston, ending in a blunt worn steel spike. The upper segments have armour plates as well, not plain tubes. One is repaired with a plate and wire, at one knee the blue cap is missing.
+- The laser is now too short: it is as long as the housing, thick at the root, evenly tapering, tip a third as thick as the root. Fins, ceramic rings, lens and cable stay.
+
+Everything must fit into the picture, no text.

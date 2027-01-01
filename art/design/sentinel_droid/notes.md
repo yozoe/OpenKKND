@@ -23,3 +23,19 @@ Sizes of the original in game pixels: shell 16 across, 22 with the frame; housin
 - `art/prototype/units/sentinel_droid.py`, parts and paint from `art/prototype/robot.py`; `check.jpg` shows the finished pack beside the original.
 - `walk.json`: measured by `art/prototype/trace_walk.py`. The feet are measured, hip and knee follow from them. Left and right do the same half a walk apart.
 - The original draws the turret at one height, so the body does not bob either. Laser shot by script.
+
+## Wasteland revision
+Use the measurements above. In elevation the hip is 18.12 above the ground, the bearing 23.2.
+The fixed links measure 8.00 and 14.31. At 45 degrees the foot centres span 46.81 horizontally
+and 35.86 vertically after projection. No wheels. Use the approved gameview for materials.
+
+The revised model is local to units/sentinel_droid.py. The four original design sheets remain as
+references to the first pack. The approved gameview and its prompt are copied from style-goal/wasteland.
+Use the queue wrapper for Blender steps block, preview, all (or gun, body, pack separately).
+Use Blender's Python with numpy for outline, round3 after preview, check after packing, and grounds.
+The round images compare the model with the approved design at 3x. The pair images show the Plasma
+Tank, previous Droid and current Droid at the same scale. The revision keeps the leg solver and
+fixed bearing height, including the differences between the measured poses and the 1997 diagonals.
+The bottom left of wasteland.jpg shows the original, old and revised packs on sand and grass.
+The middle shows the Plasma Tank at the same scale, the right repeats the comparisons on flat colours.
+In grounds.jpg the previous pack is on the left and the revision on the right.

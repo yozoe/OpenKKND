@@ -1,0 +1,6 @@
+Original pixels from sprite origin, x right and y down, raised frame 444:3.
+Roof corners (-29,-29), (7,-16), (29,-40), flat crown spans y -51..-35.
+Four slits in pairs on the two visible slopes. Sign 14 x 8 at (0,-43).
+Sill (-29,18) to (7,30). Gate (-22,-24) to (4,-15), bottom (-22,16) to (4,25).
+Left band ends x -33..-26, y -20..-12 and 5..11. Right wall out to x 33.
+Ramp advances down-left to (-40,37)..(-13,46). Lift offsets 39,26,13,0.

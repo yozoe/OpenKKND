@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The blue hip joints are missing: in the original every leg has a blue joint at the body as well as one at the knee. Put a blue armour cap over each of the four hips, a little smaller than those at the knees.
+- The laser including fins is exactly as long as the blue housing, now it is a third too long; its tip is a little thicker.
+- Body ring a little smaller and lower, so that the legs look strong enough to carry it. No hanging drips below it.
+Everything must fit into the picture, no text.

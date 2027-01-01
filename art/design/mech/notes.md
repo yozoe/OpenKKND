@@ -27,3 +27,22 @@ The original is a few pixels wide in the arms, so number and kind of the small b
 - Directions 1 to 7 are mirrored pictures in the original, so the legs are mirrored there too; otherwise it stands on the wrong leg.
 - Standing is a frame of the walk, a different one by direction, as in the original.
 - Upper part: one rigid mesh without a shadow on the ground. Not symmetric: never mirror directions. Shot by script.
+
+## Wasteland measurements
+Original nonzero bounds relative to each origin, in inclusive game pixels.
+Idle lower / upper, width x height: N 24x35 / 37x25, E 27x39 / 28x35,
+SE 28x38 / 34x37, S 24x34 / 38x33, W 27x39 / 27x37.
+The idle bearing is 21 pixels above the origin in these views.
+Long gun runs from about -4 to +17 in the E view, 5 to 6 wide in front.
+No wheels. Use the existing articulated volumes for the grey fit.
+
+## Wasteland pack
+The upper body is never reflected. The original BOB samples are the baseline.
+The actual attachment varies by up to one pixel with heading, so the bearing
+uses the exact height and includes it in the mesh cache key. The foot transforms
+and walk poses are unchanged. Cyan emission is excluded from team recolouring.
+
+Run upper, legs and pack via the queue, then check with Blender's Python.
+The check sheet uses opaque pixels at native 4x to fit the north and south walks.
+Each pair shares an origin. See walk.jpg for fixed cells with shadows, side and front.
+The four shot records retain their old offsets, sizes, BGRA and mask payloads.

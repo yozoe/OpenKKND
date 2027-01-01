@@ -1,0 +1,6 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The two horizontal bands around the block are now too thin, like strips of wood. In the original they are solid concrete ledges: make them about three times as high and three times as deep as in the draft, clearly seen in the outline at both sides, with worn, chipped corners and the broken place with reinforcing steel in the upper one. At the front they end as two short thick stubs on each side of the gate. Wall and roof stay as they are, and the lower ledge lies a little above the ground.
+
+Everything must fit into the picture, no text.

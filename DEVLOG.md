@@ -57,6 +57,26 @@ Windows yet. The scenes of this table have not been gone through one by one. Use
 
 Not planned: a Mac version. The browser build is enough to play and check the art.
 
+## 2027-01-01
+
+### Wasteland look for the walking robots
+
+- New models of Gort, Mech and Sentinel Droid after drawings approved by the user; with them every unit and building has the wasteland look. Notes: `art/queue/REVISE_{gort,mech,sentinel_droid}.md`; original, drawing and model: `art/design/style-goal/wasteland/models-robots.jpg`.
+- Gort is built completely new (drawing `gort-b.png`, chosen from two), because the user found the former one ugly. Poses, walk, attack and beam are the former ones. Mech and droid are energy weapons now: rails with a cyan core, a lens instead of a muzzle.
+- `gort.hds` is 88 MB. GitHub refuses files over 100 MB: keep it below 90 MB.
+- Browser build: the 12 default tests and the scenes `gort`, `mech` and `sentineldroid` (standing, walking, fighting, two team colours) pass, 62 fps.
+- Windows checks, pending: Kaos Mode with bunkers on, open bunkers until each robot has come out, move it in all directions, attack infantry, a vehicle and a building. Expected: no gaps at the joints, cyan light in every team colour, no lack of memory with all robots in one game.
+
+### Wasteland look for the tech bunker, the hut and the Plasma Tank
+
+- New models after drawings approved by the user. Notes: `art/queue/REVISE_{tech_bunker,hut,plasma_tank}.md`; original, drawing and model side by side: `art/design/style-goal/wasteland/models-neutral.jpg`. Tables, places, directions and attachment points are
+  unchanged, shots and star of the tank are byte for byte the same.
+- Plasma Tank: the barrel looked like a cannon for shells. It is now two rails with a glowing cyan core between them (drawing `plasma_tank-gun-a.png`, chosen from two), which stays cyan in every team colour. Hull short with protruding pods as in the original.
+- Tech bunker: old cracked concrete, scratched steel gate, flaked radiation sign. Hut: sewn hide, thin ribs as in the original, new ruins and fire.
+- `art/queue/run.py` knows `plasma_tank`.
+- Browser build: the 12 default tests and the scenes `plasmatank`, `buildings` and `rangesneutral` pass, 62 fps. The bunker rising and opening was checked frame by frame only, not seen in the game; neither were the destroyed huts.
+- Windows checks, pending: Kaos Mode with bunkers on, wait until a bunker rises by itself (takes long, a faster game speed helps), drive a unit to it and watch it open, sign blinking, no jump; let a Plasma Tank drive, turn and fire in all directions, in blue and in another colour; a campaign level with huts, destroy one.
+
 ## 2026-12-31
 
 ### What buildings and ruins block
@@ -95,7 +115,6 @@ Found by the user while playing `c4eeaea` on Windows:
 - All 26 unit and building buttons of the Evolved, their category buttons and the wasp show the approved wasteland drawings, made by `art/prototype/units/sidebar.py` like those of the Survivors, which are
   byte for byte the same as before. The lilac ground of these sheets needs its own cut-out (`EVOLVED`, `GAPS`, `FLAT_GAPS`); the bone legs of the machinegun nest are too like it and are marked by hand (`NEST_LEGS`).
 - Browser build: new scenes `evolvedicons` and `evolvedicons2` open all menus in blue and in another colour; they, `icons` and all default tests pass.
-- Still in the older look: the four robots, the tech bunker and the hut.
 - Windows checks, pending: Kaos Mode as the Evolved, build clan hall, blacksmith, beast enclosure and alchemy hall, open every menu, in blue and in another colour. Expected: icons match the units on the map, darker while a menu is open.
 
 ### Wasteland look for the buildings of the Evolved

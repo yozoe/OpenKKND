@@ -1,0 +1,7 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- Hut at the lower right: the bone at the far left with holes looks like a face, and the thick knobs on top look like a cartoon. Replace all bones that stand on or beside the roof by thin, slightly curved, pointed white rib tips as in the original, of different length, one broken. No holes, no faces, no knobs. The loose bone on the ground becomes a broken rib.
+- Hut at the upper left: it is the tallest and steepest of all in the original. Make its walls about a fifth higher, same width.
+
+Everything must fit into the picture, no text.

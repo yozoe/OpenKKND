@@ -1,0 +1,11 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- Legs: a segment is missing. Each leg in the original has hip ball, pale steel upper segment going outwards and slightly up, blue knee ball, then the pale lower segment going down to a pointed foot. Now there is only one ball and the lower segment. Draw both balls and both segments at all four legs in all views; balls smaller, about half the present size, as armoured caps over real bearings; segments slim.
+- The legs stand wide to the left and right: the distance between the feet of both sides is about one and a half times the distance between front and rear feet.
+- The body is too large and heavy for the legs: make round body and housing about a quarter smaller. Round the body the broad BLUE band of the original has to be seen from all sides; the pale steel frame below it is narrow.
+- The laser is too long and thin like a fishing rod. In the original it is as long as the housing at most, thick at the root (about half as wide as the housing) and tapers evenly to a tip that is still a third as thick. Keep fins, ceramic rings, lens and cable.
+- Remove the cyan window in the front of the body and the hanging drips below. The only cyan: lens, the small light on top of the housing, and a faint glint in the joints.
+- Blue paint: remove most of the fine net of brown scratches and speckles. Large calm plates, wear only as a few big flaked places at edges and where it was hit.
+
+Everything must fit into the picture, no text.

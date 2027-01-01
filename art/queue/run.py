@@ -54,6 +54,8 @@ PACKS = {"screens": ["wait.hdm", "briefing_1.hdm", "briefing_2.hdm", "mission_pi
 GROUPS = {"survivors": list(UNITS), "evolved": list(EVOLVED), "buildings": list(BUILDINGS),
           "fire": list(EFFECTS), "rest": list(REST)}
 UNITS.update(EVOLVED)
+# from the tech bunkers, they belong to whoever opens one
+UNITS.update({"plasma_tank": (0x24, "vehicle"), "sentinel_droid": (0x42, "robot"), "mech": (0x28, "robot"), "gort": (0x1C, "robot")})
 UNITS.update((name, (mobd, "effects")) for name, mobd in EFFECTS.items())
 UNITS.update(REST)
 UNITS.update((name, (mobd, "building")) for name, (mobd, _) in BUILDINGS.items())

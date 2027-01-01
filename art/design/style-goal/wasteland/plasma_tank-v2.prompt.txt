@@ -1,0 +1,9 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- Seen from above the two side pods are too fat and the body between them too narrow. In the original each pod has about a quarter of the whole width and the body in the middle about half. Make the pods slimmer, longer and rounder at the edges of their facets, and widen the body.
+- The pods stick out clearly in front of and behind the body, each time by about a sixth of their length, so that the hull from above has the shape of an H. In the draft the body reaches almost to the ends.
+- At the front the body has a wide sloping plate with a glowing cyan window below the gun, old thick glass with a crack, as in the original seen from the front. At the rear only a thin cyan line over the width of the body, and one small cyan light at the rear end of each pod.
+- The side view has the same length of hull and barrel as the view from above.
+
+Everything must fit into the picture, no text.

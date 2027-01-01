@@ -1,0 +1,8 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The two horizontal ledges stick out much too far and are too thick, above all the one at the foot, which looks like a plinth. In the original they are slim bands, only about a third as deep and half as high as in the draft, so that the block looks like one straight box whose walls stand directly under the edge of the roof. Foot and roof have nearly the same width.
+- The ramp and the upper flap of the gate are as wide as the opening, with a wavy, irregular jagged edge, as in the original.
+- View at the upper right, still in the ground: below the front edge of the roof a low dark gap with the top of the steel gate and a short concrete post at each corner is seen, as in the first state of the original; the roof does not simply end in the soil at the front.
+
+Everything must fit into the picture, no text.

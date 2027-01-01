@@ -32,3 +32,11 @@ In the side view the barrel sticks out too far: it ends about 5 game pixels in f
 3. Mech: two bent legs and an asymmetric upper body.
 4. GORT: most pictures, long strides, the attack pose and the beam.
 Shared: materials and wear, the energy shots (white core, cyan rim), leg planting by script (Sentinel Droid, Mech), the turret check of `anaconda_tank.py`.
+
+## Bunker revision
+The approved gameview includes the four elevations. Earlier round 2 is sheet-v2.
+Measured sprite bounds in original pixels, including dark pixels (width x height):
+N hull 41 x 38, gun 22 x 37. S 41 x 36, 22 x 40. E/W 46 x 34,
+51 x 17 (17 aft, 34 forward). SE 53 x 42, 36 x 37. Footprint 46 by 41.
+Model height about 15, with a low continuous track below each pod and
+seven partly hidden rollers (individual wheels indistinct). No suspension frames.

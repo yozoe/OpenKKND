@@ -1,0 +1,14 @@
+Use the built-in image generation tool (the newest image model available, gpt-image-2 if you can choose). Make exactly one picture, landscape 3:2, and save it here as goal.png.
+
+original.png shows all states of the thing in a post-apocalyptic real-time strategy game of 1997, enlarged pixel by pixel. It decides silhouette, proportions, parts and their places: whoever knows the game has to recognise it at once. Do not redesign it, only age it and show it close up.
+old.png is the present high resolution version. Shape mostly right, but rejected because it looks like a clean new toy: smooth surfaces, equal plates, a few even speckles of rust.
+style.png is an approved drawing of another thing of the same game. It decides the painting style, the amount of wear, the light, the camera (from above, about 45 degrees) and the background. Take nothing else from it, no part and no shape.
+
+World: decades after a nuclear war. Everything is weathered by rain, dust and time. Wear is large and irregular, never even speckles, never the same damage twice: big flaked areas, broken corners, bent edges, dark water stains, rust running down from bolts, dust and soil climbing up from the ground.
+
+The thing: a sealed technology bunker from before the war. It belongs to nobody. It rises out of the ground like a lift: at first only the low pyramid roof is seen, then the block below comes up and the front gate folds open.
+Keep from the original: square block, low pyramid roof with flat top and the red radiation sign of three blades on it, four dark slits in the two visible roof slopes, two thick horizontal ledges around the block, one above and one at the foot, the gate with a wavy, jagged dividing line: its upper half folds up as a small awning, its lower half folds down as a ramp; dark inside.
+New: thick old concrete of light to mid grey instead of riveted sheet metal: cast in sections, with cracks, chipped corners and ledges that show bent reinforcing steel, one larger piece of a ledge broken off, dark water stains under the ledges, soil still sticking to the walls in a tide line, because it has just come out of the ground. The gate is heavy dark steel, scratched, dented, with rusty edges and hinges and remains of a yellow and black warning stripe. The radiation sign is painted in faded, flaked red, no lamps. No blue at all, no bags, no cargo: nobody has lived here.
+Layout: on the left two thirds the open bunker, large, gate down. On the right third, one above the other and smaller, from the same side: only the roof looking out of the ground, closed; the whole block risen with closed gate.
+
+Plain light grey background, even light from the upper left. Everything must fit into the picture. No text, labels, arrows, logos or frame. Matte realistic concept painting, suited for 3D modelling: every view shows the same object with the same parts.

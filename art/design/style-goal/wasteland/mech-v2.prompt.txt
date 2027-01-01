@@ -1,0 +1,10 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The bent torn corner of the shoulder plate looks like cloth or leather. It is thick armour plate: a broken, bent steel edge, straight fracture, thickness visible. The corner that is missing is small, so that the plate stays wide and flat as in the original.
+- The box on the left shoulder is a little larger and its black opening deeper, as in the original.
+- The viewing slit in the nose is dark with only a faint gleam, not a shining mouth.
+- No hanging drips below the parts.
+- Blue paint: remove most of the fine net of brown scratches and speckles. Large calm plates, wear only as a few big flaked places at edges and where it was hit.
+
+Everything must fit into the picture, no text.

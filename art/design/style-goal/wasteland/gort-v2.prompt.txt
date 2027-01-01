@@ -1,0 +1,11 @@
+Use the built-in image generation tool to EDIT draft.png (the newest image model available). Make exactly one picture, landscape 3:2, and save it here as goal.png. original.png shows the same thing in the strategy game of 1997, enlarged pixel by pixel; it decides shape and proportions.
+
+draft.png is right in style, wear, colours, light, camera, background and layout. Correct only the following, in all views in the same way, and leave everything else as it is:
+- The dark coat, arms and thighs look like wooden planks with grain. They are thick plates of cast dark grey steel: no vertical boards, no grain. Few large plates, wide seams, heavy bolts, smooth worn metal with dents, soot and water stains.
+- Where the dark surface is broken, blue shows below: wrong. Bare steel or the dark inside shows there.
+- The cracked lens is not dead: it glows in the same cyan, weaker and flickering, so that two eyes are seen from far away.
+- The collar is broader, flat and pale as in the original, the shoulder caps rounder and a little larger.
+- Hands narrower and longer, hanging straight down.
+- Blue paint: remove most of the fine net of brown scratches and speckles. Large calm plates, wear only as a few big flaked places at edges and where it was hit.
+
+Everything must fit into the picture, no text.
