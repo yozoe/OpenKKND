@@ -54,6 +54,7 @@ enum stru209_TYPE : __int8
     stru209_TYPE_25_spawn_unit = 25,
     stru209_TYPE_26_destroy = 26,
     stru209_TYPE_SWEAR_ALLEGIANCE = 27,
+    stru209_TYPE_SELECT_UNIT_KIND = 28,    // the units in selected_kind_ids
 };
 const char *stru209type_to_string(stru209_TYPE);
 

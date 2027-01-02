@@ -138,8 +138,8 @@ void script_44A500_fog_of_war(Script *a1)
                 v3 = &_47A010_mapd_item_being_drawn[0]->draw_job->job_details;
                 input_get_mouse_state(&v6);
                 _47CB58_minimap_sprite->field_88_unused = 1;
-                v4 = (v6.cursor_x_x256 - _47CB58_minimap_sprite->x) * (32 * map_get_width()) / minimap_width - (render_width << 7);
-                v5 = (v6.cursor_y_x256 - _47CB58_minimap_sprite->y) * (32 * map_get_height()) / minimap_height - (render_height << 7);
+                v4 = std::min(std::max(v6.cursor_x_x256 - _47CB58_minimap_sprite->x, 0), minimap_width << 8) * (32 * map_get_width()) / minimap_width - (render_width << 7);
+                v5 = std::min(std::max(v6.cursor_y_x256 - _47CB58_minimap_sprite->y, 0), minimap_height << 8) * (32 * map_get_height()) / minimap_height - (render_height << 7);
                 if (v4 >= 0)
                 {
                     int mm_max_x = 32 - render_width + render_call_draw_handler_mode1(v3);

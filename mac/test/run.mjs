@@ -196,18 +196,20 @@ class Game {
     }
 
     // Hold the right button and move in steps, which scrolls the map
-    async drag(x, y, steps) {
+    async drag(x, y, steps, left = false, watch = null) {
         await this.mouse('mouseMoved', x, y);
+        const held = left ? 1 : 2, name = left ? 'left' : 'right';
         const send = (type, buttons, button) => this.send('Input.dispatchMouseEvent', { type, buttons, button, clickCount: type === 'mouseMoved' ? 0 : 1, ...this.at });
-        await send('mousePressed', 2, 'right');
+        await send('mousePressed', held, name);
         await this.frames(5);
         for (const [dx, dy] of steps) {
             this.at = { x: this.at.x + dx, y: this.at.y + dy };
-            await send('mouseMoved', 2, 'right');
+            await send('mouseMoved', held, name);
             await this.frames(2);
+            if (watch) await watch();
         }
         await this.frames(5);
-        await send('mouseReleased', 0, 'right');
+        await send('mouseReleased', 0, name);
         await this.frames(5);
     }
 

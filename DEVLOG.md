@@ -59,6 +59,13 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2027-01-01
 
+### Dragging on the minimap, double click on a unit
+
+- The view follows the mouse while the left button is held down on the minimap, also when the mouse leaves it. Before, in every version, only the press counted. Nothing is sent to the minimap while the game rests (menu, end of a mission): its script does not run then, and the messages would use up the pool of 1000.
+- Two clicks within half a second on an own unit select all own units of its kind on the screen. The place of the second click counts, so that it works on walking units as well. Buildings are left out, and a mobile outpost or clan hall wagon still unfolds with the second click. The command takes the units found by the click, not those in the same place one step later, so that the health bars and the units that obey are the same. `cursor_recently_clicked()` and `cursor_select_kind_on_screen()` in `src/Cursor.cpp`, command `stru209_TYPE_SELECT_UNIT_KIND`.
+- Browser build: the 12 default tests, `minimap` with its variants, now with dragging, and the new test `doubleclick` (riflemen on their way, tanks, sappers, tankers of which one is lost, a crowd crossing the edge of the screen, two slow clicks) pass. `minimaptall` also holds the button while the game is won. The difference of one step at the edge of the screen was measured, but no test run has hit it, with or without the fix.
+- Windows checks, pending: hold the left button on the minimap and move it in all directions, also out of it; double click a soldier, a tank and a tanker, then give a move order; double click a mobile outpost; drag a frame as before.
+
 ### Smaller minimap on large maps
 
 - The original minimap has 2 pixels for every tile, on a map of 100 x 100 tiles almost half the height of the screen. With the HD sidebar it now covers at most 116 x 116 pixels (the same area for long maps, no side over 200): a third of the former area on Fallen Capital. Small maps keep their size, and without `HD/` nothing changes. `minimap_set_size()` in `src/Map.cpp`; terrain, fog, units, the frame of the view and clicks use the same conversion.

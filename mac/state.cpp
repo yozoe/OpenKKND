@@ -22,6 +22,21 @@
 extern bool is_mission_running;
 
 // JSON. Positions are in pixels of the game's picture, like those of the mouse.
+// The unit has its health bar and gets the next order
+static bool is_selected(const Entity *entity) {
+    if (!entity->drawjob || entity->drawjob->flags & 0x40000000 || !_47CAF0_tasks_evt39030[player_side]) return false;
+    auto list = (_47CAF0_task_attachment1 *)_47CAF0_tasks_evt39030[player_side]->param;
+    for (auto i = list ? list->next : nullptr; i && i != list; i = i->next) if (i->_8_script == entity->script) return true;
+    return false;
+}
+
+// Messages between scripts that can still be sent, of 1000
+extern "C" EMSCRIPTEN_KEEPALIVE int test_free_events() {
+    int n = 0;
+    for (ScriptEvent *i = script_event_list_free_pool; i; i = i->next) ++n;
+    return n;
+}
+
 extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
     static std::string json;
     char part[256];
@@ -45,11 +60,12 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
         bool first = true;
         for (Entity *e : entityRepo->FindAll()) {
             if (!e->sprite || e->destroyed) continue;
-            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s,\"enemy\":%s,\"rank\":%d}",
+            snprintf(part, sizeof(part), "%s{\"id\":%d,\"unit\":%d,\"side\":%d,\"x\":%d,\"y\":%d,\"mapX\":%d,\"mapY\":%d,\"hp\":%d,\"building\":%s,\"enemy\":%s,\"rank\":%d,\"selected\":%s,\"bar\":%s}",
                 first ? "" : ",", e->entity_id, (int)e->unit_id, (int)e->player_side,
                 (e->sprite->x - _47C380_mapd.mapd_cplc_render_x) >> 8, (e->sprite->y - _47C380_mapd.mapd_cplc_render_y) >> 8,
                 e->sprite->x >> 8, e->sprite->y >> 8, e->hitpoints, entity_402AC0_is_mode_402AB0(e) ? "true" : "false", is_enemy(player_side, e) ? "true" : "false",
-                trainer_highest_level(e->unit_id) && e->state ? ((EntityBuildingState *)e->state)->num_upgrades : e->veterancy_level);    // level of a building, rank of a unit
+                trainer_highest_level(e->unit_id) && e->state ? ((EntityBuildingState *)e->state)->num_upgrades : e->veterancy_level, is_selected(e) ? "true" : "false",
+                e->drawjob && !(e->drawjob->flags & 0x40000000) ? "true" : "false");    // level of a building, rank of a unit
             json += part;
             first = false;
         }

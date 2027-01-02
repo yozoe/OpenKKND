@@ -1,7 +1,7 @@
 // What mac/test/run.mjs plays. Positions are those of the 640x480 menus or of the game's picture; units are found by their state, not by position.
 
 const UNIT = {    // src/kknd.h, enum UNIT_ID
-    rifleman: 0, monsterTruck: 31, anacondaTank: 34, tanker: 23, mutantTanker: 24, mobileOutpost: 40, clanhallWagon: 41,
+    rifleman: 0, sapper: 6, monsterTruck: 31, anacondaTank: 34, tanker: 23, mutantTanker: 24, mobileOutpost: 40, clanhallWagon: 41,
     plasmaTank: 76, sentinelDroid: 77, mech: 78, gort: 74, powerStation: 48, outpost: 58, clanhall: 59, machineShop: 60, beastEnclosure: 62,
 };
 const PAGE = { main: 0 };
@@ -418,6 +418,79 @@ async function newMap(g, map) {
     await leaveLevel(g);
 }
 
+// Two quick clicks on a unit select all own units of its kind on the screen, two slow ones only that unit
+async function doubleClick(g) {
+    const start = await startKaos(g), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    for (const u of start.units) if (u.x > -100 && u.x < 900 && u.y > -100 && u.y < 600) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(300);
+    const kinds = [[UNIT.rifleman, 120, 120], [UNIT.rifleman, 220, 120], [UNIT.rifleman, 320, 120], [UNIT.sapper, 120, 200], [UNIT.sapper, 220, 200],
+        [UNIT.tanker, 120, 290], [UNIT.tanker, 260, 290], [UNIT.tanker, 400, 290], [UNIT.anacondaTank, 420, 120], [UNIT.anacondaTank, 420, 220], [UNIT.rifleman, 320, -120]];
+    for (const [unit, x, y] of kinds) await g.js(`Module._test_spawn(${unit}, ${start.side}, ${left + x}, ${top + y})`);
+    await g.frames(120);
+    const own = async () => (await g.state()).units.filter(u => u.side === start.side);
+    const clicks = async (one, slow) => {
+        await g.mouse('mouseMoved', one.x, one.y - 4);
+        await g.frames(6);
+        const send = (type, buttons) => g.send('Input.dispatchMouseEvent', { type, buttons, button: 'left', clickCount: 1, ...g.at });
+        for (const i of [0, 1]) {
+            if (i) await new Promise(done => setTimeout(done, slow ? 900 : 60));
+            await send('mousePressed', 1);
+            await new Promise(done => setTimeout(done, 60));
+            await send('mouseReleased', 0);
+        }
+    };
+    const twice = async (name, unit, slow, expected) => {
+        await clicks((await own()).find(u => u.unit === unit && u.y > 0), slow);
+        await g.frames(20);
+        await g.picture(name);
+        const names = (await own()).filter(u => u.selected).map(u => u.unit).join();
+        check(names === Array(expected).fill(unit).join(), `${name}: selected are [${names}] instead of ${expected} of ${unit}`);
+    };
+    const nobody = async () => { await g.drag(540, 40, []); check(!(await own()).some(u => u.selected), 'a right click leaves units selected'); };
+    for (const [name, unit, slow, expected] of [['slow', UNIT.rifleman, true, 1], ['riflemen', UNIT.rifleman, false, 3], ['tanks', UNIT.anacondaTank, false, 2], ['sappers', UNIT.sapper, false, 2]]) {
+        await twice(name, unit, slow, expected);
+        await nobody();
+    }
+    await twice('tankers', UNIT.tanker, false, 3);
+    await g.js(`Module._test_kill(${(await own()).find(u => u.unit === UNIT.tanker).id})`);      // the others still obey without a new selection
+    await g.frames(60);
+    const before = await own();
+    await g.click(300, 420);
+    await g.frames(90);
+    const moved = (await own()).filter(u => { const b = before.find(b => b.id === u.id); return u.unit === UNIT.tanker && Math.hypot(u.mapX - b.mapX, u.mapY - b.mapY) > 20; });
+    check(moved.length === 2, `${moved.length} of 2 tankers obey`);
+    await nobody();
+    // a unit that walks on between the clicks
+    await twice('one', UNIT.rifleman, true, 1);
+    await g.click(560, 300);
+    await nobody();
+    await twice('walking', UNIT.rifleman, false, 3);
+    await nobody();
+    // a crowd walks over the right edge of the screen: whoever shows a health bar obeys, and nobody else
+    const s = await g.state(), width = s.width - 32;
+    for (let row = 0; row < 8; ++row) for (let i = 0; i < 6; ++i) await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${Math.round(s.viewX) + 60 + i * 36 + row * 5}, ${Math.round(s.viewY) + 60 + row * 40})`);
+    await g.frames(30);
+    await clicks((await own()).find(u => u.unit === UNIT.rifleman && u.x > 50 && u.x < 400 && u.y > 50 && u.y < 400), false);
+    await g.frames(10);
+    await g.click(width - 30, 250);
+    const post = [Math.round(s.viewX) - 260, Math.round(s.viewY) + 250];
+    await g.js(`Module._test_spawn(${UNIT.rifleman}, ${start.side}, ${post})`);     // stands still and is clicked
+    await g.js(`Module._test_look(${Math.round(s.viewX) - 330 + s.width / 2}, ${Math.round(s.viewY) + s.height / 2})`);
+    await g.frames(5);
+    const still = (await own()).filter(u => u.unit === UNIT.rifleman).sort((a, b) => Math.hypot(a.mapX - post[0], a.mapY - post[1]) - Math.hypot(b.mapX - post[0], b.mapY - post[1]))[0];
+    let differ = 0, crowd = [];
+    for (let round = 0; round < 20; ++round) {
+        await clicks(still, false);
+        await g.frames(6);
+        const all = await own();
+        differ += all.filter(u => u.selected !== u.bar).length;
+        crowd.push(all.filter(u => u.selected).length);
+        await new Promise(done => setTimeout(done, 300));
+    }
+    check(Math.max(...crowd) - Math.min(...crowd) > 10, `the crowd does not cross the edge: ${crowd}`);
+    check(!differ, `${differ} times a unit with a health bar did not obey or the other way round`);
+}
+
 // The minimap: its size, a picture with units on it, and a click into each of its quarters, which moves the view there
 async function minimap(g, start, map, width, height) {
     const s = await start(g, map), button = s.hd ? 16 : 48;
@@ -441,9 +514,38 @@ async function minimap(g, start, map, width, height) {
         check(Math.abs(v.viewX - x) < 70 && Math.abs(v.viewY - y) < 70, `a click at ${fx}, ${fy} shows ${v.viewX}, ${v.viewY} instead of ${x}, ${y}`);
         await g.picture(`at-${fx}-${fy}`);
     }
+    // the view follows the mouse while the left button is held down, also beside the minimap, and stays when it is released
+    const moves = async () => { const s = await g.state(); return [s.viewX, s.viewY]; }, seen = [], scale = g.width / (await g.state()).width;
+    const steps = Array(20).fill([m.width * 0.5 / 20 * scale, m.height * 0.5 / 20 * scale]), watch = async () => { seen.push((await moves()).join()); };
+    await g.drag(m.x + 2 + m.width * 0.25, m.y + 2 + m.height * 0.25, steps, true, watch);
+    const v = await g.state(), aim = (size, shown, most) => Math.max(0, Math.min(size * 0.75 - shown / 2, most)), at = await moves();
+    const x = aim(v.mapWidth, v.width, v.mapWidth - v.width + 32), y = aim(v.mapHeight, v.height, v.mapHeight - v.height);
+    check(Math.abs(at[0] - x) < 70 && Math.abs(at[1] - y) < 70, `dragging ended at ${at} instead of ${x}, ${y}`);
+    check(new Set(seen).size > 6, `only ${new Set(seen).size} different views while dragging`);
+    await g.drag(m.x + 2 + m.width * 0.5, m.y + 2 + m.height * 0.5, Array(10).fill([-m.width * scale / 8, 0]), true);
+    check((await g.state()).viewX < 40, 'the view is not at the left edge after dragging beside the minimap');
+    const rest = (await moves()).join();
+    await g.mouse('mouseMoved', m.x + 2 + m.width * 0.8, m.y + 2 + m.height * 0.8);
+    await g.frames(10);
+    check((await moves()).join() === rest, 'the view moved without a button');
     await g.click(-15, button);
     await g.frames(30);
     check(!(await g.state()).minimap.shown, 'the minimap does not close');
+    return m;
+}
+// The game is won while the button is held down on the minimap. Its script rests from then on, and the messages to it must not use up all there are
+async function minimapAtTheEnd(g, m) {
+    await g.click(-15, 16);
+    await g.until('the minimap opens again', s => s.minimap.shown);
+    await g.mouse('mouseMoved', m.x + 30, m.y + 30);
+    await g.mouse('mousePressed', m.x + 30, m.y + 30, 1);
+    for (const u of (await g.state()).units) if (u.enemy) await g.js(`Module._test_kill(${u.id})`);
+    await g.until('the game is won', s => s.paused, 60);
+    const before = await g.js('Module._test_free_events()');
+    for (let i = 0; i < 3; ++i) await g.frames(100);
+    const after = await g.js('Module._test_free_events()');
+    check(after > before - 50, `${before - after} messages wait after 300 pictures`);
+    await g.mouse('mouseReleased', m.x + 30, m.y + 30);
 }
 const kaosMap = (g, map) => startKaos(g, false, map), campaignMap = async (g, map) => { await startCampaign(g, map); return g.state(); };
 
@@ -1591,10 +1693,11 @@ export default {
         about: 'map of make_map.py without music files: every rig stands on oil, then back to the main menu', slow: true,
         files: noMusic, run: g => newMap(g, 15),
     },
+    doubleclick: { about: 'two quick clicks on a unit select all of its kind on the screen', slow: true, run: doubleClick },
     minimap: {
         about: 'the minimap of a large map is small, a click moves the view to the right place', slow: true, run: g => minimap(g, kaosMap, 17, 116, 116),
     },
-    minimaptall: { about: 'the same for a tall map', slow: true, run: g => minimap(g, kaosMap, 7, 84, 164) },
+    minimaptall: { about: 'the same for a tall map', slow: true, run: async g => minimapAtTheEnd(g, await minimap(g, kaosMap, 7, 84, 164)) },
     minimapwide: { about: 'the same for the widest level of the campaign', slow: true, run: g => minimap(g, campaignMap, 6, 200, 44) },
     minimapsmall: { about: 'the same for a small level, whose minimap keeps its size', slow: true, run: g => minimap(g, campaignMap, 0, 100, 80) },
     minimaporiginal: { about: 'without HD/ the minimap keeps its original size', slow: true, withoutHd: true, run: g => minimap(g, kaosMap, 17, 200, 200) },

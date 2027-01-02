@@ -1,4 +1,7 @@
+#include <algorithm>
+#include <cstdlib>
 #include <string>
+#include <vector>
 
 #include "src/HdSprites.h"
 #include "src/Cursor.h"
@@ -152,18 +155,148 @@ void cursor_classify_selected_unit(CursorHandler *a1, Entity *v19)
 }
 
 
+// What a double click has selected. The command that makes these units obey orders comes some steps later: it takes them from here, because by then others
+// may have walked onto the screen or off it.
+static std::vector<int> selected_kind_ids;
+
+// Selects what stands in this part of the map instead of what was selected before: everything, or only own units of one kind
+static void cursor_select_rectangle(CursorHandler *a1, int left, int top, int right, int bottom, int own_unit_id = -1)
+{
+    task_428940_attach__cursors_2 *v18; // eax@24
+    CursorHandler *v15; // eax@15
+    Entity *v19; // eax@28
+    CursorHandler *yb; // [sp+24h] [bp+4h]@15
+
+    _47A714._stru209.type = stru209_TYPE_DESELECT;
+    _428940_list_do_stuff(&_47A714._stru209);
+
+    a1->_38_are_owned_units_selected = false;
+    a1->_68_selected_moveable_entity = nullptr;
+    a1->_68_selected_moveable_entity_type = SELECTED_ENTITY_0;
+
+    dword_468980 = -1;
+    v15 = a1->next;
+    yb = a1->next;
+    if (a1->next != a1)
+    {
+        while (1)
+        {
+            script_trigger_event(game_cursor_script, EVT_MSG_DESELECTED, 0, v15->_8_task);
+            yb = yb->next;
+            if (yb == a1)
+                break;
+            v15 = yb;
+        }
+    }
+    if (a1->next != a1)
+    {
+        a1->prev->next = (CursorHandler *)a1->ptr_10;
+        a1->ptr_10 = (task_428940_attach__cursors_2 *)a1->next;
+        a1->next = a1;
+        a1->prev = a1;
+    }
+    cursor_process_user_actions(a1, 0);
+
+    entity_drag_selection_init(top, left, right, bottom, own_unit_id);
+
+    a1->_38_are_owned_units_selected = 0;
+
+    int num_units_selected = 0;
+    Entity *selected_unit = nullptr;
+    if (own_unit_id != -1)
+        selected_kind_ids.clear();
+    for (auto v17 = entity_drag_selection_get_next_entity(); v17; v17 = entity_drag_selection_get_next_entity())
+    {
+        v18 = a1->ptr_10;
+        if (v18)
+            a1->ptr_10 = v18->next;
+        else
+            v18 = 0;
+        if (v18)
+        {
+            v18->_8_task = v17;
+            v18->next = (task_428940_attach__cursors_2 *)a1->next;
+            v18->prev = (task_428940_attach__cursors_2 *)a1;
+            a1->next->prev = (CursorHandler *)v18;
+            a1->next = (CursorHandler *)v18;
+            script_trigger_event(0, EVT_MSG_SELECTED, 0, v17);
+            v19 = (Entity *)v17->param;
+            if (own_unit_id != -1)
+                selected_kind_ids.push_back(v19->entity_id);
+            if (v19->player_side == player_side)
+            {
+                a1->_38_are_owned_units_selected = 1;
+                selected_unit = v19;
+                ++num_units_selected;
+
+                cursor_classify_selected_unit(a1, v19);
+            }
+        }
+    }
+
+    if (num_units_selected == 1)
+    {
+        a1->_3C_is_single_unit_selected = 1;
+        cursor_on_unit_selection(a1, selected_unit);
+    }
+    else
+    {
+        a1->_3C_is_single_unit_selected = 0;
+        cursor_on_unit_group_selection(a1);
+    }
+
+    _47A714._stru209.type = own_unit_id == -1 ? stru209_TYPE_SELECT_UNIT_GROUP : stru209_TYPE_SELECT_UNIT_KIND;
+    ((short *)&_47A714._stru209.param)[0] = left >> 8;
+    ((short *)&_47A714._stru209.param)[1] = top >> 8;
+    ((short *)&_47A714._stru209.param)[2] = right >> 8;
+    ((short *)&_47A714._stru209.param)[3] = bottom >> 8;
+    _428940_list_do_stuff(&_47A714._stru209);
+}
+
+// Two quick clicks on an own unit select all units of its kind on the screen. The place counts for the second one, not what is there: the unit may
+// have walked on.
+static const unsigned int DOUBLE_CLICK_TIME = 500;
+static const int DOUBLE_CLICK_DISTANCE = 8 << 8;
+static int clicked_entity_id = -1, clicked_x = 0, clicked_y = 0;
+static unsigned int clicked_time = 0;
+
+static void cursor_remember_click(CursorHandler *a1, Entity *entity)
+{
+    bool counts = entity->player_side == player_side && entity_is_moveable(entity)
+        && entity->unit_id != UNIT_STATS_SURV_MOBILE_OUTPOST && entity->unit_id != UNIT_STATS_MUTE_CLANHALL_WAGON;    // a second click unfolds these
+    clicked_entity_id = counts ? entity->entity_id : -1;
+    clicked_x = a1->_70_sprite->x;
+    clicked_y = a1->_70_sprite->y;
+    clicked_time = OsGetTime();
+}
+
+// The unit clicked a moment ago, if the pointer is still there
+static Entity *cursor_recently_clicked(CursorHandler *a1)
+{
+    if (clicked_entity_id == -1 || OsGetTime() - clicked_time >= DOUBLE_CLICK_TIME
+        || std::abs(a1->_70_sprite->x - clicked_x) > DOUBLE_CLICK_DISTANCE || std::abs(a1->_70_sprite->y - clicked_y) > DOUBLE_CLICK_DISTANCE)
+        return nullptr;
+    Entity *entity = entityRepo->FindById(clicked_entity_id);
+    return entity && !entity->destroyed && entity->player_side == player_side ? entity : nullptr;
+}
+
+static void cursor_select_kind_on_screen(CursorHandler *a1, UNIT_ID unit_id)
+{
+    a1->_40_is_infantry_or_vehicle_selected = 0;
+    a1->_44_is_combat_unit_selected = 0;
+    a1->_48_highest_ranking_selected_unit = UNIT_STATS_SURV_RIFLEMAN;
+    int left = std::max(_47C380_mapd.mapd_cplc_render_x >> 8, 0), top = std::max(_47C380_mapd.mapd_cplc_render_y >> 8, 0);
+    cursor_select_rectangle(a1, left << 8, top << 8, (left + render_width - 32) << 8, (top + render_height) << 8, unit_id);
+    _468984_last_assigned_group = -1;
+    clicked_entity_id = -1;
+}
+
 const bool debug_click_crabs = false;
 const bool debug_drag_line = false;
 
 //----- (0042C9E0) --------------------------------------------------------
 void cursor_drag_selection(CursorHandler *a1, int x, int y)
 {
-    task_428940_attach__cursors *v14; // eax@11
-    CursorHandler *v15; // eax@15
-    task_428940_attach__cursors_2 *v18; // eax@24
-    Entity *v19; // eax@28
-    CursorHandler *yb; // [sp+24h] [bp+4h]@15
-
     a1->_38_are_owned_units_selected = 0;
     a1->_40_is_infantry_or_vehicle_selected = 0;
     a1->_40_is_infantry_or_vehicle_selected = UNIT_STATS_SURV_RIFLEMAN;
@@ -318,87 +451,7 @@ void cursor_drag_selection(CursorHandler *a1, int x, int y)
     }
 
     // drag ended
-
-    _47A714._stru209.type = stru209_TYPE_DESELECT;
-    _428940_list_do_stuff(&_47A714._stru209);
-
-    a1->_38_are_owned_units_selected = false;
-    a1->_68_selected_moveable_entity = nullptr;
-    a1->_68_selected_moveable_entity_type = SELECTED_ENTITY_0;
-
-    dword_468980 = -1;
-    v15 = a1->next;
-    yb = a1->next;
-    if (a1->next != a1)
-    {
-        while (1)
-        {
-            script_trigger_event(game_cursor_script, EVT_MSG_DESELECTED, 0, v15->_8_task);
-            yb = yb->next;
-            if (yb == a1)
-                break;
-            v15 = yb;
-        }
-    }
-    if (a1->next != a1)
-    {
-        a1->prev->next = (CursorHandler *)a1->ptr_10;
-        a1->ptr_10 = (task_428940_attach__cursors_2 *)a1->next;
-        a1->next = a1;
-        a1->prev = a1;
-    }
-    cursor_process_user_actions(a1, 0);
-
-    entity_drag_selection_init(drag_frame_x->y, drag_frame_x->x, drag_frame_w->x, drag_frame_w->y);
-
-    a1->_38_are_owned_units_selected = 0;
-
-    int num_units_selected = 0;
-    Entity *selected_unit = nullptr;
-    for (auto v17 = entity_drag_selection_get_next_entity(); v17; v17 = entity_drag_selection_get_next_entity())
-    {
-        v18 = a1->ptr_10;
-        if (v18)
-            a1->ptr_10 = v18->next;
-        else
-            v18 = 0;
-        if (v18)
-        {
-            v18->_8_task = v17;
-            v18->next = (task_428940_attach__cursors_2 *)a1->next;
-            v18->prev = (task_428940_attach__cursors_2 *)a1;
-            a1->next->prev = (CursorHandler *)v18;
-            a1->next = (CursorHandler *)v18;
-            script_trigger_event(0, EVT_MSG_SELECTED, 0, v17);
-            v19 = (Entity *)v17->param;
-            if (v19->player_side == player_side)
-            {
-                a1->_38_are_owned_units_selected = 1;
-                selected_unit = v19;
-                ++num_units_selected;
-
-                cursor_classify_selected_unit(a1, v19);
-            }
-        }
-    }
-
-    if (num_units_selected == 1)
-    {
-        a1->_3C_is_single_unit_selected = 1;
-        cursor_on_unit_selection(a1, selected_unit);
-    }
-    else
-    {
-        a1->_3C_is_single_unit_selected = 0;
-        cursor_on_unit_group_selection(a1);
-    }
-
-    _47A714._stru209.type = stru209_TYPE_SELECT_UNIT_GROUP;
-    ((short *)&_47A714._stru209.param)[0] = drag_frame_x->x >> 8;
-    ((short *)&_47A714._stru209.param)[1] = drag_frame_x->y >> 8;
-    ((short *)&_47A714._stru209.param)[2] = drag_frame_w->x >> 8;
-    ((short *)&_47A714._stru209.param)[3] = drag_frame_w->y >> 8;
-    _428940_list_do_stuff(&_47A714._stru209);
+    cursor_select_rectangle(a1, drag_frame_x->x, drag_frame_x->y, drag_frame_w->x, drag_frame_w->y);
 
     sprite_list_remove(drag_frame_x);
     sprite_list_remove(drag_frame_y);
@@ -1455,6 +1508,24 @@ void script_evt39030_handler(Script *a1)
         v2->type = stru209_TYPE_0;
 		break;
 
+	case stru209_TYPE_SELECT_UNIT_KIND:
+        for (int id : selected_kind_ids)
+        {
+            Entity *entity = entityRepo->FindById(id);
+            v4 = v1->attach2_list_free_pool;
+            if (!entity || entity->destroyed || !v4)
+                continue;
+            v1->attach2_list_free_pool = v4->next;
+            v4->_8_selected_unit_script = entity->script;
+            v4->next = (_47CAF0_task_attachment2 *)v1->next;
+            v4->_4_unit_task = v1;
+            v1->next->prev = (_47CAF0_task_attachment1 *)v4;
+            v1->next = (_47CAF0_task_attachment1 *)v4;
+            v1->_1C_does_selected_unit_belong_to_player = true;
+        }
+        v2->type = stru209_TYPE_0;
+		break;
+
 	case stru209_TYPE_SELECT_UNIT:
 		if (v1->next != v1)
 		{
@@ -1798,6 +1869,7 @@ const char *stru209type_to_string(stru209_TYPE x)
     {
         case stru209_TYPE_0: return "stru209_TYPE_0";
         case stru209_TYPE_SELECT_UNIT_GROUP: return "stru209_TYPE_SELECT_UNIT_GROUP";
+        case stru209_TYPE_SELECT_UNIT_KIND: return "stru209_TYPE_SELECT_UNIT_KIND";
         case stru209_TYPE_SELECT_UNIT: return "stru209_TYPE_SELE%CT_UNIT";
         case stru209_TYPE_DESELECT: return "stru209_TYPE_DESELECT";
         case stru209_TYPE_ASSIGN_UNIT_GROUP: return "stru209_TYPE_ASSIGN_UNIT_GROUP";
@@ -1891,6 +1963,14 @@ void cursor_group_orders(CursorHandler *a1)
     if (single_player_game && is_async_execution_supported)
         return;
 
+    if (Entity *clicked = cursor_recently_clicked(v2))
+    {
+        UNIT_ID unit_id = clicked->unit_id;    // it may be destroyed while the button is down
+        cursor_load_mobd(v2, CURSOR_MOBD_OFFSET_UNIT_HOVER);
+        if (cursor_check_click(v2))
+            cursor_select_kind_on_screen(v2, unit_id);
+        return;
+    }
 
     v12 = 1;
     if (!a1->cursor_target_ai || !is_map_revealed_at(a1->_70_sprite->x, a1->_70_sprite->y))
@@ -2048,6 +2128,12 @@ void cursor_group_orders(CursorHandler *a1)
                 }
             }
         }
+        else if (cursor_target == v2->_68_selected_moveable_entity)
+        {
+            cursor_load_mobd(v2, CURSOR_MOBD_OFFSET_UNIT_HOVER);
+            if (cursor_check_click(v2) && cursor_target == v2->_68_selected_moveable_entity)    // not destroyed meanwhile
+                cursor_remember_click(v2, cursor_target);
+        }
         return;
     }
 
@@ -2084,6 +2170,7 @@ void cursor_group_orders(CursorHandler *a1)
                 v76 = v2->next->_8_task == cursor_target->script;
             else
                 v76 = 0;
+            cursor_remember_click(v2, cursor_target);
             if (v76)
             {
                 sub_4297D0(v2, cursor_target->array_294[player_side]);
@@ -2443,7 +2530,12 @@ void cursor_sidebar_handler(CursorHandler *a1)
         v3 = v1->_18_script;
         script_trigger_event(0, EVT_MSG_SELECTED, 0, v1->_18_script);
         while (!cursor_lbutton_just_released())
+        {
             cursor_process_user_actions(v1, 0);
+            // The view follows the mouse while the button is held down on the minimap. Not in a pause: its script rests, and the messages would pile up.
+            if (!is_async_execution_supported && _47CB58_minimap_sprite && _47CB58_minimap_sprite->pstru58 && v3 == _47CB58_minimap_sprite->script)
+                script_trigger_event(0, EVT_MSG_SELECTED, 0, v3);
+        }
         script_trigger_event(0, EVT_MSG_DESELECTED, 0, v3);
     }
     if (cursor_rbutton_just_pressed())
@@ -2779,6 +2871,7 @@ void script_game_cursor_handler(Script *a1)
                                         cursor_load_mobd(&v62, CURSOR_MOBD_OFFSET_UNIT_HOVER);
                                         if (cursor_check_click(&v62))
                                         {
+                                            cursor_remember_click(&v62, v54);
                                             _47A714._stru209.type = stru209_TYPE_SELECT_UNIT;
                                             _47A714._stru209.param = v54->entity_id;
                                             _428940_list_do_stuff(&_47A714._stru209);

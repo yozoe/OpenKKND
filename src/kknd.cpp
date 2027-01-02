@@ -14692,8 +14692,11 @@ Sprite *spawn_unit(enum UNIT_ID unit_id, int x, int y, enum PLAYER_SIDE player_s
 }
 
 //----- (0044C970) --------------------------------------------------------
-void entity_drag_selection_init(int y, int x, int z, int w)
+static int entity_drag_selection_own_unit_id = -1;
+
+void entity_drag_selection_init(int y, int x, int z, int w, int own_unit_id)
 {
+	entity_drag_selection_own_unit_id = own_unit_id;
 	entity_drag_selection_y = y;
 	entity_drag_selection_x = x;
 	entity_drag_selection_list = entityRepo->FindAll();
@@ -14720,7 +14723,9 @@ Script *entity_drag_selection_get_next_entity()
                     && v1->x > entity_drag_selection_x
                     && v1->x <= entity_drag_selection_z
                     && v1->y > entity_drag_selection_y
-                    && v1->y <= entity_drag_selection_w)
+                    && v1->y <= entity_drag_selection_w
+                    && (entity_drag_selection_own_unit_id == -1
+                        || entity->unit_id == entity_drag_selection_own_unit_id && entity->player_side == player_side))
                 {
                     return entity->script;
                 }

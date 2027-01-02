@@ -247,7 +247,7 @@ public:
 
 
 
-void entity_drag_selection_init(int y, int x, int z, int w);
+void entity_drag_selection_init(int y, int x, int z, int w, int own_unit_id = -1);    // -1: all units
 Script *entity_drag_selection_get_next_entity();
 
 
