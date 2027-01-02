@@ -38,8 +38,9 @@ extern "C" EMSCRIPTEN_KEEPALIVE int test_fog() {
     return count - (int)std::count(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, dword_47CFC0);
 }
 
-// Messages between scripts that can still be sent, of 1000
+// Messages between scripts that can still be sent, of 1000; -1 between two levels, when the list does not exist
 extern "C" EMSCRIPTEN_KEEPALIVE int test_free_events() {
+    if (!is_mission_running) return -1;
     int n = 0;
     for (ScriptEvent *i = script_event_list_free_pool; i; i = i->next) ++n;
     return n;
@@ -90,8 +91,9 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
         }
     }
     if (is_mission_running && _47CB58_minimap_sprite) {
-        snprintf(part, sizeof(part), "],\"minimap\":{\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d,\"shown\":%s", _47CB58_minimap_sprite->x >> 8,
-            _47CB58_minimap_sprite->y >> 8, minimap_width, minimap_height, _47CB58_minimap_sprite->pstru58 ? "true" : "false");
+        snprintf(part, sizeof(part), "],\"minimap\":{\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d,\"frameX\":%d,\"frameY\":%d,\"frameWidth\":%d,\"frameHeight\":%d,\"shown\":%s", _47CB58_minimap_sprite->x >> 8,
+            _47CB58_minimap_sprite->y >> 8, minimap_width, minimap_height, dword_47CB68, dword_47CB6C,
+            (render_width - 32) * minimap_width / (32 * map_get_width()), render_height * minimap_height / (32 * map_get_height()), _47CB58_minimap_sprite->pstru58 ? "true" : "false");
         json += part;
     } else {
         json += "],\"minimap\":{";

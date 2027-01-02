@@ -38,6 +38,16 @@ Keep every drawing Codex makes, including rejected ones, with its prompt and ref
 
 Codex works in a temporary folder: copy its results from there right away.
 
+## Fire and explosions
+
+The jet of the flamethrowers and the explosion of vehicles are gas simulations, rendered as a volume:
+
+```sh
+python3 art/queue/blender.py -b -P art/prototype/units/fire_sim.py -- jet draft   # or explosion; without "draft" about 4 minutes
+python3 art/prototype/units/fire_pack.py jet                                       # needs numpy and Pillow
+node mac/test/run.mjs fire                                                         # jets and explosions in the game, in slow motion
+```
+
 ## Making many units: the queue
 
 `art/queue/run.py` makes units without supervision. For each one, Codex follows `art/queue/BRIEF.md`: it draws, writes

@@ -106,7 +106,7 @@ class Game {
         }
         if (m.method === 'Runtime.exceptionThrown') {
             const d = m.params.exceptionDetails;
-            this.errors.push((d.exception?.description || d.text).split('\n')[0]);
+            this.errors.push((d.exception?.description || d.text).split('\n').slice(0, 9).join(' | '));
         } else if (m.method === 'Runtime.consoleAPICalled') {
             const text = m.params.args.map(a => a.value ?? a.description).join(' ');
             this.log.push(text);

@@ -567,18 +567,25 @@ async function minimap(g, start, map, width, height) {
     await g.mouse('mouseMoved', m.x + 2 + m.width * 0.8, m.y + 2 + m.height * 0.8);
     await g.frames(10);
     check((await moves()).join() === rest, 'the view moved without a button');
-    // a slow movement: the view glides and does not leap from pixel to pixel of the small picture
+    // the middle of the white frame stays at the mouse, in slow and in fast movements: no gliding
     const held = (type, buttons) => g.send('Input.dispatchMouseEvent', { type, buttons, button: 'left', clickCount: type === 'mouseMoved' ? 0 : 1, ...g.at });
     await g.mouse('mouseMoved', m.x + 2 + m.width * 0.4, m.y + 2 + m.height * 0.5);
     await held('mousePressed', 1);
-    await g.frames(20);
-    await g.js(`(() => { const views = window.testViews = [], until = testFrames + 90; let last = -1;
-        const look = () => { if (testFrames !== last) { last = testFrames; views.push(JSON.parse(UTF8ToString(Module._test_state())).viewX); } if (testFrames < until) requestAnimationFrame(look); }; look(); })()`);
-    for (let i = 0; i < 24; ++i) { g.at = { x: g.at.x + scale / 2, y: g.at.y }; await held('mouseMoved', 1); await g.frames(3); }
-    await g.frames(20);
+    await g.frames(4);
+    for (const step of [...Array(16).fill(scale / 2), m.width * scale * 0.2, -m.width * scale * 0.3, m.width * scale * 0.15]) {
+        g.at = { x: g.at.x + step, y: g.at.y - step / 2 };
+        await held('mouseMoved', 1);
+        await g.frames(3);
+        const v = await g.state(), f = v.minimap, mouse = [(g.at.x / scale - m.x - 2) / m.width, (g.at.y / scale - m.y - 2) / m.height];
+        const limit = (at, most) => Math.max(0, Math.min(at, most)), shown = [v.width - 32, v.height];
+        const aim = [v.mapWidth, v.mapHeight].map((size, i) => limit(mouse[i] * size - shown[i] / 2, size - shown[i]));
+        const exact = [v.mapWidth / m.width / scale + 2, v.mapHeight / m.height / scale + 2];     // the mouse is known to one pixel of the screen
+        check(Math.abs(v.viewX - aim[0]) < exact[0] && Math.abs(v.viewY - aim[1]) < exact[1], `the mouse is at ${mouse}, the view at ${v.viewX}, ${v.viewY} instead of ${aim}`);
+        const middle = [f.frameX + f.frameWidth / 2, f.frameY + f.frameHeight / 2], want = [(aim[0] + shown[0] / 2) / v.mapWidth * m.width, (aim[1] + shown[1] / 2) / v.mapHeight * m.height];
+        check(Math.abs(middle[0] - want[0]) <= 1.5 && Math.abs(middle[1] - want[1]) <= 1.5, `the middle of the white frame is at ${middle} instead of ${want}`);
+    }
+    await g.picture('held');
     await held('mouseReleased', 0);
-    const views = await g.js('testViews'), leaps = views.slice(1).map((v, i) => Math.abs(v - views[i])), perPixel = s.mapWidth / m.width;
-    check(Math.max(...leaps) < perPixel * 0.7, `the view leaps by ${Math.max(...leaps)} pixels`);
     await g.click(-15, button);
     await g.frames(30);
     check(!(await g.state()).minimap.shown, 'the minimap does not close');
@@ -595,7 +602,8 @@ async function minimapAtTheEnd(g, m) {
     const before = await g.js('Module._test_free_events()');
     for (let i = 0; i < 3; ++i) await g.frames(100);
     const after = await g.js('Module._test_free_events()');
-    check(after > before - 50, `${before - after} messages wait after 300 pictures`);
+    if (before < 0 || after < 0) g.note('the level was left before the messages could be counted');
+    else check(after > before - 50, `${before - after} messages wait after 300 pictures`);
     await g.mouse('mouseReleased', m.x + 30, m.y + 30);
 }
 const kaosMap = (g, map) => startKaos(g, false, map), campaignMap = async (g, map) => { await startCampaign(g, map); return g.state(); };
@@ -1267,6 +1275,70 @@ export default {
                 }
                 g.note(`unit ${unit}: ${log.join(' ')}`);
             }
+        },
+    },
+    forceattack: {
+        about: 'Alt and a click: flames and shells hurt the own unit they are ordered to attack, and no other own unit in between', slow: true,
+        async run(g) {
+            const start = await startKaos(g), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            for (const unit of [32, 2, UNIT.anacondaTank]) {     // ATV Flamethrower, flamer, tank
+                const known = new Set((await g.state()).units.map(u => u.id));
+                const put = async (kind, x, y) => { await g.js(`Module._test_spawn(${kind}, ${start.side}, ${left + x}, ${top + y})`); await g.frames(10); };
+                await put(unit, 240, 400);
+                await put(UNIT.rifleman, 290, 400);
+                await put(UNIT.tanker, 340, 400);
+                await g.frames(40);
+                const now = async () => (await g.state()).units.filter(u => !known.has(u.id));
+                const [attacker, between, target] = await now();
+                check(target?.unit === UNIT.tanker, `unit ${unit}: the units are not there`);
+                await g.drag(540, 40, []);
+                await g.click(attacker.x, attacker.y);
+                await g.frames(5);
+                const alt = type => g.send('Input.dispatchKeyEvent', { type, key: 'Alt', code: 'AltLeft', windowsVirtualKeyCode: 18 });
+                await alt('keyDown');
+                await g.frames(5);
+                await g.click(target.x, target.y);
+                await g.frames(5);
+                await alt('keyUp');
+                let after;
+                for (let i = 0; i < 40; ++i) {
+                    await g.frames(5);
+                    after = (await now()).find(u => u.id === target.id);
+                    if (i === 8) await g.picture(`unit-${unit}`);
+                    if (!after || after.hp < target.hp) break;
+                }
+                g.note(`unit ${unit}: own tanker ${target.hp} -> ${after?.hp ?? 'gone'}`);
+                check(!after || after.hp < target.hp, `unit ${unit} does no damage to an own unit`);
+                const passed = (await now()).find(u => u.id === between.id);
+                check(unit === UNIT.anacondaTank || passed?.hp === between.hp, `unit ${unit} hurts the own soldier in between`);
+                for (const u of await now()) await g.js(`Module._test_kill(${u.id})`);
+                await g.frames(120);
+            }
+        },
+    },
+    fire: {
+        about: 'pictures: flamethrowers firing in eight directions, then vehicles that explode', slow: true, width: 1600, height: 900,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const known = new Set(start.units.map(u => u.id)), put = (kind, side, x, y) => g.js(`Module._test_spawn(${kind}, ${side}, ${left + x}, ${top + y})`);
+            for (const u of start.units) if (u.side === start.side && u.unit < 46) await g.js(`Module._test_kill(${u.id})`);
+            await g.frames(150);
+            const spots = Array.from({ length: 8 }, (_, i) => [90 + i % 4 * 150, 110 + (i >> 2) * 190, i * Math.PI / 4]);
+            for (const [x, y, a] of spots) await put(57, other, Math.round(x + 52 * Math.cos(a)), Math.round(y + 46 * Math.sin(a)));
+            await g.frames(20);
+            for (const [i, [x, y]] of spots.entries()) await put(i % 3 === 1 ? 2 : 32, start.side, x, y);     // also soldiers with a flamethrower
+            await g.frames(50);
+            await g.js('Module._test_set_speed(25)');
+            for (let i = 0; i < 36; ++i) { await g.frames(12); await g.picture(`jet${String(i).padStart(2, '0')}`); }
+            await g.js('Module._test_set_speed(100)');
+            const now = (await g.state()).units.filter(u => !known.has(u.id)), vehicles = now.filter(u => u.unit === 32);
+            check(now.some(u => u.unit === 57 && u.hp < 2480), 'nobody fires');
+            await g.js('Module._test_set_speed(50)');
+            for (const u of vehicles.slice(0, 3)) await g.js(`Module._test_kill(${u.id})`);
+            for (let i = 0; i < 26; ++i) { await g.frames(7); await g.picture(`boom${String(i).padStart(2, '0')}`); }
+            await g.js('Module._test_set_speed(100)');
+            g.note(`${(await g.state()).fps ?? ''}`);
         },
     },
     lists: { about: 'Kaos Mode: starting money and colour are chosen from lists and arrive in the level', slow: true, run: lists },

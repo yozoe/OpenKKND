@@ -2512,7 +2512,7 @@ void cursor_sidebar_handler(CursorHandler *a1)
             // Not when it has just been released either: a window that loses the mouse reports that with the mouse in the middle.
             if (!is_async_execution_supported && !cursor_lbutton_just_released()
                 && _47CB58_minimap_sprite && _47CB58_minimap_sprite->pstru58 && v3 == _47CB58_minimap_sprite->script)
-                script_trigger_event(0, EVT_MSG_SELECTED, v3, v3);    // with a parameter: the view glides
+                script_trigger_event(0, EVT_MSG_SELECTED, 0, v3);
         }
         script_trigger_event(0, EVT_MSG_DESELECTED, 0, v3);
     }

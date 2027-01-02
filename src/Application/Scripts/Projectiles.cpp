@@ -1,3 +1,4 @@
+#include "src/HdEffects.h"
 #include "src/kknd.h"
 
 #include "src/_unsorted_functions.h"
@@ -345,6 +346,7 @@ void script_436140_flamethrower_dmg_handler(Script *a1)
     v1->y_speed = (kknd_rand_debug(__FILE__, __LINE__) & 0xF)
         - *(_DWORD *)(v3 + 16) * _4731A8_speeds[8 + __47CFC4_mobd_lookup_speeds[v8 + 1]]
         - 8;
+    hd_start_flame(v1);
     v9 = math_42D64D_vec_length_2d(v7, v6);
     // until it hits something (flag 2, see _41B070_stru7_handler), or it would do its damage again in every tick
     script_yield(a1, SCRIPT_FLAGS_20_REPEATS_TRIGGER | SCRIPT_FLAGS_20_2, v9 / *(_DWORD *)(v3 + 16));

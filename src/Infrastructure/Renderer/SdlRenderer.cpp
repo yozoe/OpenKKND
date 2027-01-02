@@ -258,7 +258,12 @@ bool SdlRenderer::DrawPictures(
         SDL_SetTextureAlphaMod(texture, p.alpha);
         SDL_Rect src = { p.left / step, p.top / step, (p.right - p.left) / step, (p.bottom - p.top) / step };
         SDL_FRect dst = { image.x + p.x * scaleX, image.y + p.y * scaleY, p.w * scaleX, p.h * scaleY };
-        SDL_RenderCopyF(renderer, texture, &src, &dst);
+        if (p.angle != 0 || p.flipped) {
+            SDL_FPoint pivot = { 0, dst.h / 2 };
+            SDL_RenderCopyExF(renderer, texture, &src, &dst, p.angle, &pivot, p.flipped ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE);
+        } else {
+            SDL_RenderCopyF(renderer, texture, &src, &dst);
+        }
     }
     SDL_RenderSetClipRect(renderer, nullptr);
 

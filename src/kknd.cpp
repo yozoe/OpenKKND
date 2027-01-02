@@ -5582,7 +5582,8 @@ bool _41B070_stru7_handler(Sprite *a1, Sprite *a2, int a3, void *a4, void *a5)
 				v9 = (int)v8->param;
 				if (v9)
 				{
-					if (*(_DWORD *)(v9 + 20) != *(_DWORD *)(v7 + 20) || (v10 = *(_DWORD *)(v7 + 16), v10 >= 46) && v10 <= 72)
+					if (*(_DWORD *)(v9 + 20) != *(_DWORD *)(v7 + 20) || (v10 = *(_DWORD *)(v7 + 16), v10 >= 46) && v10 <= 72
+						|| v5->script->param == a2->param)    // shots pass own units, except the one they were ordered to attack
 					{
 						script_trigger_event(0, CMD_APPLY_DAMAGE, v5, v6);
 						v5->script->flags_20 |= SCRIPT_FLAGS_20_2;
@@ -14282,6 +14283,7 @@ void script_44BE60_explosions(Script *a1)
 	v2->on_update_handler = (void(*)(void *, DrawJob *))drawjob_update_handler_4484A0_explosions;
 	sprite_load_mobd(v1, 144);
 	script_yield(a1, SCRIPT_FLAGS_20_10000000, 0);
+	hd_burst_smoke(v1);
 	decrease_num_explosions();
 	sprite_list_remove(a1->sprite);
 	script_terminate(a1);

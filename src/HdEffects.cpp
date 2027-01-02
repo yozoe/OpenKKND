@@ -129,6 +129,114 @@ static void smoke(const Entity *entity, const Exhaust &e, float seconds, int fra
     }
 }
 
+// The flames of a flamethrower. In the game they are single sprites, each of which does damage; the picture is one jet
+// from the nozzle to the flame that has come farthest.
+struct Jet {
+    float x, y;               // the nozzle, in original pixels on the map
+    float length, from;       // as drawn; from: what has left the nozzle already, in pixels
+    float angle, strength;
+    int since;                // steps of the game since the last flame has left, not seconds: a slow computer must not tear the jet
+    float smoke, clock;       // seconds until the next puff, and of burning
+};
+static void add_puff(float x, float y, float vx, float vy, float life, float size, unsigned int rgb, float strength);
+static void add_glow(float x, float y, float vx, float vy, float gravity, float life, float size, unsigned int rgb, float strength);
+static bool is_jet_ready = false;    // asked while drawing: files cannot be read inside the script of a flame
+static std::map<int, Jet> jets;    // by the entity id of the shooter
+
+void hd_start_flame(Sprite *sprite) {
+    if (!sprite || !is_jet_ready || !hd_is_enabled()) return;
+    if (sprite->drawjob) sprite->drawjob->flags |= 0x40000000u;      // not drawn
+    float angle = std::atan2((float)sprite->y_speed, (float)sprite->x_speed);
+    auto found = jets.find(sprite->field_84);
+    if (found == jets.end()) found = jets.insert({ sprite->field_84, { 0, 0, 0, 0, angle, 1, 0, 0, random01() } }).first;
+    Jet &jet = found->second;
+    jet.x = sprite->x / 256.f;
+    jet.y = sprite->y / 256.f;
+    jet.since = 0;
+    if (std::fabs(std::remainder(angle - jet.angle, 6.2831853f)) > .5f || jet.from > 6) {     // another target
+        jet.length = jet.from = 0;
+        jet.angle = angle;
+    }
+}
+
+static void move_jets(float seconds) {
+    if (!sprite_list) jets.clear();    // between two levels pictures are still drawn
+    if (jets.empty()) return;
+    struct Flames { float nearest, farthest, x, y; };
+    std::map<int, Flames> flames;
+    for (Sprite *s = sprite_list_sentinel.next; s && s != &sprite_list_sentinel; s = s->next) {
+        if (s->mobd_id != MOBD_EXPLOSIONS || !s->drawjob || !(s->drawjob->flags & 0x40000000u)) continue;    // see hd_start_flame()
+        auto jet = jets.find(s->field_84);
+        if (jet == jets.end()) continue;
+        float dx = s->x / 256.f - jet->second.x, dy = s->y / 256.f - jet->second.y, far = std::sqrt(dx * dx + dy * dy);
+        auto found = flames.find(s->field_84);
+        if (found == flames.end()) {
+            flames[s->field_84] = { far, far, dx, dy };
+            continue;
+        }
+        Flames &f = found->second;
+        f.nearest = std::min(f.nearest, far);
+        if (far > f.farthest) {
+            f.farthest = far;
+            f.x = dx;
+            f.y = dy;
+        }
+    }
+    for (auto i = jets.begin(); i != jets.end();) {
+        Jet &jet = i->second;
+        ++jet.since;          // there is a picture after every step
+        jet.clock += seconds;
+        auto found = flames.find(i->first);
+        if (found != flames.end()) {
+            const Flames &f = found->second;
+            jet.strength = 1;
+            // the fire billows round what it hits; flames that hit end, and the next ones are a little behind
+            float length = f.farthest + 12;
+            jet.length += (length - jet.length) * std::min(1.f, seconds * (length > jet.length ? 30 : 7));
+            if (f.farthest > 8) jet.angle += std::remainder(std::atan2(f.y, f.x) - jet.angle, 6.2831853f) * std::min(1.f, seconds * 12);
+            jet.from = jet.since > 10 ? std::max(jet.from, f.nearest) : 0;
+            jet.smoke -= seconds;
+            if (jet.smoke <= 0 && jet.length > 30) {
+                jet.smoke = .07f;
+                float at = jet.length * (.72f + random01() * .3f), shade = 34 + random01() * 26;
+                add_puff(jet.x + std::cos(jet.angle) * at + random01() * 8 - 4, jet.y + std::sin(jet.angle) * at - 5 - random01() * 5,
+                    std::cos(jet.angle) * 10, -14 - random01() * 12, .6f + random01() * .6f, 8 + random01() * 6,
+                    (int)shade << 16 | (int)(shade * .9f) << 8 | (int)(shade * .82f), .42f);
+            }
+        } else {
+            jet.strength -= seconds * 5;
+            jet.from += seconds * 60;
+        }
+        if (jet.strength <= 0) i = jets.erase(i);
+        else ++i;
+    }
+}
+
+static void draw_jets(float left, float top) {
+    static const float LENGTH = 100;     // at which the picture has its own proportions
+    for (auto &i : jets) {
+        const Jet &jet = i.second;
+        if (jet.length < 4 || jet.from >= jet.length) continue;
+        float x = jet.x - left, y = jet.y - top, width = 37 * std::min(1.15f, std::sqrt(jet.length / LENGTH));
+        if (x < -200 || y < -200 || x > render_width + 200 || y > render_height + 200) continue;
+        float middle = (jet.from + jet.length) / 2, c = std::cos(jet.angle), s = std::sin(jet.angle);
+        hd_draw_glow(x + c * middle, y + s * middle, (jet.length - jet.from) * .5f + 24, 0xFF7820, .2f * jet.strength);      // light on the ground
+        hd_draw_jet(x, y, jet.length, width, jet.angle, (int)(jet.clock * 26) % HD_JET_FRAMES, jet.from / jet.length, jet.strength);
+    }
+}
+
+void hd_burst_smoke(const Sprite *sprite) {
+    if (!sprite || !hd_is_enabled()) return;
+    for (int i = 0; i < 18; ++i) {
+        float t = i / 17.f, shade = 56 + random01() * 22;       // along the cloud of the last picture: low at the left, rising to the right
+        float up = t < .35f ? 12 - t * 20 : 5 + (t - .35f) * 58;
+        add_puff(sprite->x / 256.f - 32 + t * 80 + random01() * 12 - 6, sprite->y / 256.f - up + random01() * 12 - 6, 3 + t * 5, -5 - t * 8 - random01() * 4,
+            .8f + random01() * 1.3f, 19 + random01() * 11, (int)shade << 16 | (int)(shade * .92f) << 8 | (int)(shade * .85f), .3f);
+        puffs.back().age = puffs.back().life * .12f;            // there at once
+    }
+    for (int i = 0; i < 5; ++i) add_glow(sprite->x / 256.f + random01() * 30 - 15, sprite->y / 256.f + random01() * 12 - 4, 0, 0, 0, .5f + random01(), 2 + random01() * 3, 0xFF6A1C, .6f);
+}
+
 // Construction: dust, welding (Survivors) or hammering (Evolved), lamps and fires.
 struct Building {
     int unit_id;
@@ -508,6 +616,7 @@ void hd_draw_effects() {
     float seconds = std::min(.05f, std::chrono::duration<float>(now - last).count());
     last = now;
     if (!hd_is_enabled()) return;
+    if (!is_jet_ready) is_jet_ready = hd_has_jet();
 
     ++frame;
     float left = _47C380_mapd.mapd_cplc_render_x / 256.f, top = _47C380_mapd.mapd_cplc_render_y / 256.f;
@@ -535,6 +644,7 @@ void hd_draw_effects() {
         }
         puffs.erase(std::remove_if(puffs.begin(), puffs.end(), [](const Puff &p) { return p.age >= p.life; }), puffs.end());
         move_casings(seconds);
+        move_jets(seconds);
         for (auto i = sites.begin(); i != sites.end();) {
             if (i->second.frame != frame) i = sites.erase(i);
             else ++i;
@@ -549,6 +659,7 @@ void hd_draw_effects() {
     }
 
     draw_casings(left, top);
+    draw_jets(left, top);
     for (auto &p : puffs) {
         float t = p.age / p.life;
         float size = p.size * (.35f + .65f * std::sqrt(t));

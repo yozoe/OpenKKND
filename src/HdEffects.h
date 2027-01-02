@@ -12,5 +12,11 @@ struct Sprite;
 void hd_burst_sparks(const Sprite *sprite);
 void hd_trail_spark(const Sprite *sprite);
 
+// A flamethrower has sent out a flame, call when it has its speed. Together the flames of a shooter are shown as one jet.
+void hd_start_flame(Sprite *sprite);
+
+// The explosion of a vehicle or a tower is over: smoke goes on rising.
+void hd_burst_smoke(const Sprite *sprite);
+
 // A gun has fired: throws out empty cartridges, if it is one that does.
 void hd_eject_casings(const EntityTurret *turret);

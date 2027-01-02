@@ -1,0 +1,10 @@
+Use your built-in image tool to draw ONE design sheet and save it in this folder as sheet.png (1536 x 1024). Nothing else: no code, no second picture.
+
+Subject: the jet of a vehicle flamethrower in a gritty, painted realistic post-apocalyptic RTS of 1997 redone in HD, seen from about 50 degrees above. The attached atv.png is the vehicle that fires it, for style, scale and light. The attached old.png shows the present flames (left of each pair: original pixels, right: ours). The user finds ours ugly: separate yellow maggot-like blobs with a knobbly outline, one flat colour, no direction, no smoke.
+
+Draw on plain neutral mid grey, without text, borders or vehicles, clearly separated:
+- Large, across the top: the complete jet from left to right, as burning fuel under pressure. At the nozzle narrow, fast, straight, nearly white-yellow with a short bluish root; then it widens, tears into long streaming tongues that all lean forward, deep orange with dark red edges; at the end it rolls up into an irregular head with black oily smoke coming off it. Burning drops of fuel fall out of it.
+- Below, a row of six single stages of one puff of that jet as it flies to the right: 1 small bright dart at the nozzle, 2 longer streak, 3 streaming tongue with torn tail, 4 widest with holes and rolled edges, 5 breaking up, dark red with smoke, 6 last wisps of soot smoke. They have to form one continuous jet when they overlap one another.
+- At the bottom right: the same flame striking a hard surface and spreading sideways, with burning drops on the ground.
+
+Fire is made of sharp, thin, torn sheets and threads with dark gaps between them, not of round clouds or fluff. Bright core only near the nozzle. Strong direction of flow. It has to remain readable at 60 pixels length. No cartoon, no outline, no lens flare, no anime, no symmetrical shapes.

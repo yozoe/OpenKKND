@@ -55,6 +55,12 @@ void hd_draw_glow(float x, float y, float radius, unsigned int rgb, float streng
 // Draws an empty cartridge, length original pixels long, turned by angle (0 to 1 is a full turn); a rgb of 0 makes a shadow of it.
 void hd_draw_casing(float x, float y, float length, float angle, unsigned int rgb, float strength);
 
+// The jet of a flamethrower: one of HD_JET_FRAMES pictures from HD/flame_jet.hds, drawn from the nozzle at x, y. It is length long and
+// width high, turned by angle (radians, clockwise from the right), and begins at the part `from` (0 to 1), where the fire has left the nozzle.
+static const int HD_JET_FRAMES = 24;
+bool hd_has_jet();
+void hd_draw_jet(float x, float y, float length, float width, float angle, int frame, float from, float strength);
+
 // False if there is no HD art: then nothing may be added to the original picture.
 bool hd_is_enabled();
 bool hd_is_dimmed();

@@ -17,6 +17,8 @@ namespace Infrastructure {
         int left, top, right, bottom;    // the part to draw, in pixels of the content
         float x, y, w, h;        // where, in pixels of the image
         uint8_t red, green, blue, alpha;    // the content is multiplied with this
+        float angle = 0;         // turned clockwise by this, in degrees, around the middle of its left edge
+        bool flipped = false;    // upside down, before it is turned
     };
 
     // Content that is only valid for one frame.

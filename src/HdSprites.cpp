@@ -36,7 +36,7 @@ static const char *const pack_names[] = {
     "outpost", "machine_shop", "power_station", "guard_tower", "cannon_tower", "missile_battery", "research_lab",
     "repair_bay", "detention_center", "clanhall", "blacksmith", "beast_enclosure", "mute_power_station",
     "machinegun_nest", "grapeshot_tower", "rotary_cannon", "alchemy_hall", "menagerie", "holding_pen", "tech_bunker", "hut",
-    "explosions", "effects", "debris", "oil_patch",
+    "explosions", "effects", "flame_jet", "debris", "oil_patch",
     "cursors", "projectiles", "dire_wolf_death", "sidebar_extra", "plasma_tank",
     "sentinel_droid", "mech", "gort",
     "swat_death", "flamer_death", "technician_death",
@@ -1211,6 +1211,53 @@ void hd_draw_casing(float x, float y, float length, float angle, unsigned int rg
     if (dimmed) rgb = rgb >> 1 & 0x7F7F7F;
     int turn = (int)std::floor((angle - std::floor(angle)) * CASING_TURNS) % CASING_TURNS;
     add_round(CASING << 60 | turn, CASING_SIZE, x, y, length / 2, rgb, strength);
+}
+
+static HdSprite *find_jet(int frame) {
+    struct { DrawHandlerData_Units head; unsigned char text[32]; } key;    // named like a text, see hd_text_image()
+    memset(&key, 0, sizeof(key));
+    key.head.width = 32;
+    key.head.height = 1;
+    snprintf((char *)key.head.sprite_data, 32, "#jet_%02d", frame);
+    return find_sprite(&key.head, false);
+}
+
+bool hd_has_jet() {
+    return hd_is_enabled() && find_jet(0);
+}
+
+void hd_draw_jet(float x, float y, float length, float width, float angle, int frame, float from, float strength) {
+    HdSprite *sprite = find_jet(frame % HD_JET_FRAMES);
+    if (!sprite || length < 1 || from >= 1 || strength <= 0) return;
+    static const int PARTS = 10;        // the end that has left the nozzle fades out
+    float c = std::cos(angle), s = std::sin(angle), start = length * from, reach = std::fabs(s) * width / 2 + 1, high = std::fabs(c) * width / 2 + 1;
+    float ax = x + c * start, ay = y + s * start, bx = x + c * length, by = y + s * length;
+    int x0 = std::max((int)std::floor(std::min(ax, bx) - reach), 0), x1 = std::min((int)std::ceil(std::max(ax, bx) + reach), surface_width);
+    int y0 = std::max((int)std::floor(std::min(ay, by) - high), 0), y1 = std::min((int)std::ceil(std::max(ay, by) + high), surface_height);
+    if (x0 >= x1 || y0 >= y1) return;
+    prepare_frame();
+    move_surface({ x0, y0, x1 - x0, y1 - y0 });
+
+    int before_x = before(sprite->x), before_y = before(sprite->y);
+    int full_width = whole(before_x + sprite->width), full_height = whole(before_y + sprite->height);
+    uint64_t id = SPRITE << 60 | (uint64_t)sprite->number << 24;
+    auto part = [&](float a, float b, float alpha) {
+        int left = (int)(a * full_width) / SCALE * SCALE, right = (int)(b * full_width) / SCALE * SCALE;
+        int amount = std::min(255, (int)(alpha * strength * 255));
+        if (left >= right || amount < 3) return;
+        float at = length * left / full_width;
+        Picture &p = add_picture(id, -1, full_width, full_height, x + c * at, y + s * at - width / 2, length * (right - left) / full_width, width);
+        p.detailed = true;
+        p.left = left;
+        p.right = right;
+        p.angle = angle * 57.29578f;
+        p.flipped = c < 0;      // the smoke rises
+        p.red = p.green = p.blue = dimmed ? amount / 2 : amount;
+        p.alpha = amount;
+    };
+    float fade = from > .001f ? std::min(.3f, 1 - from) : 0;
+    for (int i = 0; i < PARTS && fade > 0; ++i) part(from + fade * i / PARTS, from + fade * (i + 1) / PARTS, (i + .5f) / PARTS);
+    part(from + fade, 1, 1);
 }
 
 void hd_set_dimmed(bool value) {
