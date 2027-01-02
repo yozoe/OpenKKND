@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 using Engine::Infrastructure::EntityRepository;
 
@@ -125,7 +126,10 @@ void script_44A500_fog_of_war(Script *a1)
     DrawJobDetails *v3; // ebx@3
     int v4; // esi@3
     int v5; // edi@3
-    MouseInput v6; // [sp+10h] [bp-20h]@3
+    int mouse_x, mouse_y;
+    // A pixel of the minimap is up to 28 pixels of the map: while the mouse is dragged the view glides there in steps instead of leaping
+    bool is_gliding = false;
+    int target_x = 0, target_y = 0, last_x = 0, last_y = 0;
 
     while (1)
     {
@@ -136,10 +140,10 @@ void script_44A500_fog_of_war(Script *a1)
             if (i->event == EVT_MSG_SELECTED)
             {
                 v3 = &_47A010_mapd_item_being_drawn[0]->draw_job->job_details;
-                input_get_mouse_state(&v6);
+                input_get_exact_mouse_pos(&mouse_x, &mouse_y);
                 _47CB58_minimap_sprite->field_88_unused = 1;
-                v4 = std::min(std::max(v6.cursor_x_x256 - _47CB58_minimap_sprite->x, 0), minimap_width << 8) * (32 * map_get_width()) / minimap_width - (render_width << 7);
-                v5 = std::min(std::max(v6.cursor_y_x256 - _47CB58_minimap_sprite->y, 0), minimap_height << 8) * (32 * map_get_height()) / minimap_height - (render_height << 7);
+                v4 = std::min(std::max(mouse_x - _47CB58_minimap_sprite->x, 0), minimap_width << 8) * (32 * map_get_width()) / minimap_width - (render_width << 7);
+                v5 = std::min(std::max(mouse_y - _47CB58_minimap_sprite->y, 0), minimap_height << 8) * (32 * map_get_height()) / minimap_height - (render_height << 7);
                 if (v4 >= 0)
                 {
                     int mm_max_x = 32 - render_width + render_call_draw_handler_mode1(v3);
@@ -162,11 +166,33 @@ void script_44A500_fog_of_war(Script *a1)
                 {
                     v5 = 0;
                 }
-                _47C380_mapd.mapd_cplc_render_x = v4;
                 v1 = a1;
-                _47C380_mapd.mapd_cplc_render_y = v5;
+                is_gliding = i->param != nullptr;
+                if (is_gliding)
+                {
+                    target_x = v4;
+                    target_y = v5;
+                    last_x = _47C380_mapd.mapd_cplc_render_x;
+                    last_y = _47C380_mapd.mapd_cplc_render_y;
+                }
+                else
+                {
+                    _47C380_mapd.mapd_cplc_render_x = v4;
+                    _47C380_mapd.mapd_cplc_render_y = v5;
+                }
             }
             script_discard_event(i);
+        }
+        if (is_gliding && (_47C380_mapd.mapd_cplc_render_x != last_x || _47C380_mapd.mapd_cplc_render_y != last_y))
+            is_gliding = false;    // something else has moved the view
+        if (is_gliding)
+        {
+            int dx = target_x - last_x, dy = target_y - last_y;
+            last_x += std::abs(dx) > 256 ? dx / 4 : dx;
+            last_y += std::abs(dy) > 256 ? dy / 4 : dy;
+            _47C380_mapd.mapd_cplc_render_x = last_x;
+            _47C380_mapd.mapd_cplc_render_y = last_y;
+            is_gliding = last_x != target_x || last_y != target_y;
         }
         dword_47CB68 = minimap_x(_47C380_mapd.mapd_cplc_render_x >> 8);
         dword_47CB6C = minimap_y(_47C380_mapd.mapd_cplc_render_y >> 8);
@@ -235,6 +261,15 @@ void _44A780_gof_of_war()
             shown[i] = clear ? revealed[i] : minimap_fog_of_war_color;
         }
     }
+}
+
+void map_remove_fog()
+{
+    if (!map_fog_of_war_scrl || !minimap_fog_of_war_pixels || !minimap_revealed_pixels)
+        return;
+    int count = map_fog_of_war_scrl->num_x_tiles * map_fog_of_war_scrl->num_y_tiles;
+    std::fill(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, dword_47CFC0);
+    _44A780_gof_of_war();    // the same for the minimap
 }
 
 //----- (0044A840) --------------------------------------------------------

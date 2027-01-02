@@ -88,7 +88,7 @@ Leave about 4 seconds between menu clicks. Take a screenshot before relying on a
 options. A panel beside the game: enter any level as either side without videos and menus, put units, buildings and
 oil deposits on the map with a click, destroy something, remove the fog, get money, and switch to the original art to compare.
 `debug/?OPENKKND_LEVEL=47` goes straight into a level, by its place in `levels[]`; `OPENKKND_FACTION=1` plays the Evolved in Kaos Mode.
-It has buttons for the trainer as well (`修改器`), which every build has on F7, F8 and F9 (see [README.md](../README.md#trainer), code in `src/Trainer.cpp`); the page also offers half speed.
+It has buttons for the trainer as well (`修改器`), which every build has on F6 (fog), F7, F8 and F9 (see [README.md](../README.md#trainer), code in `src/Trainer.cpp`); the page also offers half speed.
 1× is 62.5 steps a second. Tests: `trainer` (buttons), `mutetrainer` (keys), `campaigntrainer`.
 The debug page skips the opening video. The page is `mac/debug/`, its functions are in `mac/state.cpp`. Only the browser build has it. Tests: `debugpanel`, `debugevolved`, `debugintro`, `debugapart`, `oilstates`.
 

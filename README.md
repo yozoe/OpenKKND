@@ -66,6 +66,7 @@ For testing, these keys work in every mission, for your own side only. A message
 
 | Key | Effect |
 |---|---|
+| F6 | Removes the fog from the whole map for the rest of the mission; it cannot be switched back on |
 | F7 | Speed of the whole game: 1, 2, 4, 8 times, then 1 again |
 | F8 | Instant production on or off: units, buildings and research are ready at once and cost next to nothing |
 | F9 | Highest upgrades on or off: buildings go to their last level, beyond the limit of the map, and units to their last rank; they keep it when it is switched off |

@@ -89,7 +89,7 @@
   box.append(document.createElement('br'));
   const instant = toggle('一键生产', 'F8：下单的兵、车辆、建筑和研究马上完成，不花石油', on => Module._test_instant_production(on));
   const upgrades = toggle('无限升级', 'F9：我方建筑升到最高级，单位升到最高军衔，新造的也一样', on => Module._test_all_upgrades(on));
-  add(box, 'small', '只对我方有效，再点一次关闭。游戏里也可以按 F7 变速、F8 一键生产、F9 无限升级');
+  add(box, 'small', '只对我方有效，再点一次关闭。游戏里也可以按 F6 去黑雾、F7 变速、F8 一键生产、F9 无限升级');
 
   add(box, 'h4', '放单位和建筑');
   const units = add(box, 'select');
@@ -133,7 +133,7 @@
     const u = s.units.map(u => ({ ...u, d: Math.hypot(u.mapX - x, u.mapY - y) })).sort((a, b) => a.d - b.d)[0];
     if (u?.d < 60) Module._test_kill(u.id);
   });
-  button('去掉迷雾', () => { const s = game(); if (s?.screen === 'level') Module._test_look(s.viewX, s.viewY); });
+  button('去掉黑雾', () => { const s = game(); if (s?.screen === 'level') Module._test_look(s.viewX, s.viewY); });
   button('加 10000 石油', () => Module._test_add_cash(10000));
   let original = false;
   const compare = button('看原版画面', () => {

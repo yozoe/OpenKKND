@@ -308,6 +308,8 @@ void SdlWindow::MessageProcessor(SDL_Event &e) {
                 NofifyCharUp(35, ctrlStatus, altStatus);           // VK_END
             } else if (scan == SDL_SCANCODE_INSERT) {
                 NofifyCharUp(45, ctrlStatus, altStatus);           // VK_INSERT
+            } else if (scan == SDL_SCANCODE_F6) {
+                trainer_key(TrainerKey::RemoveFog);
             } else if (scan == SDL_SCANCODE_F7) {
                 trainer_key(TrainerKey::Speed);
             } else if (scan == SDL_SCANCODE_F8) {
@@ -339,7 +341,7 @@ void SdlWindow::AddObserver(std::shared_ptr<KeyboardObserver> observer) {
 
 // The window can be larger than the image the game draws, which is then enlarged, with black bars around it.
 static int ToImage(int position, int areaStart, int areaSize, int imageSize) {
-    position = (position - areaStart) * imageSize / areaSize;
+    position = (int)((long long)(position - areaStart) * imageSize / areaSize);
     return position < 0 ? 0 : position >= imageSize ? imageSize - 1 : position;
 }
 
@@ -357,6 +359,17 @@ int SdlWindow::GetMouseY() const {
     if (!Config::vga_stretch) return y;
     ImageArea area(GetWidth(), GetHeight(), config->width, config->height);
     return ToImage(y, area.y, area.height, config->height);
+}
+
+void SdlWindow::GetMousePosExact(int *x_x256, int *y_x256) const {
+    int x, y;
+    SDL_GetMouseState(&x, &y);
+    *x_x256 = x * 256;
+    *y_x256 = y * 256;
+    if (!Config::vga_stretch) return;
+    ImageArea area(GetWidth(), GetHeight(), config->width, config->height);
+    *x_x256 = ToImage(x * 256, area.x * 256, area.width * 256, config->width * 256);
+    *y_x256 = ToImage(y * 256, area.y * 256, area.height * 256, config->height * 256);
 }
 
 void SdlWindow::SetMousePos(int x, int y) {

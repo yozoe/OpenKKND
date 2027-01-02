@@ -48,6 +48,7 @@ namespace Infrastructure {
         // input
         virtual int GetMouseX() const override;
         virtual int GetMouseY() const override;
+        virtual void GetMousePosExact(int *x_x256, int *y_x256) const override;
         virtual void SetMousePos(int x, int y) override;
         virtual void TakeMouseDrag(int *dx_x256, int *dy_x256) override;
         virtual bool GetMousePressed(int button) const override;

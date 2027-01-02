@@ -131,3 +131,4 @@ Trainer: instant production on=一键生产：开
 Trainer: instant production off=一键生产：关
 Trainer: highest upgrades on=无限升级：开
 Trainer: highest upgrades off=无限升级：关
+Trainer: fog removed=黑雾已去除

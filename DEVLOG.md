@@ -62,9 +62,16 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 ### Dragging on the minimap, double click on a unit
 
 - The view follows the mouse while the left button is held down on the minimap, also when the mouse leaves it. Before, in every version, only the press counted. Nothing is sent to the minimap while the game rests (menu, end of a mission): its script does not run then, and the messages would use up the pool of 1000.
+- On Windows the view was seen jumping about while dragging. Since the minimap is smaller, one pixel of it is up to 28 pixels of the map, and the mouse was rounded to pixels of the game's picture. Now `input_get_exact_mouse_pos()` keeps the fractions of an enlarged picture, and the view glides to the place a quarter of the way per step; a click still jumps there at once. The release of the button no longer moves the view.
 - Two clicks within half a second on an own unit select all own units of its kind on the screen. The place of the second click counts, so that it works on walking units as well. Buildings are left out, and a mobile outpost or clan hall wagon still unfolds with the second click. The command takes the units found by the click, not those in the same place one step later, so that the health bars and the units that obey are the same. `cursor_recently_clicked()` and `cursor_select_kind_on_screen()` in `src/Cursor.cpp`, command `stru209_TYPE_SELECT_UNIT_KIND`.
 - Browser build: the 12 default tests, `minimap` with its variants, now with dragging, and the new test `doubleclick` (riflemen on their way, tanks, sappers, tankers of which one is lost, a crowd crossing the edge of the screen, two slow clicks) pass. `minimaptall` also holds the button while the game is won. The difference of one step at the edge of the screen was measured, but no test run has hit it, with or without the fix.
-- Windows checks, pending: hold the left button on the minimap and move it in all directions, also out of it; double click a soldier, a tank and a tanker, then give a move order; double click a mobile outpost; drag a frame as before.
+- Windows checks, pending: hold the left button on the minimap of a large map and move it slowly and fast (expected: the view glides, no leaps, also when the button is released or the mouse leaves the window); move it in all directions, also out of it; double click a soldier, a tank and a tanker, then give a move order; double click a mobile outpost; drag a frame as before.
+
+### F6 removes the fog
+
+- New key of the trainer, in every build: the fog goes from the whole map and the minimap, for the rest of the mission and in games saved afterwards. F5 was free as well, but reloads the page in a browser. `map_remove_fog()` in `src/Map.cpp`, also behind the button of the debug page. The message is in `words_zh.txt`; `glyphs.py` was run again.
+- Browser build: tests `trainer`, `mutetrainer`, `debugpanel` and the 12 default tests pass.
+- Windows checks, pending: Kaos Mode, open the minimap, press F6. Expected: a message, the whole map and minimap visible; move units, save and load, start another mission: fog is there again. Press F6 in the main menu: nothing happens.
 
 ### Smaller minimap on large maps
 

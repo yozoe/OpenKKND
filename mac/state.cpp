@@ -20,6 +20,7 @@
 #include "src/Engine/Infrastructure/EntityRepository.h"
 
 extern bool is_mission_running;
+extern MapdScrlImageTile *dword_47CFC0;    // a tile without fog
 
 // JSON. Positions are in pixels of the game's picture, like those of the mouse.
 // The unit has its health bar and gets the next order
@@ -28,6 +29,13 @@ static bool is_selected(const Entity *entity) {
     auto list = (_47CAF0_task_attachment1 *)_47CAF0_tasks_evt39030[player_side]->param;
     for (auto i = list ? list->next : nullptr; i && i != list; i = i->next) if (i->_8_script == entity->script) return true;
     return false;
+}
+
+// How many tiles of the map still have fog, also half of it
+extern "C" EMSCRIPTEN_KEEPALIVE int test_fog() {
+    if (!is_mission_running || !map_fog_of_war_scrl) return 0;
+    int count = map_fog_of_war_scrl->num_x_tiles * map_fog_of_war_scrl->num_y_tiles;
+    return count - (int)std::count(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, dword_47CFC0);
 }
 
 // Messages between scripts that can still be sent, of 1000
@@ -121,9 +129,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void test_spawn(int unit, int side, int x, int y
 // Moves the view, in pixels of the map, and takes away the fog: to look at a whole map.
 extern "C" EMSCRIPTEN_KEEPALIVE void test_look(int x, int y) {
     if (!is_mission_running || !map_fog_of_war_scrl) return;
-    int count = map_fog_of_war_scrl->num_x_tiles * map_fog_of_war_scrl->num_y_tiles;
-    std::fill(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, nullptr);
-    _44A780_gof_of_war();    // the same for the minimap
+    map_remove_fog();
     _47C380_mapd.mapd_cplc_render_x = x << 8;
     _47C380_mapd.mapd_cplc_render_y = y << 8;
 }

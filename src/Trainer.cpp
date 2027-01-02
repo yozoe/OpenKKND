@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "src/kknd.h"
+#include "src/Map.h"
 #include "src/ScriptEvent.h"
 #include "src/Sprite.h"
 #include "src/_unsorted_data.h"
@@ -32,6 +33,10 @@ void trainer_key(TrainerKey key) {
     case TrainerKey::AllUpgrades:
         trainer_all_upgrades = !trainer_all_upgrades;
         text = trainer_all_upgrades ? "Trainer: highest upgrades on" : "Trainer: highest upgrades off";
+        break;
+    case TrainerKey::RemoveFog:
+        map_remove_fog();
+        text = "Trainer: fog removed";
         break;
     }
     show_message_ex(nullptr, text);    // translated by words_zh.txt

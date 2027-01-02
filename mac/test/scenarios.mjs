@@ -303,6 +303,11 @@ async function trainer(g, evolved) {
     const [one, half, two, four, eight, again] = speeds;
     check(half < one * .6 && two > one * 1.7 && four > one * 3 && eight > four && Math.abs(again - one) < 6, 'the speed is wrong');
 
+    const fog = () => g.js('Module._test_fog()');
+    check(await fog() > 1000, 'there is no fog at the start');
+    await keys('F6', 117, 1, () => true);
+    await g.picture('fog');
+    check(await fog() === 0, 'F6 does not remove the fog');
     await keys('F7', 118, 2, s => s.speed === 400);
     await g.picture('key');
     await keys('F7', 118, 2, s => s.speed === 100);
@@ -528,6 +533,18 @@ async function minimap(g, start, map, width, height) {
     await g.mouse('mouseMoved', m.x + 2 + m.width * 0.8, m.y + 2 + m.height * 0.8);
     await g.frames(10);
     check((await moves()).join() === rest, 'the view moved without a button');
+    // a slow movement: the view glides and does not leap from pixel to pixel of the small picture
+    const held = (type, buttons) => g.send('Input.dispatchMouseEvent', { type, buttons, button: 'left', clickCount: type === 'mouseMoved' ? 0 : 1, ...g.at });
+    await g.mouse('mouseMoved', m.x + 2 + m.width * 0.4, m.y + 2 + m.height * 0.5);
+    await held('mousePressed', 1);
+    await g.frames(20);
+    await g.js(`(() => { const views = window.testViews = [], until = testFrames + 90; let last = -1;
+        const look = () => { if (testFrames !== last) { last = testFrames; views.push(JSON.parse(UTF8ToString(Module._test_state())).viewX); } if (testFrames < until) requestAnimationFrame(look); }; look(); })()`);
+    for (let i = 0; i < 24; ++i) { g.at = { x: g.at.x + scale / 2, y: g.at.y }; await held('mouseMoved', 1); await g.frames(3); }
+    await g.frames(20);
+    await held('mouseReleased', 0);
+    const views = await g.js('testViews'), leaps = views.slice(1).map((v, i) => Math.abs(v - views[i])), perPixel = s.mapWidth / m.width;
+    check(Math.max(...leaps) < perPixel * 0.7, `the view leaps by ${Math.max(...leaps)} pixels`);
     await g.click(-15, button);
     await g.frames(30);
     check(!(await g.state()).minimap.shown, 'the minimap does not close');
@@ -1557,7 +1574,7 @@ export default {
             const start = await g.until('level starts', s => s.screen === 'level' && s.units.length > 3, 120);
             check(start.level === 5, `level ${start.level} started`);
             const press = async text => { check(await g.js(`(() => { const b = [...document.querySelectorAll('#debug button')].find(b => b.textContent === '${text}'); b?.click(); return !!b; })()`), `no button ${text}`); await g.frames(10); };
-            await press('去掉迷雾');
+            await press('去掉黑雾');
             await press('排列整类');
             await g.until('a row of units', s => s.units.length >= start.units.length + 9);
             await press('富矿');

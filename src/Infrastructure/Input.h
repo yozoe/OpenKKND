@@ -70,6 +70,7 @@ void input_reset_keyboard();
 
 void input_update_mouse();
 bool input_get_mouse_state(MouseInput *a1);
+void input_get_exact_mouse_pos(int *x_x256, int *y_x256); // not rounded to pixels of the game's picture
 bool input_get_cursor_state(MouseInput *a1); // same as mouse state but separate MouseInput stru used in CursorHandler
 
 bool input_set_mouse_pos(int x, int y);

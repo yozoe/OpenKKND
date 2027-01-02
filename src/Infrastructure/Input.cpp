@@ -416,6 +416,14 @@ bool input_get_mouse_state(MouseInput *a1)
     return input_mouse_window_losing_focus_reset_to_defaults != 0;
 }
 
+void input_get_exact_mouse_pos(int *x_x256, int *y_x256)
+{
+    *x_x256 = input_mouse.cursor_x_x256;
+    *y_x256 = input_mouse.cursor_y_x256;
+    if (gWindow->GetIsActive())
+        gWindow->GetMousePosExact(x_x256, y_x256);
+}
+
 bool input_get_cursor_state(MouseInput *a1)
 {
     memcpy(a1, &_47A5E0_mouse_input, sizeof(MouseInput));
