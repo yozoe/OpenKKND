@@ -971,6 +971,25 @@ async function machines(g, kinds, evolved = false) {
     g.note(`${count} moved, ${await g.fps()} fps`);
 }
 
+async function wrecks(g) {
+    const start = await startKaos(g);
+    const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    const known = new Set(start.units.map(u => u.id));
+    for (const u of start.units) if (u.side === start.side && u.unit < 46) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(150);
+    const kinds = [52, 53, 54, 55, 56, 57, 32, 34, 35, 39, 36, 31];
+    for (const [i, kind] of kinds.entries()) await g.js(`Module._test_spawn(${kind}, ${start.side}, ${left + 90 + i % 4 * 130}, ${top + 110 + Math.floor(i / 4) * 130})`);
+    await g.frames(200);
+    const units = (await g.state()).units.filter(u => !known.has(u.id));
+    g.note(units.map(u => u.unit).join(' '));
+    await g.js('Module._test_set_speed(50)');
+    for (const u of units) await g.js(`Module._test_kill(${u.id})`);
+    for (let i = 0; i < 24; ++i) { await g.picture(String(i).padStart(2, '0')); await g.frames(4); }
+    await g.js('Module._test_set_speed(100)');
+    check(!(await g.state()).units.some(u => units.some(v => v.id === u.id)), 'a destroyed unit is still there');
+    g.note(`${await g.fps()} fps`);
+}
+
 export default {
     menus: {
         about: 'main menu and its pages look like the reference pictures',
@@ -1341,6 +1360,8 @@ export default {
             g.note(`${(await g.state()).fps ?? ''}`);
         },
     },
+    wrecks: { about: 'pictures: towers and vehicles that are destroyed, until they are gone', slow: true, width: 1600, height: 900, run: wrecks },
+    wrecksoriginal: { about: 'the same without HD/', slow: true, withoutHd: true, width: 1600, height: 900, run: wrecks },
     explosions: {
         about: 'pictures: shells and rockets hitting, then buildings that are destroyed', slow: true, width: 1600, height: 900,
         async run(g) {

@@ -1,12 +1,17 @@
 #include "src/_unsorted_functions.h"
 #include "src/_unsorted_data.h"
 #include "src/HdEffects.h"
+#include "src/HdSprites.h"
 #include "src/kknd.h"
 #include "src/Random.h"
 #include "src/Sprite.h"
 
 #include "Engine/Entity.h"
 
+
+// Beyond these numbers a unit had no explosion at all in a large battle and only vanished.
+static int max_explosions() { return hd_is_enabled() ? 40 : 10; }
+static int max_fragments() { return hd_is_enabled() ? 120 : 30; }
 
 //----- (00438B40) --------------------------------------------------------
 void _438B40_reset_explosions()
@@ -20,7 +25,7 @@ int _438B50_can_create_more_explosions()
 {
     int result; // eax@2
 
-    if (num_explosions <= 10)
+    if (num_explosions <= max_explosions())
     {
         ++num_explosions;
         result = 1;
@@ -134,7 +139,7 @@ void entity_438D90_on_death_explosion(Entity *a1)
             v6 = 0;
             do
             {
-                if (_47C350_num_explosions_min0_max30 > 30)
+                if (_47C350_num_explosions_min0_max30 > max_fragments())
                     break;
                 ++_47C350_num_explosions_min0_max30;
                 if (!sprite_create_scripted(MOBD_69, v1->sprite, script_438C20_on_death_explosion, SCRIPT_COROUTINE, 0))
@@ -144,7 +149,7 @@ void entity_438D90_on_death_explosion(Entity *a1)
             v7 = 0;
             do
             {
-                if (_47C350_num_explosions_min0_max30 > 30)
+                if (_47C350_num_explosions_min0_max30 > max_fragments())
                     break;
                 ++_47C350_num_explosions_min0_max30;
                 v8 = sprite_create_scripted(MOBD_69, v1->sprite, script_438B80_on_death_infantry_gore, SCRIPT_COROUTINE, 0);
@@ -161,7 +166,7 @@ void entity_438D90_on_death_explosion(Entity *a1)
             v10 = 0;
             do
             {
-                if (_47C350_num_explosions_min0_max30 > 30)
+                if (_47C350_num_explosions_min0_max30 > max_fragments())
                     break;
                 ++_47C350_num_explosions_min0_max30;
                 if (!sprite_create_scripted(MOBD_69, v1->sprite, script_438C20_on_death_explosion, SCRIPT_COROUTINE, 0))
@@ -175,7 +180,7 @@ void entity_438D90_on_death_explosion(Entity *a1)
         v3 = 0;
         do
         {
-            if (_47C350_num_explosions_min0_max30 > 30)
+            if (_47C350_num_explosions_min0_max30 > max_fragments())
                 break;
             ++_47C350_num_explosions_min0_max30;
             v4 = sprite_create_scripted(MOBD_69, v1->sprite, script_438B80_on_death_infantry_gore, SCRIPT_COROUTINE, 0);
@@ -262,7 +267,7 @@ Sprite *entity_4390F0_add_explosion(Entity *a1)
     Sprite *result; // eax@1
 
     result = 0;
-    if (num_explosions <= 10)                   // INLINED _438B50_can_create_more_explosions
+    if (num_explosions <= max_explosions())                   // INLINED _438B50_can_create_more_explosions
     {
         ++num_explosions;
         result = sprite_create_scripted(MOBD_EXPLOSIONS, a1->sprite, script_439050_explosions, SCRIPT_COROUTINE, 0);
@@ -276,7 +281,7 @@ Sprite *entity_439120_add_explosion(Entity *a1)
     Sprite *result; // eax@1
 
     result = 0;
-    if (num_explosions <= 10)                   // INLINED _438B50_can_create_more_explosions
+    if (num_explosions <= max_explosions())                   // INLINED _438B50_can_create_more_explosions
     {
         ++num_explosions;
         result = sprite_create_scripted(MOBD_EXPLOSIONS, a1->sprite, script_44BE60_explosions, SCRIPT_COROUTINE, 0);
@@ -290,7 +295,7 @@ Sprite *entity_439150_add_explosion(Entity *a1)
     Sprite *result; // eax@1
 
     result = 0;
-    if (num_explosions <= 10)                   // INLINED _438B50_can_create_more_explosions
+    if (num_explosions <= max_explosions())                   // INLINED _438B50_can_create_more_explosions
     {
         ++num_explosions;
         result = sprite_create_scripted(MOBD_EXPLOSIONS, a1->sprite, script_403380_explosions, SCRIPT_COROUTINE, 0);
@@ -309,7 +314,7 @@ void sprite_439180_add_explosions(Sprite *a2)
     v2 = 0;
     do
     {
-        if (_47C350_num_explosions_min0_max30 > 30)
+        if (_47C350_num_explosions_min0_max30 > max_fragments())
             break;
         ++_47C350_num_explosions_min0_max30;
         if (!sprite_create_scripted(MOBD_EXPLOSIONS, v1, script_438F50_explosions, SCRIPT_COROUTINE, 0))

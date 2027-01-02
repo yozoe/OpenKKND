@@ -237,6 +237,46 @@ void hd_burst_smoke(const Sprite *sprite) {
     for (int i = 0; i < 5; ++i) add_glow(sprite->x / 256.f + random01() * 30 - 15, sprite->y / 256.f + random01() * 12 - 4, 0, 0, 0, .5f + random01(), 2 + random01() * 3, 0xFF6A1C, .6f);
 }
 
+struct Blast {
+    int table, count;         // explosion in MOBD_EXPLOSIONS and its number of pictures
+    float x, y, scale;        // in original pixels on the map
+    bool mirrored;
+    int step;                 // of the game, below 0: still to come
+};
+static std::vector<Blast> blasts;
+static const int BLAST_STEPS = 6;     // for each picture
+
+void hd_blow_up(const Entity *entity) {
+    if (!entity || !entity->sprite || !hd_is_enabled() || blasts.size() > 200) return;
+    const Sprite *sprite = entity->sprite;
+    const DataMobdItem_stru0 *item = sprite->_54_inside_mobd_ptr4;
+    if (!item || !item->sprt || !item->sprt->data) return;
+    float left = sprite->x / 256.f - item->x_offset, top = sprite->y / 256.f - item->y_offset;
+    float width = item->sprt->data->width, height = item->sprt->data->height;
+    int small = width * height > 1800 ? 5 : 3;
+    for (int i = 0; i < small; ++i) {
+        blasts.push_back({ 220, 12, left + width * (.2f + .6f * (i + random01()) / small), top + height * (.25f + .5f * random01()), .7f + random01() * .5f,
+            random01() < .5f, -3 - i * 24 / small - (int)(random01() * 4) });
+    }
+    // the fire is 128 wide and 115 high and stands 26 below the point of its sprite; it is high and dense when the wreck goes, 60 steps from now.
+    // Mirrored it leans to the left, the explosion of the game to the right: together they hide all of it
+    float scale = std::min(.95f, std::max(.42f, std::max(width * 1.3f / 128, height * 1.35f / 115)));
+    blasts.push_back({ 0, 16, left + width / 2, top + height * .83f - 26 * scale, scale, true, -12 });
+}
+
+static void draw_blasts(float left, float top) {
+    if (!sprite_list) blasts.clear();    // between two levels pictures are still drawn
+    for (auto &b : blasts) {
+        if (b.step < 0) continue;
+        float x = b.x - left, y = b.y - top;
+        if (x < -200 || y < -200 || x > render_width + 200 || y > render_height + 200) continue;
+        DataMobdItem_stru0 **pictures = &currently_running_lvl_mobd[MOBD_EXPLOSIONS].items->_[b.table / 4 + 1];    // after the speed
+        float age = b.step / (float)(b.count * BLAST_STEPS);
+        if (b.table == 0) hd_draw_glow(x, y, 75 * b.scale, 0xFF7820, .18f * b.scale * std::max(0.f, 1 - age * 2));      // light on what is around it
+        hd_draw_picture(pictures[std::min(b.step / BLAST_STEPS, b.count - 1)], x, y, b.scale, b.mirrored, 1);
+    }
+}
+
 // Construction: dust, welding (Survivors) or hammering (Evolved), lamps and fires.
 struct Building {
     int unit_id;
@@ -645,6 +685,8 @@ void hd_draw_effects() {
         puffs.erase(std::remove_if(puffs.begin(), puffs.end(), [](const Puff &p) { return p.age >= p.life; }), puffs.end());
         move_casings(seconds);
         move_jets(seconds);
+        for (auto &b : blasts) ++b.step;    // there is a picture after every step
+        blasts.erase(std::remove_if(blasts.begin(), blasts.end(), [](const Blast &b) { return b.step >= b.count * BLAST_STEPS; }), blasts.end());
         for (auto i = sites.begin(); i != sites.end();) {
             if (i->second.frame != frame) i = sites.erase(i);
             else ++i;
@@ -660,6 +702,7 @@ void hd_draw_effects() {
 
     draw_casings(left, top);
     draw_jets(left, top);
+    draw_blasts(left, top);
     for (auto &p : puffs) {
         float t = p.age / p.life;
         float size = p.size * (.35f + .65f * std::sqrt(t));

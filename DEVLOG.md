@@ -67,6 +67,14 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Browser build: the 12 default tests, `minimap` with its variants, now with dragging, and the new test `doubleclick` (riflemen on their way, tanks, sappers, tankers of which one is lost, a crowd crossing the edge of the screen, two slow clicks) pass. `minimaptall` also holds the button while the game is won. The difference of one step at the edge of the screen was measured, but no test run has hit it, with or without the fix.
 - Windows checks, pending: hold the left button on the minimap of a large map and move it slowly and fast (expected: the view glides, no leaps, also when the button is released or the mouse leaves the window); move it in all directions, also out of it; double click a soldier, a tank and a tanker, then give a move order; double click a mobile outpost; drag a frame as before.
 
+### Fuller explosions of towers and vehicles
+
+- Towers and vehicles seemed to vanish. The game takes a wreck away one second after its explosion began; by then the fire had risen to the right and the body stood there uncovered. And with more than about ten explosions at once, further units had none at all.
+- `hd_blow_up()` in `src/HdEffects.cpp` adds small blasts all over the unit and a large one scaled to its size, leaning to the other side than the explosion of the game. They are pictures from `explosions.hds`, only drawn (`hd_draw_picture()`), without sprites and without the random numbers of the game.
+- With HD art there may be 40 explosions and 120 fragments at once (10 and 30 in the original, still so without `HD/`), and towers throw fragments like vehicles. In the game: `art/design/vehicle_explosion/game-wrecks.jpg`.
+- Browser build: the 12 default tests, `fire`, `battle` (160 units, 63 fps), `explosions`, `saveload`, `vehicles`, `towercasings`, `deaths` and the new scenes `wrecks` and `wrecksoriginal` (six towers and six vehicles at once, with and without `HD/`) pass.
+- Windows checks, pending: destroy each kind of tower and several vehicles, singly and many at once (fire covers the whole unit until it is gone, every unit explodes, no slowdown); leave the level while something burns; repeat without `HD/`: original explosions.
+
 ### New explosions: shells, buildings, small and scattered ones
 
 - The other four explosions have the look of the vehicle explosion now: table 276 (shells and rockets), 0 (buildings, aircraft bomb), 220 (blasts in a building, sapper's bomb), 72 (at random around large explosions). Drawings by Codex, approved: `art/design/shell_explosion/`, `building_explosion/`, `small_explosion/`, `scattered_explosion/`. In the game: `art/design/building_explosion/game.jpg`.

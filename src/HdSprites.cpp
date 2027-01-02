@@ -1213,6 +1213,31 @@ void hd_draw_casing(float x, float y, float length, float angle, unsigned int rg
     add_round(CASING << 60 | turn, CASING_SIZE, x, y, length / 2, rgb, strength);
 }
 
+void hd_draw_picture(const DataMobdItem_stru0 *item, float x, float y, float scale, bool mirrored, float strength) {
+    if (!enabled || original_only || !item || !item->sprt || !item->sprt->data) return;
+    HdSprite *sprite = find_sprite(item->sprt->data, item->sprt->flags & 1);
+    int amount = std::min(255, (int)(strength * 255));
+    if (!sprite || scale <= 0 || amount < 3) return;
+    int before_x = before(sprite->x), before_y = before(sprite->y);
+    int full_width = whole(before_x + sprite->width), full_height = whole(before_y + sprite->height);
+    float w = full_width * scale / SCALE, h = full_height * scale / SCALE;
+    float left = ((sprite->x - before_x) / (float)SCALE - item->x_offset) * scale, top = y + ((sprite->y - before_y) / (float)SCALE - item->y_offset) * scale;
+    left = mirrored ? x - left - w : x + left;
+    int x0 = std::max((int)std::floor(left), 0), x1 = std::min((int)std::ceil(left + w), surface_width);
+    int y0 = std::max((int)std::floor(top), 0), y1 = std::min((int)std::ceil(top + h), surface_height);
+    if (x0 >= x1 || y0 >= y1) return;
+    prepare_frame();
+    move_surface({ x0, y0, x1 - x0, y1 - y0 });
+    Picture &p = add_picture(SPRITE << 60 | (uint64_t)sprite->number << 24, -1, full_width, full_height, mirrored ? left + w : left, top, w, h);
+    p.detailed = true;
+    if (mirrored) {           // upside down and half a turn around the left edge
+        p.angle = 180;
+        p.flipped = true;
+    }
+    p.red = p.green = p.blue = dimmed ? amount / 2 : amount;
+    p.alpha = amount;
+}
+
 static HdSprite *find_jet(int frame) {
     struct { DrawHandlerData_Units head; unsigned char text[32]; } key;    // named like a text, see hd_text_image()
     memset(&key, 0, sizeof(key));

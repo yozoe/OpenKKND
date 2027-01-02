@@ -1,6 +1,7 @@
 #include "src/_unsorted_functions.h"
 #include "src/_unsorted_data.h"
 #include "src/Cursor.h"
+#include "src/HdEffects.h"
 #include "src/HdSprites.h"
 #include "src/kknd.h"
 #include "src/Map.h"
@@ -4676,6 +4677,7 @@ void entity_419560_on_death(Entity *a1)
     v10 = entity_439120_add_explosion(v1);
     if (v10)
         v10->z_index = v1->sprite->z_index + 256;
+    hd_blow_up(v1);
     entity_438D90_on_death_explosion(v1);
     entity_load_idle_mobd(v1);
 

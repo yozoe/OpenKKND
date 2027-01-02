@@ -61,6 +61,11 @@ static const int HD_JET_FRAMES = 24;
 bool hd_has_jet();
 void hd_draw_jet(float x, float y, float length, float width, float angle, int frame, float from, float strength);
 
+// Draws a picture of the game larger or smaller (scale), mirrored if wanted, without the limits of the original for sprites. x and y are
+// where the point of the sprite is that its offset belongs to. Does nothing if the picture has no replacement. Not inside a script.
+struct DataMobdItem_stru0;
+void hd_draw_picture(const DataMobdItem_stru0 *item, float x, float y, float scale, bool mirrored, float strength);
+
 // False if there is no HD art: then nothing may be added to the original picture.
 bool hd_is_enabled();
 bool hd_is_dimmed();

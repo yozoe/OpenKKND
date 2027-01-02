@@ -4,6 +4,7 @@
 // the units and before the trees, the fog of war and the sidebar are drawn.
 void hd_draw_effects();
 
+struct Entity;
 struct EntityTurret;
 struct Sprite;
 
@@ -14,6 +15,10 @@ void hd_trail_spark(const Sprite *sprite);
 
 // A flamethrower has sent out a flame, call when it has its speed. Together the flames of a shooter are shown as one jet.
 void hd_start_flame(Sprite *sprite);
+
+// A vehicle or a tower is destroyed: blasts all over it and a large one as big as itself. The game takes it away a second later, and
+// without them it vanished in plain view beside its explosion.
+void hd_blow_up(const Entity *entity);
 
 // The explosion of a vehicle or a tower is over: smoke goes on rising.
 void hd_burst_smoke(const Sprite *sprite);

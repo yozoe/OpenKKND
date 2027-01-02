@@ -105,6 +105,11 @@ void entity_mode_tower_on_death(Entity *a1)
     v2 = entity_439120_add_explosion(a1);
     if (v2)
         v2->z_index = v1->sprite->z_index + 256;
+    if (hd_is_enabled())
+    {
+        hd_blow_up(v1);
+        entity_438D90_on_death_explosion(v1);    // fragments, as from a vehicle
+    }
     v3 = v1->turret;
     if (v3)
         v3->handler = (void(*)(EntityTurret *))nullsub_1;
