@@ -1,0 +1,10 @@
+Use your built-in image tool to draw ONE design sheet and save it in this folder as sheet.png (1536 x 1024). Nothing else: no code, no second picture.
+
+Subject: a tank shell or a rocket hitting the ground or a target, in a gritty, painted realistic post-apocalyptic RTS of 1997 redone in HD, seen from about 50 degrees above. style.png is the approved sheet for an exploding vehicle from the same game: keep exactly its painting style, colours, smoke, light and wind (smoke drifts to the upper right), but this explosion has to be recognisably another one. old.png shows the frames of the original game: keep their rough proportions and how the explosion develops, nothing else of them.
+
+Draw on plain neutral mid grey, without text or borders, eight moments of the same explosion in two rows of four, all at the same scale and standing on the same ground point, clearly separated, none cut off:
+1 tiny hard white flash with a few short jagged spikes, 2 the burst: a low, wide spray of fire and earth thrown up in a ragged fan, 3 largest moment: short orange fire inside a fountain of dark earth and grey smoke, 4 the fire already torn apart, clods and dust at their highest, 5 dark red remains of fire in brown-grey smoke, 6 a small smoke cloud, earth falling back, 7 smoke thinning and drifting, 8 a last thin veil of dust.
+
+It is high explosive without fuel: quick, hard, dry and small, much more dust and thrown earth than fire, grey-brown smoke instead of oily black. The player sees it many times a second in a battle, so it must be clear, compact and not hide the units around it: wider than high.
+
+Draw only fire, smoke, dust, sparks and thrown clods of earth; no vehicle, no building, no crater, no blue pieces. Each stage has another torn, uneven outline: never an egg, a ball, a star or a mushroom. White only in stage 1 and 2; afterwards orange, dark red and black. Sharp torn flames, dense smoke with real volume. It has to stay readable at 50 pixels width. No cartoon, no lens flare, no symmetrical shapes.

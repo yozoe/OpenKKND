@@ -1,0 +1,10 @@
+Use your built-in image tool to draw ONE design sheet and save it in this folder as sheet.png (1536 x 1024). Nothing else: no code, no second picture.
+
+Subject: a medium blast that goes off somewhere in the rubble around a destroyed building or under falling bombs, in a gritty, painted realistic post-apocalyptic RTS of 1997 redone in HD, seen from about 50 degrees above. style.png is the approved sheet for an exploding vehicle from the same game: keep exactly its painting style, colours, smoke, light and wind (smoke drifts to the upper right), but this explosion has to be recognisably another one. old.png shows the frames of the original game: keep their rough proportions and how the explosion develops, nothing else of them.
+
+Draw on plain neutral mid grey, without text or borders, eight moments of the same explosion in two rows of four, all at the same scale and standing on the same ground point, clearly separated, none cut off:
+1 white flash low at the ground, stretched sideways, 2 fire bursting out in two directions along the ground, 3 burning fuel and rubble rolling outwards, low and wide, black smoke above one end, 4 the largest moment: a broad, low, torn bank of fire, twice as wide as high, smoke rising at its left and right at different height, 5 fire sinking, flames only in separate places, 6 flat dark smoke with red embers, 7 smoke thinning and drifting away in two streams, 8 last wisps.
+
+It is a fire that spreads over the ground: wide and low, not a column. Medium size, oily black smoke, brown dust at its edges.
+
+Draw only fire, smoke, dust, sparks and small bits of rubble; no vehicle, no building, no crater, no blue pieces. Each stage has another torn, uneven outline: never an egg, a ball, a star or a mushroom. White only in stage 1 and 2; afterwards orange, dark red and black. Sharp torn flames, dense smoke with real volume. It has to stay readable at 100 pixels width. No cartoon, no lens flare, no symmetrical shapes.

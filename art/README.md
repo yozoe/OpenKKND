@@ -40,13 +40,18 @@ Codex works in a temporary folder: copy its results from there right away.
 
 ## Fire and explosions
 
-The jet of the flamethrowers and the explosion of vehicles are gas simulations, rendered as a volume:
+The jet of the flamethrowers and the explosions (vehicles, buildings, shells and rockets, small ones, scattered ones) are gas simulations, rendered as a volume:
 
 ```sh
-python3 art/queue/blender.py -b -P art/prototype/units/fire_sim.py -- jet draft   # or explosion; without "draft" about 4 minutes
+python3 art/queue/blender.py -b -P art/prototype/units/fire_sim.py -- jet draft   # or explosion, shell, building, small, scattered; without "draft" 4 minutes and more
 python3 art/prototype/units/fire_pack.py jet                                       # needs numpy and Pillow
 node mac/test/run.mjs fire                                                         # jets and explosions in the game, in slow motion
+node mac/test/run.mjs explosions                                                   # shells hitting, a building destroyed
 ```
+
+`fire_pack.py` scales the fire to the width of the original pictures (`EXPLOSIONS`: table in MOBD 22, width, colours, fading). The earth
+thrown up by a shell is drawn there as well (`earth()`): a gas simulation has no clods. Render one kind at a time, Blender crashed
+when two ran side by side with the memory full.
 
 ## Making many units: the queue
 

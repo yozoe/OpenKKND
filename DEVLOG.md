@@ -67,6 +67,14 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Browser build: the 12 default tests, `minimap` with its variants, now with dragging, and the new test `doubleclick` (riflemen on their way, tanks, sappers, tankers of which one is lost, a crowd crossing the edge of the screen, two slow clicks) pass. `minimaptall` also holds the button while the game is won. The difference of one step at the edge of the screen was measured, but no test run has hit it, with or without the fix.
 - Windows checks, pending: hold the left button on the minimap of a large map and move it slowly and fast (expected: the view glides, no leaps, also when the button is released or the mouse leaves the window); move it in all directions, also out of it; double click a soldier, a tank and a tanker, then give a move order; double click a mobile outpost; drag a frame as before.
 
+### New explosions: shells, buildings, small and scattered ones
+
+- The other four explosions have the look of the vehicle explosion now: table 276 (shells and rockets), 0 (buildings, aircraft bomb), 220 (blasts in a building, sapper's bomb), 72 (at random around large explosions). Drawings by Codex, approved: `art/design/shell_explosion/`, `building_explosion/`, `small_explosion/`, `scattered_explosion/`. In the game: `art/design/building_explosion/game.jpg`.
+- Made with `fire_sim.py` and `fire_pack.py`, see "Fire and explosions" in `art/README.md`. The fire is as wide as in the original pictures, only thin smoke reaches further. The earth thrown up by a shell is drawn in `fire_pack.py`. `explosions.hds` grew from 37.7 to 47.7 MB. The engine is unchanged.
+- Still in the old look, perhaps later: small flames (496), muzzle flashes, bullet hits, smoke of rockets (412), acid.
+- Browser build: the 12 default tests, `saveload`, `fire`, `battle` (160 units, 63 fps) and the new scene `explosions` (shells at buildings, a clan hall destroyed, half speed) pass. Sapper and air strike were not looked at.
+- Windows checks, pending: let tanks, missile crabs and mastodons fire at a building (a short flash, then earth and grey smoke where the shell hits); destroy a small and a large building (small blasts, then one large one with black smoke); a sapper's bomb; an air strike; repeat without `HD/`: original explosions.
+
 ### Minimap without gliding, forced attacks with fire, new drawings for fire and explosions
 
 - While dragging on the minimap the middle of the white frame is always at the mouse, except where the edge of the map stops it. The view no longer glides, which the user still found floating.

@@ -1341,6 +1341,32 @@ export default {
             g.note(`${(await g.state()).fps ?? ''}`);
         },
     },
+    explosions: {
+        about: 'pictures: shells and rockets hitting, then buildings that are destroyed', slow: true, width: 1600, height: 900,
+        async run(g) {
+            const start = await startKaos(g), other = start.units.find(u => u.side && u.enemy)?.side;
+            const left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+            const known = new Set(start.units.map(u => u.id)), put = (kind, side, x, y) => g.js(`Module._test_spawn(${kind}, ${side}, ${left + x}, ${top + y})`);
+            for (const u of start.units) if (u.side === start.side && u.unit < 46) await g.js(`Module._test_kill(${u.id})`);
+            await g.frames(150);
+            for (const y of [90, 190, 290]) await put(57, other, 330, y);
+            await g.frames(20);
+            for (const [i, y] of [90, 190, 290].entries()) await put([34, 39, 35][i], start.side, 130, y);     // tank, missile crab, mastodon
+            await g.js('Module._test_set_speed(50)');
+            for (let i = 0; i < 24; ++i) { await g.frames(8); await g.picture(`shell${String(i).padStart(2, '0')}`); }
+            await g.js('Module._test_set_speed(100)');
+            check((await g.state()).units.some(u => u.unit === 57 && !known.has(u.id) && u.hp < 2480), 'nobody hits');
+            await put(58, other, 420, 200);
+            await g.frames(30);
+            const building = (await g.state()).units.find(u => u.unit === 58 && !known.has(u.id));
+            check(building, 'the building is not there');
+            await g.js('Module._test_set_speed(50)');
+            await g.js(`Module._test_kill(${building.id})`);
+            for (let i = 0; i < 30; ++i) { await g.frames(9); await g.picture(`building${String(i).padStart(2, '0')}`); }
+            await g.js('Module._test_set_speed(100)');
+            g.note(`${await g.fps()} fps`);
+        },
+    },
     lists: { about: 'Kaos Mode: starting money and colour are chosen from lists and arrive in the level', slow: true, run: lists },
     listsoriginal: { about: 'the same without HD/', slow: true, withoutHd: true, run: lists },
     maplist: {

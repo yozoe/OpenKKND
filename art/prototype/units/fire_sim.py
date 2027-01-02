@@ -1,9 +1,9 @@
-"""Fire as a gas simulation: the jet of the flamethrowers and the explosion of vehicles. Runs in Blender:
-    python3 art/queue/blender.py -b -P art/prototype/units/fire_sim.py -- explosion|jet [draft]
+"""Fire as a gas simulation: the jet of the flamethrowers and the explosions. Runs in Blender:
+    python3 art/queue/blender.py -b -P art/prototype/units/fire_sim.py -- jet|explosion|shell|building|small|scattered [draft]
 The frames go to art/prototype/out/fire/<kind>/; fire_pack.py makes the pictures of the game from them.
-Drawings: art/design/vehicle_explosion/sheet.png, art/design/flame_jet/sheet.png
+explosion is that of a vehicle. Drawings: art/design/{flame_jet,vehicle_explosion,shell_explosion,building_explosion,small_explosion,scattered_explosion}/sheet.png
 """
-import bpy, math, os, random, sys
+import bpy, json, math, os, random, sys
 from mathutils import Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -15,7 +15,21 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 rng = random.Random(7)
 jet = kind == "jet"
-LAST = 84 if jet else 64
+DUST, EARTH, SOOT, GREY = (.95, .78, .57), (.66, .46, .30), (.12, .105, .095), (.62, .53, .44)     # colours of smoke
+# The other explosions. size and middle of the box; wind: pushes what rises to the right; fire: how fast fuel burns; view: width of the picture,
+# what it looks at, its pixels; frames: one for each picture of the original
+OTHER = {
+    "shell": dict(box=(7.0, 4.6, 4.6), at=(.7, .1, 2.25), wind=5, fire=1.15, smoke=1.2, soot=GREY, view=(7.2, (.7, 0, 1.5), 560),
+                  frames=(2, 3, 5, 7, 9, 11, 14, 17, 21, 26, 32, 40), dissolve=34),
+    "small": dict(box=(6.0, 4.0, 4.6), at=(.7, .1, 2.25), wind=5, fire=.62, smoke=2.6, soot=SOOT, view=(6.2, (.7, 0, 1.5), 560),
+                  frames=(2, 3, 5, 7, 9, 12, 15, 18, 21, 25, 30, 37), dissolve=40),
+    "scattered": dict(box=(8.6, 4.8, 5.6), at=(.7, .1, 2.75), wind=6, fire=.5, smoke=3, soot=SOOT, view=(8.8, (.6, 0, 1.5), 640),
+                      frames=(2, 3, 5, 7, 9, 12, 15, 18, 21, 24, 28, 32, 37, 43, 50, 58), dissolve=42),
+    "building": dict(box=(9.0, 5.4, 9.0), at=(.9, .1, 4.45), wind=4.5, fire=.5, smoke=3.5, soot=SOOT, view=(9.4, (.9, 0, 3.4), 860),
+                     frames=(3, 5, 8, 11, 14, 17, 20, 24, 28, 32, 36, 41, 47, 54, 62, 72), dissolve=60),
+}
+other = OTHER.get(kind)
+LAST = 84 if jet else other["frames"][-1] + 1 if other else 64
 scene.frame_start, scene.frame_end = 1, LAST
 scene.render.fps = 30
 
@@ -28,7 +42,7 @@ def cube(name, size, at):
     return o
 
 
-domain = cube("domain", (6.4, 2.0, 2.2) if jet else (6.0, 4.6, 5.6), (3.0, 0, .25) if jet else (.4, .1, 2.75))
+domain = cube("domain", *((other["box"], other["at"]) if other else ((6.4, 2.0, 2.2), (3.0, 0, .25)) if jet else ((6.0, 4.6, 5.6), (.4, .1, 2.75))))
 m = domain.modifiers.new("fluid", "FLUID")
 m.fluid_type = "DOMAIN"
 d = m.domain_settings
@@ -53,10 +67,15 @@ d.alpha = .4 if jet else 1.0
 d.beta = 1.0 if jet else 1.7
 d.time_scale = 1.0
 if not jet: d.use_collision_border_bottom = True
+if other:
+    d.resolution_max = (96 if draft else 176) if kind != "building" else (112 if draft else 208)
+    d.burning_rate, d.flame_smoke, d.flame_smoke_color = other["fire"], other["smoke"], other["soot"]
+    d.use_dissolve_smoke, d.dissolve_speed, d.use_dissolve_smoke_log = True, other["dissolve"], True
+    d.gravity = (-other["wind"], 0, -9.8)
 
 
-def source(at, radius, velocity, fuel, frames=None, rough=.35):
-    """A lump of burning fuel; frames: when it gives off gas"""
+def source(at, radius, velocity, fuel, frames=None, rough=.35, dust=None, density=1.1):
+    """A lump of burning fuel, or of dust in the given colour; frames: when it gives off gas"""
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=radius, location=at)
     o = bpy.context.object
     o.visible_camera = o.visible_diffuse = o.visible_glossy = o.visible_transmission = o.visible_volume_scatter = o.visible_shadow = False
@@ -67,6 +86,10 @@ def source(at, radius, velocity, fuel, frames=None, rough=.35):
     s.flow_type, s.flow_behavior = "FIRE" if jet else "BOTH", "INFLOW"
     s.fuel_amount, s.density, s.temperature = fuel, .8 if jet else 1.1, 1.5
     s.surface_distance = .6
+    if other:
+        s.smoke_color = dust or other["soot"]
+        if dust: s.flow_type, s.density, s.temperature = "SMOKE", density, .15
+        elif kind == "shell": s.density = .5
     s.use_initial_velocity = True
     s.velocity_coord = velocity
     if frames:
@@ -83,6 +106,36 @@ if jet:
         s.keyframe_insert("velocity_coord", frame=f)
         s.fuel_amount = rng.uniform(1.8, 3.2)
         s.keyframe_insert("fuel_amount", frame=f)
+elif kind == "shell":       # dry and hard; fire_pack.py adds the earth that is thrown up
+    source((0, 0, .2), .24, (3, 0, 13), 2.8, (1, 4))
+    source((.15, 0, .2), .2, (17, -1, 9), 2.6, (1, 4))
+    source((-.15, 0, .2), .18, (-12, 0, 7), 2.4, (1, 4))
+    source((.1, -.1, .2), .17, (9, -5, 2), 2.2, (1, 3))
+    source((-.1, 0, .2), .15, (-5, 2, 12), 2.2, (2, 4))
+    for side in (-1, 1): source((.25 * side, 0, .14), .2, (12 * side, -2, 2), 0, (1, 5), dust=DUST, density=.9)
+elif kind == "small":       # a pop to one side that falls apart into two flames
+    source((0, 0, .25), .27, (10, 0, 5), 3.0, (1, 5))
+    source((.25, .05, .3), .22, (15, .5, 8), 2.8, (2, 6))
+    source((-.3, -.05, .2), .2, (-9, -.5, 3.5), 2.5, (2, 6))
+elif kind == "scattered":   # runs over the ground to both sides
+    source((-.1, 0, .2), .3, (-3, 0, 7), 3.0, (1, 5))
+    source((.3, 0, .18), .26, (17, -1, 2), 3.0, (1, 6))
+    source((-.4, .1, .18), .26, (-13, .5, 2.5), 3.0, (1, 5))
+    source((-.9, .1, .25), .3, (1, 0, 17), 3.0, (3, 9))        # the flames climb highest at the left,
+    source((1.7, .1, .2), .26, (5, 0, 12), 2.8, (6, 11))       # a second time at the right
+    source((.55, 0, .2), .24, (4, 1, 9), 2.6, (5, 9))
+    source((.1, -.3, .15), .22, (-3, -6, 2), 2.4, (3, 7))
+    for i in range(8):
+        side = 1 if i % 2 else -1
+        source((side * rng.uniform(.4, .9), rng.uniform(-.6, .1), .1), .18, (side * rng.uniform(9, 17), rng.uniform(-5, 1), rng.uniform(.6, 2.5)), 0, (1, 6 + i % 3), dust=(DUST, EARTH)[i % 3 == 0], density=1.1)
+elif kind == "building":    # several blasts one after another, in a wave of masonry dust
+    for x, y, size, up, lean, when, until in ((-.95, .1, .28, 14, 0, 1, 7), (.1, .15, .36, 22, 1, 2, 10), (.95, -.1, .32, 17, 2, 4, 11), (-.5, -.2, .26, 20, 0, 7, 13),
+                                              (.6, .2, .34, 29, 3, 9, 16), (-.8, .2, .24, 15, 0, 12, 17), (1.15, .1, .24, 14, 4, 12, 17)):
+        source((x, y, .3), size, (lean, rng.uniform(-1, 1), up), 3.0, (when, until))
+    for i in range(14):
+        a = i * math.tau / 14
+        source((1.3 * math.cos(a), .7 * math.sin(a), .14), rng.uniform(.16, .24), (rng.uniform(5, 9) * math.cos(a), rng.uniform(4, 7) * math.sin(a), rng.uniform(.8, 2.5)), 0,
+               (1, 12 + i % 7), dust=DUST, density=rng.uniform(.8, 1.5))
 else:
     source((0, 0, .32), .46, (1.5, -.3, 11), 3.2, (1, 6))
     for angle, reach, up, size, when in ((.35, 17, 3, .26, 1), (2.7, 13, 2.5, .25, 1), (4.3, 13, 2, .22, 2), (5.5, 16, 4, .22, 2), (1.6, 10, 7, .22, 3)):
@@ -101,6 +154,9 @@ volume.inputs["Color"].default_value = (.055, .047, .042, 1) if jet else (.16, .
 volume.inputs["Anisotropy"].default_value = .2
 volume.inputs["Density"].default_value = 1
 density = n.new("ShaderNodeAttribute"); density.attribute_name = "density"
+if other:       # each source has its own colour of smoke; the grid is multiplied with the density
+    tint = n.new("ShaderNodeAttribute"); tint.attribute_name = "color"
+    l.new(tint.outputs["Color"], volume.inputs["Color"])
 flame = n.new("ShaderNodeAttribute"); flame.attribute_name = "flame"
 thick = n.new("ShaderNodeMath"); thick.operation = "MULTIPLY"; thick.inputs[1].default_value = 7 if jet else 5
 l.new(density.outputs["Fac"], thick.inputs[0])
@@ -128,7 +184,13 @@ camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
 scene.collection.objects.link(camera)
 scene.camera = camera
 camera.data.type = "ORTHO"
-if jet:
+if other:
+    camera.data.ortho_scale, middle, pixels = other["view"]
+    aim, tilt = Vector(middle), math.radians(40)
+    scene.render.resolution_x = scene.render.resolution_y = pixels
+    # where the explosion stands in the picture, for fire_pack.py
+    json.dump({"x": pixels * (.5 - middle[0] / camera.data.ortho_scale), "y": pixels * (.5 + middle[2] * math.sin(tilt) / camera.data.ortho_scale), "draft": draft}, open(os.path.join(out, "place.json"), "w"))
+elif jet:
     camera.data.ortho_scale = 6.2
     aim, tilt = Vector((3.0, 0, .35)), math.radians(70)
     scene.render.resolution_x, scene.render.resolution_y = 640, 256
@@ -167,7 +229,27 @@ scene.render.image_settings.color_mode = "RGBA"
 bpy.context.view_layer.objects.active = domain
 domain.select_set(True)
 print("bake", bpy.ops.fluid.bake_all())
-frames = range(37, 85, 6 if draft else 2) if jet else ((2, 4, 7, 10, 13, 16, 18, 20, 22, 25, 30, 37, 46))
+# thrown pieces: they fly as stones do
+if kind in ("scattered", "building"):
+    stone = bpy.data.materials.new("stone")
+    stone.use_nodes = True
+    stone.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*((.11, .058, .028) if kind != "building" else (.07, .058, .048)), 1)
+    stone.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1
+    for i in range({"scattered": 12, "building": 26}[kind]):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=rng.uniform(.035, .085))
+        o = bpy.context.object
+        o.data.materials.append(stone)
+        for v in o.data.vertices: v.co = Vector((v.co.x * 1.5, v.co.y, v.co.z * .8)) * rng.uniform(.6, 1.3)
+        a, flat, up = rng.uniform(0, math.tau), rng.uniform(.8, 3.4), rng.uniform(5, 8.5) * (1.35 if kind == "building" else .75 if kind == "scattered" else 1)
+        from_x, turn, start = rng.uniform(-1.3, 1.3), rng.uniform(-9, 9), rng.choice((1, 1, 3)) if kind != "building" else rng.choice((1, 3, 7))
+        for f in range(1, LAST + 1):
+            t = max(0, f - start) / 30 * 1.25
+            z = .1 + up * t - 9.8 * t * t / 2
+            o.location = (from_x + math.cos(a) * flat * t, math.sin(a) * flat * .7 * t, max(z, .02))
+            o.rotation_euler = (turn * t, turn * .7 * t, a)
+            o.hide_render = f <= start or z < 0
+            o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f); o.keyframe_insert("hide_render", frame=f)
+frames = other["frames"] if other else range(37, 85, 6 if draft else 2) if jet else ((2, 4, 7, 10, 13, 16, 18, 20, 22, 25, 30, 37, 46))
 for i, f in enumerate(frames):
     scene.frame_set(f)
     scene.render.filepath = os.path.join(out, f"{i:02d}.png")
