@@ -374,6 +374,7 @@ if STEP in ('pack','render'):
             p.add(NAME,48,832+4*d,d,f,sheet,d,f,CELL,anchor)
         p.add(NAME,48,704+4*d,d,0,sheet,d,0,CELL,anchor)
     p.save(NAME)
+    import bob; bob.restore(NAME)    # the second picture stands higher
 
 
 def complete_mask():

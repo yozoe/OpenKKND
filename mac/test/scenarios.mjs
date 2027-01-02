@@ -423,6 +423,40 @@ async function newMap(g, map) {
     await leaveLevel(g);
 }
 
+// With a tanker selected every other unit can be selected, and a tanker on its way bobs up and down
+async function tankerPointer(g) {
+    const start = await startKaos(g), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
+    for (const u of start.units) if (u.x > -100 && u.x < 900 && u.y > -100 && u.y < 600) await g.js(`Module._test_kill(${u.id})`);
+    await g.frames(300);
+    for (const [unit, x, y] of [[UNIT.tanker, 120, 150], [UNIT.mutantTanker, 120, 300], [UNIT.rifleman, 300, 150], [UNIT.anacondaTank, 400, 150]])
+        await g.js(`Module._test_spawn(${unit}, ${start.side}, ${left + x}, ${top + y})`);
+    await g.frames(120);
+    const one = async unit => (await g.state()).units.find(u => u.side === start.side && u.unit === unit && u.x > 0 && u.x < 600 && u.y > 0 && u.y < 440);
+    for (const [tanker, other] of [[UNIT.tanker, UNIT.rifleman], [UNIT.mutantTanker, UNIT.anacondaTank], [UNIT.tanker, UNIT.mutantTanker]]) {
+        for (const unit of [tanker, other]) {
+            const u = await one(unit);
+            await g.mouse('mouseMoved', u.x, u.y - 4);
+            await g.frames(40);     // not a double click
+            await g.picture(`${tanker}-${other}-${unit}`);
+            await g.click(u.x, u.y - 4);
+            await g.frames(20);
+            const names = (await g.state()).units.filter(u => u.selected).map(u => u.unit).join();
+            check(names === `${unit}`, `selected is [${names}] instead of ${unit}`);
+        }
+        await g.frames(40);
+    }
+    for (const unit of [UNIT.tanker, UNIT.mutantTanker]) {
+        const u = await one(unit);
+        await g.click(u.x, u.y - 4);
+        await g.frames(40);
+        await g.click(540, u.y);
+        await g.frames(40);
+        for (let i = 0; i < 4; ++i) { await g.picture(`drives-${unit}-${i}`); await g.frames(5); }
+        check((await one(unit)).x > u.x + 20, 'the tanker does not drive');
+        await g.drag(540, 40, []);
+    }
+}
+
 // Two quick clicks on a unit select all own units of its kind on the screen, two slow ones only that unit
 async function doubleClick(g) {
     const start = await startKaos(g), left = start.units[0].mapX - start.units[0].x, top = start.units[0].mapY - start.units[0].y;
@@ -1710,6 +1744,7 @@ export default {
         about: 'map of make_map.py without music files: every rig stands on oil, then back to the main menu', slow: true,
         files: noMusic, run: g => newMap(g, 15),
     },
+    tankerpointer: { about: 'with a tanker selected other units can be selected, and it bobs on its way', slow: true, run: tankerPointer },
     doubleclick: { about: 'two quick clicks on a unit select all of its kind on the screen', slow: true, run: doubleClick },
     minimap: {
         about: 'the minimap of a large map is small, a click moves the view to the right place', slow: true, run: g => minimap(g, kaosMap, 17, 116, 116),

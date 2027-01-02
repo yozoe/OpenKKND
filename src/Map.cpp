@@ -188,8 +188,8 @@ void script_44A500_fog_of_war(Script *a1)
         if (is_gliding)
         {
             int dx = target_x - last_x, dy = target_y - last_y;
-            last_x += std::abs(dx) > 256 ? dx / 4 : dx;
-            last_y += std::abs(dy) > 256 ? dy / 4 : dy;
+            last_x += std::abs(dx) > 256 ? dx / 2 : dx;
+            last_y += std::abs(dy) > 256 ? dy / 2 : dy;
             _47C380_mapd.mapd_cplc_render_x = last_x;
             _47C380_mapd.mapd_cplc_render_y = last_y;
             is_gliding = last_x != target_x || last_y != target_y;

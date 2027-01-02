@@ -67,6 +67,14 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 - Browser build: the 12 default tests, `minimap` with its variants, now with dragging, and the new test `doubleclick` (riflemen on their way, tanks, sappers, tankers of which one is lost, a crowd crossing the edge of the screen, two slow clicks) pass. `minimaptall` also holds the button while the game is won. The difference of one step at the edge of the screen was measured, but no test run has hit it, with or without the fix.
 - Windows checks, pending: hold the left button on the minimap of a large map and move it slowly and fast (expected: the view glides, no leaps, also when the button is released or the mouse leaves the window); move it in all directions, also out of it; double click a soldier, a tank and a tanker, then give a move order; double click a mobile outpost; drag a frame as before.
 
+### Tanker: pointer and bobbing, shorter glide of the minimap
+
+- With a tanker selected nothing happened over other units: the pointer kept its last shape and a click did nothing. Now the square pointer appears and the click selects the unit, as with every other vehicle. Drill rig, power station and repair bay work as before. `cursor_group_orders()` in `src/Cursor.cpp`.
+- Both tankers, the mobile derrick of the Evolved and the bike with sidecar slid without bobbing: their two driving pictures had been aligned to the same height. `art/prototype/bob.py` raises the second one by one original pixel, as in the original.
+- The user found the view floating while dragging on the minimap. It now goes half of the way per step instead of a quarter, so it lags about one step behind the mouse.
+- Browser build: new test `tankerpointer`, `tanker`, `mutetanker`, `sidecar`, `minimap` with its variants, `doubleclick` and the 12 default tests pass.
+- Windows checks, pending: select a tanker, move over soldiers, vehicles and buildings (square pointer), click one (selected); send it to a drill rig and back to the power station; watch all four vehicles drive (they bob, no gaps below); drag on the minimap of a large map (follows at once, no leaps).
+
 ### F6 removes the fog
 
 - New key of the trainer, in every build: the fog goes from the whole map and the minimap, for the rest of the mission and in games saved afterwards. F5 was free as well, but reloads the page in a browser. `map_remove_fog()` in `src/Map.cpp`, also behind the button of the debug page. The message is in `words_zh.txt`; `glyphs.py` was run again.

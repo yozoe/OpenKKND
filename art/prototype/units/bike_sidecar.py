@@ -392,6 +392,7 @@ if step in ('preview','pack','finish'):
         for d in range(16):
             p.add(name,70,t+4*d,d,f,sheet,d,row%3,(68,64),(31,34))
     p.save(name)
+    import bob; bob.restore(name)    # the second picture stands higher
 
 def check():
     data=packfile.read_bytes()

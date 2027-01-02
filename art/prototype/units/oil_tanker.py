@@ -551,6 +551,7 @@ def pack():
         for d in range(16):
             p.add(NAME, MOBD, t+4*d, d, f, sheet, d, f, CELL, ANCHOR)
     p.save(NAME)
+    import bob; bob.restore(NAME)    # the second picture stands higher
 
 
 if STEP in ("block", "preview", "render", "pack","finish"):

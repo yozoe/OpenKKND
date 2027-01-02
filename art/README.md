@@ -315,6 +315,11 @@ After a Kaos Mode map is finished, rerun `map_previews.py` (its picture in the m
 `art/design/briefing_text/`, rerun `glyphs.py` (both in `art/prototype/`, with Blender's Python). Words and messages are in
 `words_zh.txt` as `English=Chinese`; the left side has to match the text in the source exactly.
 
+## Bobbing of vehicles
+
+In the original many vehicles stand one pixel higher in every second driving picture. If the HD pictures are all aligned to the same height, the unit slides instead. `art/prototype/bob.py` compares both and raises the
+HD pictures where that is missing; the four units it lists call it after packing. Check a new vehicle while it drives, not only standing.
+
 ## Adding a pack
 
 `hdpack.py` writes the files. To add a unit, write another pack and list its name in `pack_names` in `src/HdSprites.cpp`.

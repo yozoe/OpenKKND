@@ -2091,50 +2091,26 @@ void cursor_group_orders(CursorHandler *a1)
         return;
     }
 
-    if (v20 == SELECTED_ENTITY_TANKER)
+    if (v20 == SELECTED_ENTITY_TANKER)    // all other targets are selected, see below
     {
         if (cursor_target_is_repair_station && cursor_target->player_side == player_side)
         {
             _42AFD0_vehicle_repair_station_handler(v2, cursor_target);
+            return;
         }
-        else if (cursor_target_is_drillrig)
+        bool power_station = cursor_target_is_power_station && !entity_402AC0_is_mode_402AB0(cursor_target) && cursor_target->player_side == player_side;
+        if (cursor_target_is_drillrig || power_station)
         {
             cursor_load_mobd(v2, CURSOR_MOBD_OFFSET_DRILL);
-            if (cursor_check_click(v2))
+            if (cursor_check_click(v2) && v2->_68_selected_moveable_entity)
             {
-                if (v2->_68_selected_moveable_entity)
-                {
-                    _47A714._stru209.type = stru209_TYPE_TANKER_SET_DRILLRIG;
-                    _47A714._stru209.param = v2->_68_selected_moveable_entity->entity_id;
-                    _47A714._stru209.param2 = cursor_target->entity_id;
-                    _428940_list_do_stuff(&_47A714._stru209);
-                }
+                _47A714._stru209.type = power_station ? stru209_TYPE_TANKER_SET_BASE : stru209_TYPE_TANKER_SET_DRILLRIG;
+                _47A714._stru209.param = v2->_68_selected_moveable_entity->entity_id;
+                _47A714._stru209.param2 = cursor_target->entity_id;
+                _428940_list_do_stuff(&_47A714._stru209);
             }
+            return;
         }
-        else if (cursor_target_is_power_station)
-        {
-            if (!entity_402AC0_is_mode_402AB0(cursor_target) && cursor_target->player_side == player_side)
-            {
-                cursor_load_mobd(v2, CURSOR_MOBD_OFFSET_DRILL);
-                if (cursor_check_click(v2))
-                {
-                    if (v2->_68_selected_moveable_entity)
-                    {
-                        _47A714._stru209.type = stru209_TYPE_TANKER_SET_BASE;
-                        _47A714._stru209.param = v2->_68_selected_moveable_entity->entity_id;
-                        _47A714._stru209.param2 = cursor_target->entity_id;
-                        _428940_list_do_stuff(&_47A714._stru209);
-                    }
-                }
-            }
-        }
-        else if (cursor_target == v2->_68_selected_moveable_entity)
-        {
-            cursor_load_mobd(v2, CURSOR_MOBD_OFFSET_UNIT_HOVER);
-            if (cursor_check_click(v2) && cursor_target == v2->_68_selected_moveable_entity)    // not destroyed meanwhile
-                cursor_remember_click(v2, cursor_target);
-        }
-        return;
     }
 
     if (v20 == SELECTED_ENTITY_COMBAT_VEHICLE && cursor_target_is_repair_station)

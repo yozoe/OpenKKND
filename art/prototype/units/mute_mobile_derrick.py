@@ -493,3 +493,4 @@ if __name__ == "__main__" and STEP in ("pack","finish"):
             for f in range(count):
                 p.add(NAME,39,table+4*d,d,f,pixels,d,f,(CW,CH),(AX,AY))
     p.save(NAME)
+    import bob; bob.restore(NAME)    # the second picture stands higher
