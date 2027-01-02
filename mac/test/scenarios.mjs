@@ -418,6 +418,35 @@ async function newMap(g, map) {
     await leaveLevel(g);
 }
 
+// The minimap: its size, a picture with units on it, and a click into each of its quarters, which moves the view there
+async function minimap(g, start, map, width, height) {
+    const s = await start(g, map), button = s.hd ? 16 : 48;
+    await g.js(`Module._test_spawn(${UNIT.outpost}, ${s.side}, ${s.mapWidth / 2}, ${s.mapHeight / 2})`);    // the button needs an outpost of level 2
+    await g.frames(60);
+    await g.js('Module._test_set_speed(800), Module._test_instant_production(1), Module._test_all_upgrades(1)');
+    await g.until('the outpost has level 2', s => s.units.some(u => u.side === s.side && u.unit === UNIT.outpost && u.rank > 1));
+    await g.frames(60);
+    await g.js('Module._test_set_speed(100), Module._test_instant_production(0), Module._test_all_upgrades(0)');
+    await g.click(-15, button);
+    await g.frames(30);
+    const m = (await g.until('the minimap opens', s => s.minimap.shown)).minimap;
+    check(m.width === width && m.height === height, `the minimap has ${m.width} x ${m.height} pixels`);
+    await g.picture('fog');
+    await g.js(`Module._test_look(0, 0)`);      // takes the fog away
+    for (const [fx, fy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75], [0.5, 0.5]]) {
+        await g.click(m.x + 2 + m.width * fx, m.y + 2 + m.height * fy);
+        await g.frames(10);
+        const v = await g.state(), limit = (at, size) => Math.max(0, Math.min(at, size));
+        const x = limit(s.mapWidth * fx - v.width / 2, s.mapWidth - v.width + 32), y = limit(s.mapHeight * fy - v.height / 2, s.mapHeight - v.height);
+        check(Math.abs(v.viewX - x) < 70 && Math.abs(v.viewY - y) < 70, `a click at ${fx}, ${fy} shows ${v.viewX}, ${v.viewY} instead of ${x}, ${y}`);
+        await g.picture(`at-${fx}-${fy}`);
+    }
+    await g.click(-15, button);
+    await g.frames(30);
+    check(!(await g.state()).minimap.shown, 'the minimap does not close');
+}
+const kaosMap = (g, map) => startKaos(g, false, map), campaignMap = async (g, map) => { await startCampaign(g, map); return g.state(); };
+
 // Soldiers walk from one side of every ruin, wreck and house of a map to the other. The engine follows walls and can get caught in notches, so the outline
 // of what is blocked matters. Names those who do not arrive
 async function around(g, map, half) {
@@ -1562,6 +1591,13 @@ export default {
         about: 'map of make_map.py without music files: every rig stands on oil, then back to the main menu', slow: true,
         files: noMusic, run: g => newMap(g, 15),
     },
+    minimap: {
+        about: 'the minimap of a large map is small, a click moves the view to the right place', slow: true, run: g => minimap(g, kaosMap, 17, 116, 116),
+    },
+    minimaptall: { about: 'the same for a tall map', slow: true, run: g => minimap(g, kaosMap, 7, 84, 164) },
+    minimapwide: { about: 'the same for the widest level of the campaign', slow: true, run: g => minimap(g, campaignMap, 6, 200, 44) },
+    minimapsmall: { about: 'the same for a small level, whose minimap keeps its size', slow: true, run: g => minimap(g, campaignMap, 0, 100, 80) },
+    minimaporiginal: { about: 'without HD/ the minimap keeps its original size', slow: true, withoutHd: true, run: g => minimap(g, kaosMap, 17, 200, 200) },
     fallencapital: {
         about: 'as oilbasin', slow: true,
         files: noMusic, run: g => newMap(g, 17),

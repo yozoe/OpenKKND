@@ -65,7 +65,14 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *test_state() {
             json += part;
         }
     }
-    json += "],\"menus\":[";    // columns of the open production menus; the buttons are 32 wide, more than a column of them counts as one here
+    if (is_mission_running && _47CB58_minimap_sprite) {
+        snprintf(part, sizeof(part), "],\"minimap\":{\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d,\"shown\":%s", _47CB58_minimap_sprite->x >> 8,
+            _47CB58_minimap_sprite->y >> 8, minimap_width, minimap_height, _47CB58_minimap_sprite->pstru58 ? "true" : "false");
+        json += part;
+    } else {
+        json += "],\"minimap\":{";
+    }
+    json += "},\"menus\":[";    // columns of the open production menus; the buttons are 32 wide, more than a column of them counts as one here
     if (is_mission_running) {
         bool first = true;
         for (int i = PRODUCTION_GROUP_INFANTRY; i <= PRODUCTION_GROUP_AIRCRAFT; ++i) {
@@ -100,6 +107,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void test_look(int x, int y) {
     if (!is_mission_running || !map_fog_of_war_scrl) return;
     int count = map_fog_of_war_scrl->num_x_tiles * map_fog_of_war_scrl->num_y_tiles;
     std::fill(map_fog_of_war_scrl->tiles, map_fog_of_war_scrl->tiles + count, nullptr);
+    _44A780_gof_of_war();    // the same for the minimap
     _47C380_mapd.mapd_cplc_render_x = x << 8;
     _47C380_mapd.mapd_cplc_render_y = y << 8;
 }

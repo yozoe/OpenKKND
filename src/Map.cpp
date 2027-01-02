@@ -11,6 +11,9 @@
 
 #include "src/Engine/Infrastructure/EntityRepository.h"
 
+#include <algorithm>
+#include <cmath>
+
 using Engine::Infrastructure::EntityRepository;
 
 
@@ -68,6 +71,35 @@ MapdScrlImageTile *fog_of_war_tile_2;
 
 
 
+// The original minimap has 2 pixels for every tile of the map, which on a large map takes almost half the height of the
+// screen. With the HD sidebar it never covers more than MINIMAP_AREA; a smaller one keeps its size.
+static void minimap_set_size()
+{
+    static const int MINIMAP_AREA = 116 * 116, LONGEST_SIDE = 200;
+    minimap_width = 2 * map_get_width();
+    minimap_height = 2 * map_get_height();
+    if (!sidebar_strip_shift())    // the original sidebar
+        return;
+    double scale = std::min(1.0, std::sqrt((double)MINIMAP_AREA / (minimap_width * minimap_height)));
+    scale = std::min(scale, (double)LONGEST_SIDE / std::max(minimap_width, minimap_height));
+    if (scale < 1.0)
+    {
+        minimap_width = std::max((int)(minimap_width * scale / 4 + 0.5) * 4, 4);
+        minimap_height = std::max((int)(minimap_height * scale / 4 + 0.5) * 4, 4);
+    }
+}
+
+// From pixels of the map to pixels of the minimap
+static int minimap_x(int x)
+{
+    return x * minimap_width / (32 * map_get_width());
+}
+
+static int minimap_y(int y)
+{
+    return y * minimap_height / (32 * map_get_height());
+}
+
 //----- (00447000) --------------------------------------------------------
 void enable_minimap()
 {
@@ -106,8 +138,8 @@ void script_44A500_fog_of_war(Script *a1)
                 v3 = &_47A010_mapd_item_being_drawn[0]->draw_job->job_details;
                 input_get_mouse_state(&v6);
                 _47CB58_minimap_sprite->field_88_unused = 1;
-                v4 = 16 * (v6.cursor_x_x256 - _47CB58_minimap_sprite->x) - (render_width << 7);
-                v5 = 16 * (v6.cursor_y_x256 - _47CB58_minimap_sprite->y) - (render_height << 7);
+                v4 = (v6.cursor_x_x256 - _47CB58_minimap_sprite->x) * (32 * map_get_width()) / minimap_width - (render_width << 7);
+                v5 = (v6.cursor_y_x256 - _47CB58_minimap_sprite->y) * (32 * map_get_height()) / minimap_height - (render_height << 7);
                 if (v4 >= 0)
                 {
                     int mm_max_x = 32 - render_width + render_call_draw_handler_mode1(v3);
@@ -136,8 +168,8 @@ void script_44A500_fog_of_war(Script *a1)
             }
             script_discard_event(i);
         }
-        dword_47CB68 = _47C380_mapd.mapd_cplc_render_x >> 12;
-        dword_47CB6C = _47C380_mapd.mapd_cplc_render_y >> 12;
+        dword_47CB68 = minimap_x(_47C380_mapd.mapd_cplc_render_x >> 8);
+        dword_47CB6C = minimap_y(_47C380_mapd.mapd_cplc_render_y >> 8);
     }
 }
 
@@ -190,65 +222,19 @@ void script_44A700_minimap(Script *a1)
 }
 
 //----- (0044A780) --------------------------------------------------------
-_BYTE *_44A780_gof_of_war()
+void _44A780_gof_of_war()
 {
-    int v0; // edx@1
-    _BYTE *result; // eax@1
-    _BYTE *v2; // ecx@1
-    int v3; // ebx@1
-    MapdScrlImageTile **v4; // ebp@1
-    int v5; // esi@2
-    int v6; // edi@3
-    char v7; // dl@5
-    _BYTE *v8; // eax@5
-
-    v0 = map_get_width();
-    result = (char *)minimap_fog_of_war_pixels;
-    v2 = (char *)minimap_revealed_pixels;
-    v3 = 0;
-    v4 = &map_fog_of_war_scrl_tiles[2 * map_get_width() + 10];
-    if (map_get_height() > 0)
+    auto shown = (_BYTE *)minimap_fog_of_war_pixels, revealed = (_BYTE *)minimap_revealed_pixels;
+    for (int y = 0; y < minimap_height; ++y)
     {
-        v5 = minimap_width;
-        do
+        int row = y * map_get_height() / minimap_height + 2;    // the fog has two more tiles on every side
+        for (int x = 0; x < minimap_width; ++x)
         {
-            v6 = 0;
-            if (v0 > 0)
-            {
-                do
-                {
-                    if (*v4 == (MapdScrlImageTile *)dword_47CFC0)
-                    {
-                        result[v5] = v2[v5];
-                        v8 = result + 1;
-                        v8[minimap_width] = v2[minimap_width + 1];
-                        *(v8 - 1) = *v2;
-                        v7 = *v2;
-                    }
-                    else
-                    {
-                        result[v5] = minimap_fog_of_war_color;
-                        result[minimap_width + 1] = minimap_fog_of_war_color;
-                        *result = minimap_fog_of_war_color;
-                        v7 = minimap_fog_of_war_color;
-                        v8 = result + 1;
-                    }
-                    *v8 = v7;
-                    v0 = map_get_width();
-                    v5 = minimap_width;
-                    result = v8 + 1;
-                    ++v6;
-                    ++v4;
-                    v2 += 2;
-                } while (v6 < map_get_width());
-            }
-            ++v3;
-            v4 += 4;
-            v2 += v5;
-            result += v5;
-        } while (v3 < map_get_height());
+            int column = x * map_get_width() / minimap_width + 2, i = y * minimap_width + x;
+            bool clear = map_fog_of_war_scrl_tiles[row * (map_get_width() + 4) + column] == (MapdScrlImageTile *)dword_47CFC0;
+            shown[i] = clear ? revealed[i] : minimap_fog_of_war_color;
+        }
     }
-    return result;
 }
 
 //----- (0044A840) --------------------------------------------------------
@@ -332,8 +318,7 @@ bool minimap_init()
 
                 fog_of_war_bitmap->draw_job->job_details.image = map_fog_of_war_scrl;
                 minimap_fog_of_war_color = fog_of_war_tile_1->pixels[0];
-                minimap_width = 2 * map_get_width();
-                minimap_height = 2 * map_get_height();
+                minimap_set_size();
                 int num_minimap_pixels = minimap_width * minimap_height;
                 v4 = v1->items[0].images[0]->tiles;
                 v5 = 4 * (minimap_width + minimap_height) + 16;
@@ -351,53 +336,24 @@ bool minimap_init()
                             v41 = (char *)_47CB8C_fow->sprite_data;
                             dword_47CBAC = (int)(&((DrawHandlerData_Units *)0)[1].type) + (int)_47CB8C_fow + 2 * minimap_width;
 
-                            for (int v8 = 0; v8 < minimap_height; ++v8)
+                            // every pixel gets the most frequent colour of its part of the map
+                            int map_width = 32 * map_get_width(), map_height = 32 * map_get_height();
+                            for (int y = 0; y < minimap_height; ++y)
                             {
-                                v42 = v4;
-                                v10 = 16 * (v8 & 1);
-                                v11 = (v8 & 1) << 9;
-                                for (int v9 = 0; v9 < minimap_width; ++v9)
+                                int top = y * map_height / minimap_height, bottom = (y + 1) * map_height / minimap_height;
+                                for (int x = 0; x < minimap_width; ++x)
                                 {
-                                    v12 = 16 * (v9 & 1);
-                                    v13 = &(*v42)->pixels[v11 + v12];
-                                    if (*v42)
+                                    int left = x * map_width / minimap_width, right = (x + 1) * map_width / minimap_width;
+                                    memset(_47CBC0_fow, 0, sizeof(_47CBC0_fow));
+                                    for (int j = top; j < bottom; ++j)
                                     {
-                                        memset(_47CBC0_fow, 0, sizeof(_47CBC0_fow));
-                                        for (int v14 = 16; v14 > 0; --v14)
+                                        for (int i = left; i < right; ++i)
                                         {
-                                            for (int v15 = 16; v15 > 0; --v15)
-                                            {
-                                                v16 = *v13++;
-                                                ++_47CBC0_fow[v16];
-                                            }
-                                            v13 += 16;
+                                            auto tile = v4[j / 32 * map_get_width() + i / 32];
+                                            ++_47CBC0_fow[tile ? (unsigned char)tile->pixels[j % 32 * 32 + i % 32] : 1];
                                         }
-                                        v17 = 0;
-                                        v18 = 1;
-                                        v44 = 0;
-                                        for (int v19 = 1; v19 < (int)(sizeof(_47CBC0_fow) / sizeof(_47CBC0_fow[0])); ++v19)
-                                        {
-                                            if (_47CBC0_fow[v19] > _47CBC0_fow[(unsigned __int8)v44])
-                                            {
-                                                v17 = v18;
-                                                v44 = v18;
-                                            }
-                                            ++v18;
-                                        }
-                                        *v7 = v17;
                                     }
-                                    else
-                                    {
-                                        *v7 = 1;
-                                    }
-                                    if (v12 == 16)
-                                        ++v42;
-                                    ++v7;
-                                }
-
-                                if (v10 == 16)
-                                {
-                                    v4 += map_get_width();
+                                    *v7++ = (char)(std::max_element(_47CBC0_fow, _47CBC0_fow + 256) - _47CBC0_fow);
                                 }
                             }
 
@@ -547,8 +503,8 @@ void mapd_44AE30_fog_of_war()
         tmp_minimap_width = minimap_width;
         source = (char *)minimap_pixels;
         row_counter = 0;
-        v29 = (unsigned int)(render_width - 32) >> 4;
-        v30 = (unsigned int)render_height >> 4;
+        v29 = minimap_x(render_width - 32);
+        v30 = minimap_y(render_height);
         destination = (_BYTE *)dword_47CBAC;
         for (i = minimap_width + 4; row_counter < minimap_height; destination += 4)
         {
@@ -580,8 +536,8 @@ void mapd_44AE30_fog_of_war()
                 {
                     j->sprite->field_88_unused = 1;
                     v8 = j->sprite;
-                    v9 = 2 * global2map(v8->x);
-                    v10 = 2 * global2map(v8->y);
+                    v9 = std::min(minimap_x(32 * global2map(v8->x)), minimap_width - 2);
+                    v10 = std::min(minimap_y(32 * global2map(v8->y)), minimap_height - 2);
                     if (v9 >= 0 && v9 < minimap_width && v10 >= 0 && v10 < minimap_height)
                     {
                         v11 = dword_47CBAC + v9 + i * v10;
@@ -614,8 +570,8 @@ void mapd_44AE30_fog_of_war()
                 {
                     k->sprite->field_88_unused = 1;
                     v15 = k->sprite;
-                    v16 = 2 * global2map(v15->x);
-                    v17 = 2 * global2map(v15->y);
+                    v16 = std::min(minimap_x(32 * global2map(v15->x)), minimap_width - 2);
+                    v17 = std::min(minimap_y(32 * global2map(v15->y)), minimap_height - 2);
                     if (v16 >= 0 && v16 < minimap_width && v17 >= 0 && v17 < minimap_height)
                     {
                         v18 = dword_47CBAC + v16 + i * v17;
@@ -715,16 +671,6 @@ void map_reveal_fog_around_entity(Entity *a1)
     int v4; // edi@2
     int v5; // ecx@3
     int v6; // ecx@5
-    int v7; // ebp@6
-    int v8; // esi@9
-    int v9; // eax@11
-    int v10; // ebx@13
-    int v11; // ecx@13
-    int v12; // edi@15
-    int v13; // ecx@15
-    char *v14; // edx@15
-    char *v15; // ecx@15
-    int v16; // esi@18
     int v17; // eax@21
     int v18; // esi@21
     int v19; // edx@21
@@ -795,8 +741,8 @@ void map_reveal_fog_around_entity(Entity *a1)
         a1->sprite->field_88_unused = 1;
         v1 = a1->sprite;
         v2 = a1->stats->view_range;
-        v3 = 2 * (v1->x >> 13);
-        v4 = 2 * (v1->y >> 13);
+        v3 = v1->x >> 13;
+        v4 = v1->y >> 13;
         v76 = 2 * (v1->x >> 13);
         v74 = 2 * (v1->y >> 13);
         if (v2 <= 128)
@@ -805,43 +751,14 @@ void map_reveal_fog_around_entity(Entity *a1)
             v5 = v2 >> 5;
         v6 = 2 * v5;
         v71 = v6;
-        if (v3 >= v6)
-            v7 = v3 - v6;
-        else
-            v7 = 0;
-        if (v4 >= v6)
-            v8 = v4 - v6;
-        else
-            v8 = 0;
-        v9 = v6 + v3;
-        if (v9 > minimap_width)
-            v9 = minimap_width;
-        v10 = minimap_height;
-        v11 = v4 + v6;
-        if (v11 <= minimap_height)
-            v10 = v11;
-        v12 = minimap_width + v7 - v9;
-        v13 = v7 + minimap_width * v8;
-        v14 = (char *)minimap_fog_of_war_pixels + v13;
-        v15 = (char *)minimap_revealed_pixels + v13;
-        if (v8 < v10)
+        // v3, v4: the tile, v5: how far it sees
+        auto first_pixel = [](int tile, int tiles, int pixels) { return (std::max(std::min(tile, tiles), 0) * pixels + tiles - 1) / tiles; };
+        int left = first_pixel(v3 - v5, map_get_width(), minimap_width), right = first_pixel(v3 + v5, map_get_width(), minimap_width);
+        int top = first_pixel(v4 - v5, map_get_height(), minimap_height), bottom = first_pixel(v4 + v5, map_get_height(), minimap_height);
+        for (int y = top; y < bottom && left < right; ++y)
         {
-            v78 = v10 - v8;
-            do
-            {
-                if (v7 < v9)
-                {
-                    v16 = v9 - v7;
-                    do
-                    {
-                        *v14++ = *v15++;
-                        --v16;
-                    } while (v16);
-                }
-                v14 += v12;
-                v15 += v12;
-                --v78;
-            } while (v78);
+            int start = y * minimap_width + left;
+            memcpy((char *)minimap_fog_of_war_pixels + start, (char *)minimap_revealed_pixels + start, right - left);
         }
         v17 = v71 / 2;
         v18 = v76 / 2;

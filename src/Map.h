@@ -83,7 +83,7 @@ void show_minimap_sprite();
 void hide_minimap_sprite();
 void _44A6B0_minimap(int x, int y);
 void script_44A700_minimap(Script *a1);
-char *_44A780_gof_of_war();
+void _44A780_gof_of_war();
 bool minimap_init();
 void mapd_44AE30_fog_of_war();
 bool is_map_revealed_at(int x, int y); // idb

@@ -59,6 +59,13 @@ Not planned: a Mac version. The browser build is enough to play and check the ar
 
 ## 2027-01-01
 
+### Smaller minimap on large maps
+
+- The original minimap has 2 pixels for every tile, on a map of 100 x 100 tiles almost half the height of the screen. With the HD sidebar it now covers at most 116 x 116 pixels (the same area for long maps, no side over 200): a third of the former area on Fallen Capital. Small maps keep their size, and without `HD/` nothing changes. `minimap_set_size()` in `src/Map.cpp`; terrain, fog, units, the frame of the view and clicks use the same conversion.
+- The production menus start higher while the minimap is open, because they begin below it.
+- Browser build: the 12 default tests, `saveload`, `icons` and the new tests `minimap`, `minimaptall`, `minimapwide`, `minimapsmall` and `minimaporiginal` pass.
+- Windows checks, pending: Fallen Capital, outpost of level 2, open the minimap, click into its corners and its middle, explore, save and load. Expected: a small minimap, the view jumps to the place clicked, explored ground appears; repeat without `HD/`: the original size.
+
 ### Wasteland look for the walking robots
 
 - New models of Gort, Mech and Sentinel Droid after drawings approved by the user; with them every unit and building has the wasteland look. Notes: `art/queue/REVISE_{gort,mech,sentinel_droid}.md`; original, drawing and model: `art/design/style-goal/wasteland/models-robots.jpg`.
